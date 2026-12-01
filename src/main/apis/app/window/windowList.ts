@@ -127,6 +127,15 @@ windowList.set(IWindowList.SETTING_WINDOW, {
         isMaximized: false
       })
     })
+    // maximize() also shows a hidden window, so restoring it right away would break the HIDE startup mode.
+    // Wait until the window is actually shown, and keep the saved state if it never was.
+    let shouldRestoreMaximize = getMainWindowState().isMaximized
+    if (shouldRestoreMaximize) {
+      window.once('show', () => {
+        shouldRestoreMaximize = false
+        window.maximize()
+      })
+    }
     window.on('close', () => {
       const nextBounds = window.isMaximized()
         ? window.getNormalBounds()
@@ -135,7 +144,7 @@ windowList.set(IWindowList.SETTING_WINDOW, {
       saveMainWindowState({
         width: nextBounds.width,
         height: nextBounds.height,
-        isMaximized: window.isMaximized()
+        isMaximized: window.isMaximized() || shouldRestoreMaximize
       })
     })
     window.on('closed', () => {
@@ -146,9 +155,6 @@ windowList.set(IWindowList.SETTING_WINDOW, {
         })
       }
     })
-    if (getMainWindowState().isMaximized) {
-      window.maximize()
-    }
     bus.emit(CREATE_APP_MENU)
     windowManager.create(IWindowList.MINI_WINDOW)
   }
