@@ -1,0 +1,26 @@
+name: Auto Assign
+
+# Issue templates only assign the maintainer when the web form is used, so issues opened through the API or `gh` and all PRs are assigned here.
+# pull_request_target gives the token write access on fork PRs; this job never checks out or runs PR code.
+on:
+  issues:
+    types:
+      - opened
+  pull_request_target:
+    types:
+      - opened
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  assign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Assign maintainer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          ASSIGNEE: Molunerfinn
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$NUMBER/assignees" -f "assignees[]=$ASSIGNEE" --silent
