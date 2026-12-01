@@ -1,0 +1,30 @@
+name: Auto Assign
+
+# Assigning the maintainer is what makes GitHub notify them, and issue templates only do it when the web form is used.
+# pull_request_target gives the token write access on fork PRs; this job never checks out or runs PR code.
+on:
+  issues:
+    types:
+      - opened
+  pull_request_target:
+    types:
+      - opened
+
+permissions:
+  issues: write
+  pull-requests: write
+
+env:
+  ASSIGNEE: Molunerfinn
+
+jobs:
+  assign:
+    # The maintainer's own issues and PRs already notify them.
+    if: (github.event.issue.user.login || github.event.pull_request.user.login) != 'Molunerfinn'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Assign maintainer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$NUMBER/assignees" -f "assignees[]=$ASSIGNEE" --silent
