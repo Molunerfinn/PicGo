@@ -19,9 +19,9 @@ import {
 import {
   buildPluginDeprecationKey,
   normalizePluginDisplayName,
-  pluginDefaultLogoUrl,
   resolvePluginHomepageUrl,
 } from "./utils"
+import { PluginLogo } from "./plugin-logo"
 
 interface PluginDetailHeaderProps {
   selectedItem: PluginDetailSelectedItem | null
@@ -48,7 +48,6 @@ export function PluginDetailHeader({
   const pluginDisplayName = normalizePluginDisplayName(selectedItem.fullName)
   const pluginAuthor = selectedItem.author.trim() || "Unknown"
   const pluginDescription = selectedItem.description.trim()
-  const pluginLogo = selectedItem.logo.trim() || pluginDefaultLogoUrl
   const pluginHomepageUrl = resolvePluginHomepageUrl(selectedItem.fullName, [
     plugin?.homepage,
     selectedItem.homepage,
@@ -98,14 +97,10 @@ export function PluginDetailHeader({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 items-stretch gap-4">
           <div className="bg-muted border-border/60 flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border">
-            <img
-              src={pluginLogo}
+            <PluginLogo
+              src={selectedItem.logo}
               alt={`${pluginDisplayName} logo`}
               className="size-full object-cover"
-              onError={(event) => {
-                event.currentTarget.onerror = null
-                event.currentTarget.src = pluginDefaultLogoUrl
-              }}
             />
           </div>
           <div className="min-w-0">
