@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { SHOW_PLUGIN_PAGE_MENU } from '#/events/constants'
 import { IRPCActionType } from '~/universal/types/enum'
+import { getRemotePluginLogoUrl } from '~/universal/utils/pluginLogo'
 import { getConfig, invokeRPC, openURL, saveConfig, sendRPC, sendToMain } from '@/utils/dataSender'
 import { ipc } from '@/utils/bridge'
 import type { ProviderPluginConfig } from '@/components/main/providers/types'
@@ -214,7 +215,7 @@ export const pluginsAdapter = {
         fullName: item.package.name,
         author: item.package.maintainers?.[0]?.username || '',
         description: item.package.description || '',
-        logo: `https://cdn.jsdelivr.net/npm/${item.package.name}/logo.png`,
+        logo: getRemotePluginLogoUrl(item.package.name),
         config: {},
         homepage: item.package.links?.homepage || '',
         hasInstall: installedNames.has(item.package.name),

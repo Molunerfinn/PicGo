@@ -10,6 +10,7 @@ import fs from 'fs-extra'
 import { IPasteStyle, IPicGoHelperType, IRPCActionType, IWindowList } from '#/types/enum'
 import picgo from '@core/picgo'
 import { handleStreamlinePluginName, simpleClone } from '~/universal/utils/common'
+import { PluginLogoFileNames } from '~/universal/utils/pluginLogo'
 import { IBuildInEvent, IGuiMenuItem, PicGo as PicGoCore, evaluatePluginConfig } from 'picgo'
 import windowManager from 'apis/app/window/windowManager'
 import { showNotification } from '~/main/utils/common'
@@ -67,6 +68,12 @@ const handleConfigWithFunction = (config: any[]) => {
   })
 }
 
+// The first logo file found at the plugin root, as a file URL; empty when the plugin ships none.
+const getLocalPluginLogo = (pluginPath: string): string => {
+  const fileName = PluginLogoFileNames.find(name => fs.existsSync(path.join(pluginPath, name)))
+  return fileName ? 'file://' + path.join(pluginPath, fileName).split(path.sep).join('/') : ''
+}
+
 const getPluginList = (): IPicGoPlugin[] => {
   const pluginList = picgo.pluginLoader.getFullList()
   const list = []
@@ -93,7 +100,7 @@ const getPluginList = (): IPicGoPlugin[] => {
       fullName: pluginList[i],
       author: pluginPKG.author.name || pluginPKG.author,
       description: pluginPKG.description,
-      logo: 'file://' + path.join(pluginPath, 'logo.png').split(path.sep).join('/'),
+      logo: getLocalPluginLogo(pluginPath),
       version: pluginPKG.version,
       gui,
       config: {

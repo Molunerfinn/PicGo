@@ -23,7 +23,7 @@ import { TooltipIconButton } from "@/components/common/tooltip-icon-button"
 import { cn } from "@/lib/utils"
 import { pluginStoreActions, usePluginStore } from "@/store"
 import { type PluginInstalledItem } from "./types"
-import { pluginDefaultLogoUrl } from "./utils"
+import { PluginLogo } from "./plugin-logo"
 
 export interface PluginSidebarListItem {
   fullName: string
@@ -166,14 +166,10 @@ export function PluginSidebar({
                   }}
                 >
                   <div className="bg-muted border-border/60 flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-md border">
-                    <img
-                      src={item.logo.trim() || pluginDefaultLogoUrl}
+                    <PluginLogo
+                      src={item.logo}
                       alt={`${item.name} logo`}
                       className="size-full object-cover"
-                      onError={(event) => {
-                        event.currentTarget.onerror = null
-                        event.currentTarget.src = pluginDefaultLogoUrl
-                      }}
                     />
                   </div>
                   <div className="min-w-0 flex-1 space-y-0.5">
