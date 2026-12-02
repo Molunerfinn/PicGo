@@ -12,6 +12,8 @@ export interface PluginStoreState {
   exactMatch: boolean
   rawSearchResults: PluginSearchResultItem[]
   searchResults: PluginSearchResultItem[]
+  /** Trimmed query that `searchResults` belongs to; lags behind `searchValue` while a search is debounced or in flight */
+  lastSearchedQuery: string
   isSearching: boolean
   isImportingLocal: boolean
   isMutatingByPlugin: Record<string, boolean>
@@ -24,6 +26,7 @@ const initialPluginStoreState: PluginStoreState = {
   exactMatch: false,
   rawSearchResults: [],
   searchResults: [],
+  lastSearchedQuery: '',
   isSearching: false,
   isImportingLocal: false,
   isMutatingByPlugin: {},

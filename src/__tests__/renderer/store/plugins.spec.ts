@@ -148,6 +148,7 @@ function resetStores () {
     exactMatch: false,
     rawSearchResults: [],
     searchResults: [],
+    lastSearchedQuery: '',
     isSearching: false,
     isImportingLocal: false,
     isMutatingByPlugin: {},
@@ -307,6 +308,21 @@ describe('renderer/store plugins', () => {
     expect(usePluginStore.getState().searchResults[0]?.fullName).toBe(
       'picgo-plugin-cloudflare-r2-xqv'
     )
+  })
+
+  it('records which query the search results belong to', async () => {
+    vi.mocked(pluginsAdapter.searchPlugins).mockResolvedValue([])
+
+    await pluginStoreActions.searchPlugins('  tinify ')
+
+    expect(pluginsAdapter.searchPlugins).toHaveBeenCalledWith('picgo-plugin-tinify', [])
+    expect(usePluginStore.getState().lastSearchedQuery).toBe('tinify')
+    expect(usePluginStore.getState().searchResults).toEqual([])
+    expect(usePluginStore.getState().isSearching).toBe(false)
+
+    await pluginStoreActions.searchPlugins('   ')
+
+    expect(usePluginStore.getState().lastSearchedQuery).toBe('')
   })
 
   it('fetches README into ready state', async () => {

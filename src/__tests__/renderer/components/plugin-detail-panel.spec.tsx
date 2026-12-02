@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { evaluatePluginConfig } from 'picgo'
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key })
+  useTranslation: () => ({
+    t: (key: string, options?: { name?: string }) => (options?.name ? `${key}:${options.name}` : key)
+  })
 }))
 
 vi.mock('@/adapters/plugins', () => ({
@@ -327,5 +329,50 @@ describe('PluginDetailPanel — config tab persistence (issue diagnostic)', () =
       expect(getFieldSelectTrigger('Verbosity').textContent).toContain('debug')
       expect(getFieldSelectTrigger('API version').textContent).toContain('v2')
     })
+  })
+})
+
+describe('PluginDetailPanel — try install from the empty state', () => {
+  function mountEmptyPanel (onPluginInstalled = vi.fn()) {
+    return render(
+      <PluginDetailPanel
+        appConfig={useAppStore.getState().appConfig}
+        selectedItem={null}
+        plugin={null}
+        activeTab={pluginDetailTab.Readme}
+        availableTabs={[pluginDetailTab.Readme]}
+        readmeState={null}
+        isMutating={false}
+        onTabChange={vi.fn()}
+        onPluginInstalled={onPluginInstalled}
+      />
+    )
+  }
+
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    setupStore(undefined)
+  })
+
+  it('offers to install the derived package when a search returns nothing and installs it on click', async () => {
+    const installPlugin = vi.spyOn(pluginStoreActions, 'installPlugin').mockResolvedValue()
+    const onPluginInstalled = vi.fn()
+    usePluginStore.setState({ searchValue: 'tinify', lastSearchedQuery: 'tinify' })
+    mountEmptyPanel(onPluginInstalled)
+
+    expect(screen.getByText('PLUGIN_EMPTY')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'PLUGIN_TRY_INSTALL:picgo-plugin-tinify' }))
+
+    expect(installPlugin).toHaveBeenCalledWith('picgo-plugin-tinify')
+    await waitFor(() => {
+      expect(onPluginInstalled).toHaveBeenCalledWith('picgo-plugin-tinify')
+    })
+  })
+
+  it('does not offer it when nothing was searched', () => {
+    mountEmptyPanel()
+
+    expect(screen.getByText('PLUGIN_EMPTY')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /PLUGIN_TRY_INSTALL/ })).not.toBeInTheDocument()
   })
 })

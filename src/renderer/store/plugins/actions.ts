@@ -123,6 +123,9 @@ export const pluginStoreActions = {
 
     if (!normalizedQuery) {
       pluginStoreActions.setSearchResults([])
+      usePluginStore.setState((state) => {
+        state.lastSearchedQuery = ''
+      })
       return
     }
 
@@ -170,6 +173,7 @@ export const pluginStoreActions = {
       usePluginStore.setState((state) => {
         state.rawSearchResults = normalizedResults
         state.searchResults = filteredResults
+        state.lastSearchedQuery = normalizedQuery
         state.isSearching = false
       })
     } catch (error) {

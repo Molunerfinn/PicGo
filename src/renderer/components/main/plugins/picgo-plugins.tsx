@@ -312,16 +312,18 @@ export function PicGoPlugins() {
     }
   }
 
+  const handleSelectPlugin = (fullName: string) => {
+    pendingTabOnSelectionRef.current = null
+    setSelectedPluginFullName(fullName)
+    setActiveTab(pluginDetailTab.Readme)
+  }
+
   return (
     <>
       <PluginSidebar
         items={listItems}
         selectedPluginFullName={resolvedSelectedPluginFullName}
-        onSelectPlugin={(fullName) => {
-          pendingTabOnSelectionRef.current = null
-          setSelectedPluginFullName(fullName)
-          setActiveTab(pluginDetailTab.Readme)
-        }}
+        onSelectPlugin={handleSelectPlugin}
         onInstallPlugin={async (fullName) => {
           try {
             await pluginStoreActions.installPlugin(fullName)
@@ -365,6 +367,7 @@ export function PicGoPlugins() {
         onTabChange={(tab) => {
           setActiveTab(resolveSupportedPluginTab(tab, availableTabs))
         }}
+        onPluginInstalled={handleSelectPlugin}
       />
 
       {isImportingLocal ? (

@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-import { render, screen , fireEvent } from '@testing-library/react'
+import { render, screen , fireEvent, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) => key
+    t: (key: string, options?: { name?: string }) => (options?.name ? `${key}:${options.name}` : key)
   })
 }))
 
@@ -20,6 +20,7 @@ import { PluginSidebar, type PluginSidebarListItem } from '@/components/main/plu
 import { useAppStore } from '@/store/app-store'
 import { usePluginStore } from '@/store/plugins/store'
 import { pluginsAdapter } from '@/adapters/plugins'
+import { pluginStoreActions } from '@/store/plugins/actions'
 import { IPasteStyle, IStartupMode } from '~/universal/types/enum'
 
 function resetStores () {
@@ -94,6 +95,7 @@ function resetStores () {
     exactMatch: false,
     rawSearchResults: [],
     searchResults: [],
+    lastSearchedQuery: '',
     isSearching: false,
     isImportingLocal: false,
     isMutatingByPlugin: {},
@@ -187,5 +189,133 @@ describe('renderer/plugins components', () => {
     const importButtons = screen.getAllByRole('button')
     const disabledImportButton = importButtons.find((button) => button.hasAttribute('disabled'))
     expect(disabledImportButton).toBeDefined()
+  })
+})
+
+describe('PluginSidebar try install button', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    resetStores()
+  })
+
+  function setFinishedSearch (query: string) {
+    usePluginStore.setState({
+      searchValue: query,
+      lastSearchedQuery: query.trim(),
+      rawSearchResults: [],
+      searchResults: [],
+      isSearching: false
+    })
+  }
+
+  function renderEmptySidebar (onSelectPlugin = vi.fn()) {
+    render(
+      <PluginSidebar
+        items={[]}
+        selectedPluginFullName={null}
+        onSelectPlugin={onSelectPlugin}
+        onInstallPlugin={vi.fn()}
+        onOpenAwesomeList={vi.fn()}
+        onImportLocalPlugin={vi.fn()}
+        onOpenPluginMenu={vi.fn()}
+      />
+    )
+  }
+
+  const tryInstallLabel = 'PLUGIN_TRY_INSTALL:picgo-plugin-tinify'
+
+  it('offers to install the derived package when a search returns nothing', () => {
+    setFinishedSearch('tinify')
+    renderEmptySidebar()
+
+    expect(screen.getByText('PLUGIN_EMPTY')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: tryInstallLabel })).toBeEnabled()
+  })
+
+  it('does not offer it for an empty query', () => {
+    setFinishedSearch('')
+    renderEmptySidebar()
+
+    expect(screen.getByText('PLUGIN_EMPTY')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /PLUGIN_TRY_INSTALL/ })).not.toBeInTheDocument()
+  })
+
+  it('does not offer it while the search for the current query is debounced', () => {
+    usePluginStore.setState({
+      searchValue: 'tinify',
+      lastSearchedQuery: 'tin',
+      searchResults: [],
+      isSearching: false
+    })
+    renderEmptySidebar()
+
+    expect(screen.queryByRole('button', { name: /PLUGIN_TRY_INSTALL/ })).not.toBeInTheDocument()
+  })
+
+  it('does not offer it while the search is loading', () => {
+    setFinishedSearch('tinify')
+    usePluginStore.setState({ isSearching: true })
+    renderEmptySidebar()
+
+    expect(screen.queryByRole('button', { name: /PLUGIN_TRY_INSTALL/ })).not.toBeInTheDocument()
+  })
+
+  it('does not offer it for an invalid package name', () => {
+    setFinishedSearch('Tinify')
+    renderEmptySidebar()
+
+    expect(screen.queryByRole('button', { name: /PLUGIN_TRY_INSTALL/ })).not.toBeInTheDocument()
+  })
+
+  it('does not offer it when the derived plugin is already installed', () => {
+    useAppStore.setState({
+      pluginsInstalled: createSidebarItems().flatMap((item) => (item.installedPlugin ? [item.installedPlugin] : []))
+    })
+    setFinishedSearch('cloudflare-r2-xqv')
+    renderEmptySidebar()
+
+    expect(screen.queryByRole('button', { name: /PLUGIN_TRY_INSTALL/ })).not.toBeInTheDocument()
+  })
+
+  it('disables the button while that package is installing', () => {
+    setFinishedSearch('tinify')
+    usePluginStore.setState({ isMutatingByPlugin: { 'picgo-plugin-tinify': true } })
+    renderEmptySidebar()
+
+    expect(screen.getByRole('button', { name: tryInstallLabel })).toBeDisabled()
+  })
+
+  it('installs through the store action, then clears the search and selects the plugin', async () => {
+    const installPlugin = vi.spyOn(pluginStoreActions, 'installPlugin').mockResolvedValue()
+    const onSelectPlugin = vi.fn()
+    setFinishedSearch('tinify')
+    renderEmptySidebar(onSelectPlugin)
+
+    fireEvent.click(screen.getByRole('button', { name: tryInstallLabel }))
+
+    expect(installPlugin).toHaveBeenCalledWith('picgo-plugin-tinify')
+    await waitFor(() => {
+      expect(onSelectPlugin).toHaveBeenCalledWith('picgo-plugin-tinify')
+    })
+    expect(usePluginStore.getState().searchValue).toBe('')
+  })
+
+  it('keeps the search when the install fails', async () => {
+    const installPlugin = vi.spyOn(pluginStoreActions, 'installPlugin').mockRejectedValue(new Error('not found'))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const onSelectPlugin = vi.fn()
+    setFinishedSearch('tinify')
+    renderEmptySidebar(onSelectPlugin)
+
+    fireEvent.click(screen.getByRole('button', { name: tryInstallLabel }))
+
+    await waitFor(() => {
+      expect(installPlugin).toHaveBeenCalledWith('picgo-plugin-tinify')
+    })
+    await waitFor(() => {
+      expect(console.error).toHaveBeenCalled()
+    })
+    expect(onSelectPlugin).not.toHaveBeenCalled()
+    expect(usePluginStore.getState().searchValue).toBe('tinify')
   })
 })
