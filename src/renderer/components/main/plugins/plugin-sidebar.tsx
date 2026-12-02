@@ -24,7 +24,6 @@ import { cn } from "@/lib/utils"
 import { pluginStoreActions, usePluginStore } from "@/store"
 import { type PluginInstalledItem } from "./types"
 import { PluginLogo } from "./plugin-logo"
-import { PluginTryInstallButton } from "./plugin-try-install-button"
 
 export interface PluginSidebarListItem {
   fullName: string
@@ -132,9 +131,8 @@ export function PluginSidebar({
       <ScrollArea key={scrollAreaKey} className="min-h-0 flex-1">
         <div className="space-y-1 p-2">
           {!isSearching && items.length === 0 ? (
-            <div className="text-muted-foreground flex flex-col items-center gap-3 px-3 py-10 text-center text-sm">
-              <span>{t("PLUGIN_EMPTY")}</span>
-              <PluginTryInstallButton onInstalled={onSelectPlugin} />
+            <div className="text-muted-foreground px-3 py-10 text-center text-sm">
+              {t("PLUGIN_EMPTY")}
             </div>
           ) : null}
 

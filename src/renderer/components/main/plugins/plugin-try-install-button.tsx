@@ -62,7 +62,7 @@ export function PluginTryInstallButton({ onInstalled, className }: PluginTryInst
           variant="outline"
           size="sm"
           disabled={isInstalling}
-          className={cn("h-auto max-w-full whitespace-normal break-all py-1.5", className)}
+          className={cn("h-auto max-w-full whitespace-normal break-words py-1.5", className)}
           onClick={handleInstall}
         >
           {isInstalling ? (

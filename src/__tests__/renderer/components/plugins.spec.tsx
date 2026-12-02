@@ -17,6 +17,7 @@ vi.mock('@/adapters/plugins', () => ({
 
 import { AppReloadBar } from '@/components/common/app-reload-bar'
 import { PluginSidebar, type PluginSidebarListItem } from '@/components/main/plugins/plugin-sidebar'
+import { PluginTryInstallButton } from '@/components/main/plugins/plugin-try-install-button'
 import { useAppStore } from '@/store/app-store'
 import { usePluginStore } from '@/store/plugins/store'
 import { pluginsAdapter } from '@/adapters/plugins'
@@ -192,7 +193,7 @@ describe('renderer/plugins components', () => {
   })
 })
 
-describe('PluginSidebar try install button', () => {
+describe('PluginTryInstallButton', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
     resetStores()
@@ -208,35 +209,41 @@ describe('PluginSidebar try install button', () => {
     })
   }
 
-  function renderEmptySidebar (onSelectPlugin = vi.fn()) {
+  function renderButton (onInstalled = vi.fn()) {
+    render(<PluginTryInstallButton onInstalled={onInstalled} />)
+  }
+
+  const tryInstallLabel = 'PLUGIN_TRY_INSTALL:picgo-plugin-tinify'
+
+  it('is not shown in the plugin sidebar, only in the right panel', () => {
+    setFinishedSearch('tinify')
     render(
       <PluginSidebar
         items={[]}
         selectedPluginFullName={null}
-        onSelectPlugin={onSelectPlugin}
+        onSelectPlugin={vi.fn()}
         onInstallPlugin={vi.fn()}
         onOpenAwesomeList={vi.fn()}
         onImportLocalPlugin={vi.fn()}
         onOpenPluginMenu={vi.fn()}
       />
     )
-  }
 
-  const tryInstallLabel = 'PLUGIN_TRY_INSTALL:picgo-plugin-tinify'
+    expect(screen.getByText('PLUGIN_EMPTY')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /PLUGIN_TRY_INSTALL/ })).not.toBeInTheDocument()
+  })
 
   it('offers to install the derived package when a search returns nothing', () => {
     setFinishedSearch('tinify')
-    renderEmptySidebar()
+    renderButton()
 
-    expect(screen.getByText('PLUGIN_EMPTY')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: tryInstallLabel })).toBeEnabled()
   })
 
   it('does not offer it for an empty query', () => {
     setFinishedSearch('')
-    renderEmptySidebar()
+    renderButton()
 
-    expect(screen.getByText('PLUGIN_EMPTY')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /PLUGIN_TRY_INSTALL/ })).not.toBeInTheDocument()
   })
 
@@ -247,7 +254,7 @@ describe('PluginSidebar try install button', () => {
       searchResults: [],
       isSearching: false
     })
-    renderEmptySidebar()
+    renderButton()
 
     expect(screen.queryByRole('button', { name: /PLUGIN_TRY_INSTALL/ })).not.toBeInTheDocument()
   })
@@ -255,14 +262,14 @@ describe('PluginSidebar try install button', () => {
   it('does not offer it while the search is loading', () => {
     setFinishedSearch('tinify')
     usePluginStore.setState({ isSearching: true })
-    renderEmptySidebar()
+    renderButton()
 
     expect(screen.queryByRole('button', { name: /PLUGIN_TRY_INSTALL/ })).not.toBeInTheDocument()
   })
 
   it('does not offer it for an invalid package name', () => {
     setFinishedSearch('Tinify')
-    renderEmptySidebar()
+    renderButton()
 
     expect(screen.queryByRole('button', { name: /PLUGIN_TRY_INSTALL/ })).not.toBeInTheDocument()
   })
@@ -272,7 +279,7 @@ describe('PluginSidebar try install button', () => {
       pluginsInstalled: createSidebarItems().flatMap((item) => (item.installedPlugin ? [item.installedPlugin] : []))
     })
     setFinishedSearch('cloudflare-r2-xqv')
-    renderEmptySidebar()
+    renderButton()
 
     expect(screen.queryByRole('button', { name: /PLUGIN_TRY_INSTALL/ })).not.toBeInTheDocument()
   })
@@ -280,7 +287,7 @@ describe('PluginSidebar try install button', () => {
   it('disables the button while that package is installing', () => {
     setFinishedSearch('tinify')
     usePluginStore.setState({ isMutatingByPlugin: { 'picgo-plugin-tinify': true } })
-    renderEmptySidebar()
+    renderButton()
 
     expect(screen.getByRole('button', { name: tryInstallLabel })).toBeDisabled()
   })
@@ -289,7 +296,7 @@ describe('PluginSidebar try install button', () => {
     const installPlugin = vi.spyOn(pluginStoreActions, 'installPlugin').mockResolvedValue()
     const onSelectPlugin = vi.fn()
     setFinishedSearch('tinify')
-    renderEmptySidebar(onSelectPlugin)
+    renderButton(onSelectPlugin)
 
     fireEvent.click(screen.getByRole('button', { name: tryInstallLabel }))
 
@@ -305,7 +312,7 @@ describe('PluginSidebar try install button', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const onSelectPlugin = vi.fn()
     setFinishedSearch('tinify')
-    renderEmptySidebar(onSelectPlugin)
+    renderButton(onSelectPlugin)
 
     fireEvent.click(screen.getByRole('button', { name: tryInstallLabel }))
 
