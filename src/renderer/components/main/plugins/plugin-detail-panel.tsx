@@ -13,6 +13,7 @@ import { PluginDetailConfigTabContent } from "./plugin-detail-config-tab-content
 import { PluginDetailHeader } from "./plugin-detail-header"
 import { PluginDetailReadmeTabContent } from "./plugin-detail-readme-tab-content"
 import { PluginDetailTransformerTabContent } from "./plugin-detail-transformer-tab-content"
+import { PluginTryInstallButton } from "./plugin-try-install-button"
 import {
   pluginDetailTab,
   pluginReadmeStatus,
@@ -33,6 +34,7 @@ interface PluginDetailPanelProps {
   readmeState: PluginReadmeState | null
   isMutating: boolean
   onTabChange: (tab: PluginDetailTab) => void
+  onPluginInstalled?: (fullName: string) => void
 }
 
 function resolveFieldLabel(schema: ProviderPluginConfig[], fieldName: string) {
@@ -52,6 +54,7 @@ export function PluginDetailPanel({
   readmeState,
   isMutating,
   onTabChange,
+  onPluginInstalled,
 }: PluginDetailPanelProps) {
   const { t } = useTranslation()
   const [isSaving, setIsSaving] = useState(false)
@@ -218,6 +221,7 @@ export function PluginDetailPanel({
                 <p className="text-muted-foreground mt-2 text-sm">
                   {t("PLUGIN_EMPTY_DESCRIPTION")}
                 </p>
+                <PluginTryInstallButton onInstalled={onPluginInstalled} className="mt-4" />
               </div>
             </div>
           </ScrollArea>

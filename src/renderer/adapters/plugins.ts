@@ -6,6 +6,7 @@ import { getConfig, invokeRPC, openURL, saveConfig, sendRPC, sendToMain } from '
 import { ipc } from '@/utils/bridge'
 import type { ProviderPluginConfig } from '@/components/main/providers/types'
 import { normalizePluginConfigSchema } from '@/components/common/normalize-plugin-schema'
+import { buildPluginCdnBaseUrl } from '@/components/main/plugins/readme-urls'
 
 export type IRefreshConfigSchemaArgs =
   | { target: 'plugin', pluginFullName: string, draftValues: Record<string, unknown> }
@@ -16,6 +17,12 @@ export type IRefreshConfigSchemaArgs =
     draftValues: Record<string, unknown>
     schemaOnly?: boolean
   }
+
+export interface PluginReadmeResult {
+  content: string
+  /** `file://` folder of the installed package, used as the base for relative image paths; `null` for README fetched from the CDN */
+  localBaseUrl: string | null
+}
 
 interface PluginInstallResult {
   success: boolean
@@ -95,13 +102,13 @@ export const pluginsAdapter = {
       'picBed.transformer': transformer
     })
   },
-  async fetchPluginReadme (fullName: string, options?: { installed?: boolean }) {
+  async fetchPluginReadme (fullName: string, options?: { installed?: boolean }): Promise<PluginReadmeResult> {
     // For installed plugins (including locally imported ones not on npm),
     // read README from disk via the main process — jsdelivr 404s on
     // unpublished plugins. Non-installed plugins (e.g. search results) fall
     // back to the CDN.
     if (options?.installed) {
-      const result = await invokeRPC<string>(
+      const result = await invokeRPC<IInstalledPluginReadme>(
         IRPCActionType.GET_INSTALLED_PLUGIN_README,
         fullName
       )
@@ -110,7 +117,10 @@ export const pluginsAdapter = {
         throw new Error(result.error || 'Failed to read local plugin readme')
       }
 
-      return result.data ?? ''
+      return {
+        content: result.data?.content ?? '',
+        localBaseUrl: result.data?.baseUrl || null
+      }
     }
 
     let lastError: unknown = null
@@ -118,13 +128,16 @@ export const pluginsAdapter = {
     for (const readmeFileName of README_FILE_CANDIDATES) {
       try {
         const response = await axios.get<string>(
-          `https://cdn.jsdelivr.net/npm/${fullName}/${readmeFileName}`,
+          `${buildPluginCdnBaseUrl(fullName)}${readmeFileName}`,
           {
             responseType: 'text'
           }
         )
 
-        return response.data || ''
+        return {
+          content: response.data || '',
+          localBaseUrl: null
+        }
       } catch (error) {
         lastError = error
       }

@@ -148,6 +148,7 @@ function resetStores () {
     exactMatch: false,
     rawSearchResults: [],
     searchResults: [],
+    lastSearchedQuery: '',
     isSearching: false,
     isImportingLocal: false,
     isMutatingByPlugin: {},
@@ -309,16 +310,46 @@ describe('renderer/store plugins', () => {
     )
   })
 
+  it('records which query the search results belong to', async () => {
+    vi.mocked(pluginsAdapter.searchPlugins).mockResolvedValue([])
+
+    await pluginStoreActions.searchPlugins('  tinify ')
+
+    expect(pluginsAdapter.searchPlugins).toHaveBeenCalledWith('picgo-plugin-tinify', [])
+    expect(usePluginStore.getState().lastSearchedQuery).toBe('tinify')
+    expect(usePluginStore.getState().searchResults).toEqual([])
+    expect(usePluginStore.getState().isSearching).toBe(false)
+
+    await pluginStoreActions.searchPlugins('   ')
+
+    expect(usePluginStore.getState().lastSearchedQuery).toBe('')
+  })
+
   it('fetches README into ready state', async () => {
-    fetchPluginReadmeMock.mockResolvedValue('# hello')
+    fetchPluginReadmeMock.mockResolvedValue({ content: '# hello', localBaseUrl: null })
 
     await pluginStoreActions.fetchPluginReadme('picgo-plugin-cloudflare-r2-xqv')
 
     expect(usePluginStore.getState().readmeByPlugin['picgo-plugin-cloudflare-r2-xqv']).toEqual({
       status: pluginReadmeStatus.Ready,
       content: '# hello',
-      errorMessage: null
+      errorMessage: null,
+      localBaseUrl: null
     })
+  })
+
+  it('keeps the local package folder of an installed plugin README', async () => {
+    fetchPluginReadmeMock.mockResolvedValue({
+      content: '# hello',
+      localBaseUrl: 'file:///home/me/.picgo/node_modules/picgo-plugin-demo/'
+    })
+
+    await pluginStoreActions.fetchPluginReadme('picgo-plugin-demo', { installed: true })
+
+    expect(fetchPluginReadmeMock).toHaveBeenCalledWith('picgo-plugin-demo', { installed: true })
+    expect(usePluginStore.getState().readmeByPlugin['picgo-plugin-demo']?.localBaseUrl).toBe(
+      'file:///home/me/.picgo/node_modules/picgo-plugin-demo/'
+    )
   })
 
   it('refreshes app config after saving plugin config', async () => {

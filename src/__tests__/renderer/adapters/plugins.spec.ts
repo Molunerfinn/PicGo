@@ -163,4 +163,25 @@ describe('renderer/adapters plugins', () => {
     expect(openURLMock).toHaveBeenNthCalledWith(1, 'https://example.com')
     expect(openURLMock).toHaveBeenNthCalledWith(2, 'https://github.com/PicGo/Awesome-PicGo')
   })
+
+  it('reads an installed plugin README together with its local package folder', async () => {
+    invokeRPCMock.mockResolvedValue({
+      success: true,
+      data: {
+        content: '# demo',
+        baseUrl: 'file:///home/me/.picgo/node_modules/picgo-plugin-demo/'
+      }
+    })
+
+    const result = await pluginsAdapter.fetchPluginReadme('picgo-plugin-demo', { installed: true })
+
+    expect(invokeRPCMock).toHaveBeenCalledWith(
+      IRPCActionType.GET_INSTALLED_PLUGIN_README,
+      'picgo-plugin-demo'
+    )
+    expect(result).toEqual({
+      content: '# demo',
+      localBaseUrl: 'file:///home/me/.picgo/node_modules/picgo-plugin-demo/'
+    })
+  })
 })

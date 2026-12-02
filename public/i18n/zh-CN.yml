@@ -604,6 +604,8 @@ ALBUM_URL_REWRITE_UNCHANGED: 未修改
 TRAY_ALREADY_UPLOAD_EMPTY: 暂无已上传图片
 PLUGIN_EMPTY: 暂未发现插件
 PLUGIN_EMPTY_DESCRIPTION: 可以先在上方搜索并安装一些插件
+PLUGIN_TRY_INSTALL: "仍然安装 ${name}"
+PLUGIN_TRY_INSTALL_TIP: "新发布的插件可能要过一阵才能在 npm 搜到。只要 ${name} 已经发布到 npm，就能正常安装。"
 PLUGIN_DETAIL: 详情
 PLUGIN_NO_CONFIG_SCHEMA: 该插件未暴露 config 配置项。
 PLUGIN_NO_TRANSFORMER_SCHEMA: 该插件未暴露 transformer 配置项。

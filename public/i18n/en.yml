@@ -604,6 +604,8 @@ ALBUM_URL_REWRITE_UNCHANGED: Unchanged
 TRAY_ALREADY_UPLOAD_EMPTY: No uploaded images yet
 PLUGIN_EMPTY: No plugins found.
 PLUGIN_EMPTY_DESCRIPTION: Search npm and install plugins to get started.
+PLUGIN_TRY_INSTALL: "Install ${name} anyway"
+PLUGIN_TRY_INSTALL_TIP: "Newly published plugins can take a while to show up in npm search. If ${name} is on npm, it will still install."
 PLUGIN_DETAIL: Detail
 PLUGIN_NO_CONFIG_SCHEMA: This plugin does not expose config schema.
 PLUGIN_NO_TRANSFORMER_SCHEMA: This plugin does not expose transformer schema.

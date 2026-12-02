@@ -1,4 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import os from 'os'
+import path from 'path'
+import { pathToFileURL } from 'url'
+import fs from 'fs-extra'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { IpcMainInvokeEvent } from 'electron'
 import { IRPCActionType } from '~/universal/types/enum'
 import { PICGO_CLOUD_UPLOADER_TYPE } from '#/utils/static'
@@ -11,6 +15,7 @@ interface TestPlugin {
 const pluginFullName = 'picgo-plugin-test'
 const configValues: Record<string, string | undefined> = {}
 let activePlugin: TestPlugin | undefined
+let picgoBaseDir = '/tmp/picgo-test'
 
 const getPluginMock = vi.fn((_fullName: string) => activePlugin)
 const getConfigMock = vi.fn((key: string) => configValues[key])
@@ -21,7 +26,9 @@ const notifyAppConfigUpdatedMock = vi.fn()
 
 vi.mock('@core/picgo', () => ({
   default: {
-    baseDir: '/tmp/picgo-test',
+    get baseDir () {
+      return picgoBaseDir
+    },
     getConfig: getConfigMock,
     saveConfig: saveConfigMock,
     pluginLoader: {
@@ -162,6 +169,49 @@ describe('plugins RPC restore state', () => {
     expect(saveConfigMock).toHaveBeenNthCalledWith(2, {
       [`picgoPlugins.${pluginFullName}`]: false,
       needReload: true
+    })
+  })
+})
+
+describe('plugins RPC installed README', () => {
+  let tempBaseDir = ''
+
+  beforeEach(async () => {
+    tempBaseDir = await fs.mkdtemp(path.join(os.tmpdir(), 'picgo readme '))
+    picgoBaseDir = tempBaseDir
+  })
+
+  afterEach(async () => {
+    picgoBaseDir = '/tmp/picgo-test'
+    await fs.remove(tempBaseDir)
+  })
+
+  it('returns the README with the file URL of the plugin package folder', async () => {
+    const pluginDir = path.join(tempBaseDir, 'node_modules', pluginFullName)
+    await fs.outputFile(path.join(pluginDir, 'README.md'), '<img src="./logo.webp">')
+
+    const result = await invokePluginAction(IRPCActionType.GET_INSTALLED_PLUGIN_README)
+    const expectedBaseUrl = `${pathToFileURL(pluginDir).href}/`
+
+    expect(expectedBaseUrl).toContain('picgo%20readme%20')
+    expect(result).toEqual({
+      success: true,
+      data: {
+        content: '<img src="./logo.webp">',
+        baseUrl: expectedBaseUrl
+      }
+    })
+  })
+
+  it('returns empty content but still the base URL when the plugin has no README', async () => {
+    const result = await invokePluginAction(IRPCActionType.GET_INSTALLED_PLUGIN_README)
+
+    expect(result).toEqual({
+      success: true,
+      data: {
+        content: '',
+        baseUrl: `${pathToFileURL(path.join(tempBaseDir, 'node_modules', pluginFullName)).href}/`
+      }
     })
   })
 })

@@ -604,6 +604,8 @@ ALBUM_URL_REWRITE_UNCHANGED: 변경 없음
 TRAY_ALREADY_UPLOAD_EMPTY: 아직 업로드된 이미지가 없습니다
 PLUGIN_EMPTY: 플러그인을 찾을 수 없습니다.
 PLUGIN_EMPTY_DESCRIPTION: npm을 검색하여 플러그인을 설치해 시작하세요.
+PLUGIN_TRY_INSTALL: "그래도 ${name} 설치"
+PLUGIN_TRY_INSTALL_TIP: "새로 게시된 플러그인은 npm 검색에 표시되기까지 시간이 걸릴 수 있습니다. ${name}이(가) npm에 있으면 그대로 설치됩니다."
 PLUGIN_DETAIL: 상세 정보
 PLUGIN_NO_CONFIG_SCHEMA: 이 플러그인은 설정 스키마를 제공하지 않습니다.
 PLUGIN_NO_TRANSFORMER_SCHEMA: 이 플러그인은 트랜스포머 스키마를 제공하지 않습니다.

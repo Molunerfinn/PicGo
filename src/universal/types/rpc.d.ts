@@ -18,6 +18,14 @@ type IShowMenubarIconArgs = [visible: boolean]
 type IShowNotificationArgs = [title: string, body: string, id?: string]
 type IGetAlbumMenuListArgs = [selectedList: IAlbumItem[]]
 
+/** Response of `GET_INSTALLED_PLUGIN_README` */
+interface IInstalledPluginReadme {
+  /** README markdown, or '' when the package has none */
+  content: string
+  /** `file://` URL of the plugin package folder, ending with `/`; '' when no plugin name was given */
+  baseUrl: string
+}
+
 interface IRPCServer {
   start: () => void
   stop: () => void

@@ -14,3 +14,11 @@ export const PICGO_GUI_LIFECYCLE_BANNER_DISMISSED_PHASE_KEY = 'PICGO_GUI_LIFECYC
 export const PICGO_CLOUD_IMAGE_UNAVAILABLE_SVG_FILENAME = 'cloud-image-account-frozen-backend.svg'
 /** 渲染端静态资源：图片加载失败时（非 PicGo Cloud lifecycle 原因）使用的占位 SVG 文件名 */
 export const PREVIEW_UNAVAILABLE_SVG_FILENAME = 'cloud-image-unavailable.svg'
+/** Package name prefix shared by every PicGo plugin on npm */
+export const PICGO_PLUGIN_NAME_PREFIX = 'picgo-plugin-'
+/** Longest package name the npm registry accepts */
+export const NPM_PACKAGE_NAME_MAX_LENGTH = 214
+/** jsDelivr npm root; plugin files live under `<this><fullName>[@<version>]/` */
+export const PLUGIN_CDN_NPM_BASE_URL = 'https://cdn.jsdelivr.net/npm/'
+/** Protocols a clicked link in a plugin README may open in the system browser / mail client */
+export const PLUGIN_README_OPENABLE_PROTOCOLS: readonly string[] = ['http:', 'https:', 'mailto:']
