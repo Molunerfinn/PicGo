@@ -91,7 +91,8 @@ export function PicGoPlugins() {
       ? {
         status: pluginReadmeStatus.Loading,
         content: "",
-        errorMessage: null
+        errorMessage: null,
+        localBaseUrl: null
       }
       : resolveReadmeState(readmeByPlugin, activeListItem?.fullName)
   const availableTabs = resolvePluginDetailTabs(activePlugin)

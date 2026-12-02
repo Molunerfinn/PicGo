@@ -364,22 +364,25 @@ export const pluginStoreActions = {
     pluginStoreActions.setReadmeState(fullName, {
       status: pluginReadmeStatus.Loading,
       content: '',
-      errorMessage: null
+      errorMessage: null,
+      localBaseUrl: null
     })
 
     try {
-      const content = await pluginsAdapter.fetchPluginReadme(fullName, options)
+      const { content, localBaseUrl } = await pluginsAdapter.fetchPluginReadme(fullName, options)
 
       pluginStoreActions.setReadmeState(fullName, {
         status: content.trim() ? pluginReadmeStatus.Ready : pluginReadmeStatus.Empty,
         content,
-        errorMessage: null
+        errorMessage: null,
+        localBaseUrl
       })
     } catch (error) {
       pluginStoreActions.setReadmeState(fullName, {
         status: pluginReadmeStatus.Error,
         content: '',
-        errorMessage: error instanceof Error ? error.message : String(error)
+        errorMessage: error instanceof Error ? error.message : String(error),
+        localBaseUrl: null
       })
     }
   },

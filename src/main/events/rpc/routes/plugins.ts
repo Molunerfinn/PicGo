@@ -14,6 +14,7 @@ import windowManager from '~/main/apis/app/window/windowManager'
 import { IWindowList } from '#/types/enum'
 import { createSchemaOnlyUploaderContext } from '~/main/utils/schemaOnlyUploaderContext'
 import { PICGO_CLOUD_UPLOADER_TYPE } from '#/utils/static'
+import { getPluginPackageBaseUrl } from '~/main/utils/pluginPackageBaseUrl'
 
 const README_FILE_CANDIDATES = ['README.md', 'readme.md', 'Readme.md'] as const
 
@@ -172,20 +173,22 @@ pluginsRouter
     try {
       const [fullName] = args as [string]
       if (typeof fullName !== 'string' || fullName.length === 0) {
-        return ok('')
+        return ok<IInstalledPluginReadme>({ content: '', baseUrl: '' })
       }
 
       const pluginDir = path.join(picgo.baseDir, 'node_modules', fullName)
+      // The renderer resolves relative image paths in the README against this folder.
+      const baseUrl = getPluginPackageBaseUrl(pluginDir)
 
       for (const candidate of README_FILE_CANDIDATES) {
         const readmePath = path.join(pluginDir, candidate)
         if (await fs.pathExists(readmePath)) {
           const content = await fs.readFile(readmePath, 'utf-8')
-          return ok(content)
+          return ok<IInstalledPluginReadme>({ content, baseUrl })
         }
       }
 
-      return ok('')
+      return ok<IInstalledPluginReadme>({ content: '', baseUrl })
     } catch (e) {
       return fail(e)
     }

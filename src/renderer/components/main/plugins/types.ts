@@ -92,6 +92,8 @@ export interface PluginReadmeState {
   status: PluginReadmeStatus
   content: string
   errorMessage: string | null
+  /** `file://` folder of the installed package that README was read from; `null` when it came from the CDN */
+  localBaseUrl: string | null
 }
 
 export const pluginDeprecationStatus = {

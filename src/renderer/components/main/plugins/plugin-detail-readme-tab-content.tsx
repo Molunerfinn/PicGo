@@ -1,5 +1,5 @@
 import { useEffect, useRef, type MouseEvent } from "react"
-import DOMPurify from "dompurify"
+import DOMPurify, { type UponSanitizeAttributeHook } from "dompurify"
 import { TriangleAlertIcon } from "lucide-react"
 import { marked } from "marked"
 import Prism from "prismjs"
@@ -25,19 +25,86 @@ import {
   type PluginReadmeState,
 } from "./types"
 import { buildPluginDeprecationKey } from "./utils"
+import {
+  buildPluginCdnBaseUrl,
+  resolveOpenableReadmeLink,
+  resolvePluginReadmeSrcset,
+  resolvePluginReadmeUrl,
+} from "./readme-urls"
 
 interface PluginDetailReadmeTabContentProps {
   selectedItem: PluginDetailSelectedItem | null
   readmeState: PluginReadmeState | null
 }
 
-function renderSanitizedMarkdown(markdown: string) {
+interface PluginReadmeBaseUrls {
+  /** Base for images: the local package folder (`file://`) for installed plugins, otherwise the jsDelivr package folder */
+  asset: string
+  /** Base for links: always the jsDelivr package folder, so a click opens the file in the browser instead of a local file */
+  link: string
+}
+
+function createRelativeUrlRewriteHook(baseUrls: PluginReadmeBaseUrls): UponSanitizeAttributeHook {
+  return (node, hookEvent) => {
+    const tagName = node.nodeName.toLowerCase()
+    const { attrName, attrValue } = hookEvent
+    let resolved: string | null = null
+
+    if (tagName === "a" && attrName === "href") {
+      resolved = resolvePluginReadmeUrl(attrValue, baseUrls.link)
+    } else if (tagName === "img" && attrName === "src") {
+      resolved = resolvePluginReadmeUrl(attrValue, baseUrls.asset)
+    } else if ((tagName === "img" || tagName === "source") && attrName === "srcset") {
+      resolved = resolvePluginReadmeSrcset(attrValue, baseUrls.asset)
+    }
+
+    if (!resolved) {
+      return
+    }
+
+    // DOMPurify (3.3.x) checks src/srcset/href against its default `IS_ALLOWED_URI` pattern, which has no `file:`, so it strips `file:` URLs, ours included. `forceKeepAttr` skips that check, and is set only for image sources we just resolved from a relative path into the installed package folder. Authored absolute `file:` URLs are never rewritten here and are still stripped, and links never resolve to `file:`.
+    // With `forceKeepAttr` DOMPurify keeps the attribute as it is on the node and ignores `hookEvent.attrValue`, so write the value onto the node as well.
+    if (resolved.startsWith("file:")) {
+      node.setAttribute(attrName, resolved)
+      hookEvent.forceKeepAttr = true
+      return
+    }
+
+    // Web URLs go through DOMPurify's normal check, which writes `attrValue` back to the node.
+    hookEvent.attrValue = resolved
+  }
+}
+
+function renderSanitizedMarkdown(markdown: string, baseUrls: PluginReadmeBaseUrls) {
   const parsed = marked.parse(markdown, {
     gfm: true,
     breaks: true,
   })
   const html = typeof parsed === "string" ? parsed : markdown
-  return DOMPurify.sanitize(html)
+  // Rewrite relative URLs while sanitizing, so DOMPurify still checks every value it receives. The hook is removed right after this synchronous call, so other DOMPurify users never see it.
+  const rewriteHook = createRelativeUrlRewriteHook(baseUrls)
+
+  DOMPurify.addHook("uponSanitizeAttribute", rewriteHook)
+
+  try {
+    return DOMPurify.sanitize(html)
+  } finally {
+    DOMPurify.removeHook("uponSanitizeAttribute", rewriteHook)
+  }
+}
+
+function findReadmeAnchorTarget(articleElement: HTMLElement, fragment: string) {
+  let targetId = fragment
+
+  try {
+    targetId = decodeURIComponent(fragment)
+  } catch {
+    // Keep the raw fragment when it is not valid percent-encoding.
+  }
+
+  return Array.from(articleElement.querySelectorAll("[id], a[name]")).find(
+    (element) => element.id === targetId || element.getAttribute("name") === targetId
+  )
 }
 
 function resolveLeadingIndentSize(line: string) {
@@ -138,11 +205,33 @@ export function PluginDetailReadmeTabContent({
     event.preventDefault()
     event.stopPropagation()
 
-    openURL(anchor.href)
+    // Read the attribute, not `anchor.href`: the property resolves leftovers against the app's own page URL.
+    const href = anchor.getAttribute("href") ?? ""
+
+    if (href.startsWith("#")) {
+      const articleElement = articleRef.current
+      const target = articleElement ? findReadmeAnchorTarget(articleElement, href.slice(1)) : undefined
+
+      target?.scrollIntoView({ block: "start" })
+      return
+    }
+
+    // Relative links were already resolved to jsDelivr while sanitizing. Whatever is still not an absolute http(s)/mailto URL (a path climbing out of the package, `file:` ...) is not opened at all.
+    const openableUrl = resolveOpenableReadmeLink(href)
+
+    if (openableUrl) {
+      openURL(openableUrl)
+    }
   }
 
   if (!selectedItem) {
     return null
+  }
+
+  const cdnBaseUrl = buildPluginCdnBaseUrl(selectedItem.fullName, selectedItem.version)
+  const readmeBaseUrls: PluginReadmeBaseUrls = {
+    asset: readmeState?.localBaseUrl ?? cdnBaseUrl,
+    link: cdnBaseUrl,
   }
 
   return (
@@ -193,7 +282,7 @@ export function PluginDetailReadmeTabContent({
           className="app-plugin-readme prose prose-sm max-w-none prose-a:no-underline prose-a:transition-colors hover:prose-a:text-(--app-plugin-tab-active-color) hover:prose-a:underline prose-code:rounded-md prose-code:bg-(--app-plugin-readme-inline-code-bg) prose-code:px-1 prose-code:py-0.5 prose-code:before:content-none prose-code:after:content-none prose-pre:rounded-lg prose-pre:border prose-pre:border-(--app-plugin-readme-pre-border) prose-pre:bg-(--app-plugin-readme-pre-bg) prose-blockquote:text-muted-foreground prose-img:rounded-lg prose-table:table prose-table:w-full prose-table:border-collapse prose-table:text-sm prose-thead:border-b prose-tr:border-b prose-th:border prose-th:border-border prose-th:bg-muted/40 prose-th:px-3 prose-th:py-2 prose-th:font-semibold prose-td:border prose-td:border-border prose-td:px-3 prose-td:py-2 [&_pre]:overflow-x-auto"
           onClick={handleReadmeLinkClick}
           dangerouslySetInnerHTML={{
-            __html: renderSanitizedMarkdown(readmeState.content),
+            __html: renderSanitizedMarkdown(readmeState.content, readmeBaseUrls),
           }}
         />
       ) : null}
