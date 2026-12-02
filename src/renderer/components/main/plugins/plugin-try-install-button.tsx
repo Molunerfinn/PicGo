@@ -73,7 +73,7 @@ export function PluginTryInstallButton({ onInstalled, className }: PluginTryInst
           <span>{t("PLUGIN_TRY_INSTALL", { name: packageName })}</span>
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{t("PLUGIN_TRY_INSTALL_TIP")}</TooltipContent>
+      <TooltipContent>{t("PLUGIN_TRY_INSTALL_TIP", { name: packageName })}</TooltipContent>
     </Tooltip>
   )
 }
