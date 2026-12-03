@@ -22,3 +22,5 @@ export const NPM_PACKAGE_NAME_MAX_LENGTH = 214
 export const PLUGIN_CDN_NPM_BASE_URL = 'https://cdn.jsdelivr.net/npm/'
 /** Protocols a clicked link in a plugin README may open in the system browser / mail client */
 export const PLUGIN_README_OPENABLE_PROTOCOLS: readonly string[] = ['http:', 'https:', 'mailto:']
+/** Language codes whose UI is written right-to-left; the document `dir` follows this list. */
+export const RTL_LANGUAGE_CODES: readonly string[] = ['ar', 'fa', 'he', 'ur']

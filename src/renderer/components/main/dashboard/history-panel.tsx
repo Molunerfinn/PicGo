@@ -279,7 +279,7 @@ export function HistoryPanel ({
                 <CloudRefreshButton onRefresh={onCloudRefresh} />
               ) : null}
             </div>
-            <AlbumSourceSwitcher className="mr-6 shrink-0 xl:mr-0" />
+            <AlbumSourceSwitcher className="me-6 shrink-0 xl:me-0" />
           </div>
           <SearchInput
             value={searchText}

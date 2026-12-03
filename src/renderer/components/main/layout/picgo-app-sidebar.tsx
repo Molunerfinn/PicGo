@@ -71,7 +71,7 @@ export function PicGoAppSidebar({
   return (
     <Sidebar
       collapsible="icon"
-      className="absolute left-4 top-0 bottom-4 h-auto overflow-hidden rounded-xl border-sidebar-border backdrop-blur-xl border"
+      className="absolute start-4 top-0 bottom-4 h-auto overflow-hidden rounded-xl border-sidebar-border backdrop-blur-xl border"
     >
       <div className="h-full flex flex-col transition-all duration-300">
         <div className="p-4 pb-8">
@@ -101,7 +101,7 @@ export function PicGoAppSidebar({
                 )}
               >
                 PicGo
-                <span className="ml-1.5 text-xs font-normal text-muted-foreground">v{pkg.version}</span>
+                <span className="ms-1.5 text-xs font-normal text-muted-foreground">v{pkg.version}</span>
               </span>
             </div>
 
@@ -112,7 +112,7 @@ export function PicGoAppSidebar({
                 onClick={() => setOpen(false)}
                 className="text-muted-foreground hover:text-foreground"
               >
-                <PanelLeftCloseIcon className={SIDEBAR_ICON_CLASSNAME} />
+                <PanelLeftCloseIcon className={cn(SIDEBAR_ICON_CLASSNAME, "rtl:-scale-x-100")} />
                 <span className="sr-only">{t("SIDEBAR_COLLAPSE")}</span>
               </Button>
             ) : null}

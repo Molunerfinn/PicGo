@@ -133,7 +133,7 @@ function CheckboxField({
           type="button"
           variant="ghost"
           size="icon-xs"
-          className="ml-auto shrink-0"
+          className="ms-auto shrink-0"
           onClick={(event) => {
             event.preventDefault()
             setOpen((prev) => !prev)
@@ -175,7 +175,7 @@ function PasswordField({
         value={String(selectedValue ?? "")}
         type={isPasswordVisible ? "text" : "password"}
         placeholder={field.message || field.name}
-        className={allowPasswordReveal ? "pr-10" : undefined}
+        className={allowPasswordReveal ? "pe-10" : undefined}
         aria-invalid={isInvalid}
         onChange={(event) => onValueChange(field.name, event.target.value)}
       />
@@ -184,7 +184,7 @@ function PasswordField({
           type="button"
           variant="ghost"
           size="icon-xs"
-          className="absolute top-1/2 right-1 -translate-y-1/2"
+          className="absolute top-1/2 end-1 -translate-y-1/2"
           onClick={() => setIsPasswordVisible((prev) => !prev)}
         >
           {isPasswordVisible ? (

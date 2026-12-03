@@ -105,7 +105,7 @@ function ProviderSidebarConfigItemRow({
     >
       <button
         type="button"
-        className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
+        className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-start"
         onClick={() => onSelectConfig(uploader.id, config._id)}
         title={config._configName}
         aria-label={config._configName}
@@ -127,12 +127,12 @@ function ProviderSidebarConfigItemRow({
         {isDefault ? (
           <ProviderDefaultConfigBadge
             uploaderName={uploader.name}
-            className="ml-auto h-4 px-1.5 text-[10px]"
+            className="ms-auto h-4 px-1.5 text-[10px]"
           />
         ) : null}
 
         {isDraft ? (
-          <Badge variant="outline" className="ml-auto h-4 border-dashed px-1.5 text-[10px]">
+          <Badge variant="outline" className="ms-auto h-4 border-dashed px-1.5 text-[10px]">
             {t("PROVIDER_DRAFT_CONFIG")}
           </Badge>
         ) : null}
@@ -215,7 +215,7 @@ export function ProviderSidebarUploaderSection({
           type="button"
           onClick={() => onSelectUploader(uploader.id)}
           className={cn(
-            "flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-left transition-all duration-300 hover:bg-(--app-provider-sidebar-item-hover-bg)",
+            "flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-start transition-all duration-300 hover:bg-(--app-provider-sidebar-item-hover-bg)",
             isActiveUploader
               ? "bg-(--app-provider-sidebar-item-active-bg) text-(--app-provider-sidebar-item-active-color) hover:bg-(--app-provider-sidebar-item-active-bg) hover:text-(--app-provider-sidebar-item-active-color)"
               : "text-muted-foreground hover:text-(--app-provider-sidebar-item-active-color)"
@@ -240,7 +240,7 @@ export function ProviderSidebarUploaderSection({
           {uploader.isDefaultUploader ? (
             <ProviderActiveUploaderBadge
               uploaderName={uploader.name}
-              className="ml-auto h-4 px-1.5 text-[10px]"
+              className="ms-auto h-4 px-1.5 text-[10px]"
             />
           ) : null}
         </button>
@@ -286,13 +286,13 @@ export function ProviderSidebarUploaderSection({
           {isExpanded ? (
             <ChevronDownIcon className="size-4" />
           ) : (
-            <ChevronRightIcon className="size-4" />
+            <ChevronRightIcon className="size-4 rtl:-scale-x-100" />
           )}
         </Button>
       </div>
 
       {isExpanded ? (
-        <div className="mt-1 ml-4 space-y-1 border-l border-sidebar-border/60 pl-3 pb-2">
+        <div className="mt-1 ms-4 space-y-1 border-s border-sidebar-border/60 ps-3 pb-2">
           {isLoadingConfigs ? (
             <div className="px-2 py-2">
               <LoaderCircleIcon className="text-muted-foreground mx-auto size-4 animate-spin" />
