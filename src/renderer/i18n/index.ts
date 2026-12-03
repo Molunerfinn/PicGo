@@ -9,6 +9,7 @@ import zhCNRaw from '../../../public/i18n/zh-CN.yml?raw'
 import zhTWRaw from '../../../public/i18n/zh-TW.yml?raw'
 import koRaw from '../../../public/i18n/ko.yml?raw'
 import jaRaw from '../../../public/i18n/ja.yml?raw'
+import arRaw from '../../../public/i18n/ar.yml?raw'
 
 type TranslationMap = Record<string, string>
 
@@ -17,7 +18,7 @@ function parseLocale (raw: string): TranslationMap {
 }
 
 function applyLanguage (lang: string) {
-  const nextLanguage = ['en', 'zh-CN', 'zh-TW', 'ko', 'ja'].includes(lang) ? lang : 'en'
+  const nextLanguage = ['en', 'zh-CN', 'zh-TW', 'ko', 'ja', 'ar'].includes(lang) ? lang : 'en'
   return i18n.changeLanguage(nextLanguage).catch(() => {
     return i18n.changeLanguage('en')
   })
@@ -38,7 +39,8 @@ export function initializeI18n () {
         'zh-CN': { translation: parseLocale(zhCNRaw) },
         'zh-TW': { translation: parseLocale(zhTWRaw) },
         ko: { translation: parseLocale(koRaw) },
-        ja: { translation: parseLocale(jaRaw) }
+        ja: { translation: parseLocale(jaRaw) },
+        ar: { translation: parseLocale(arRaw) }
       },
       lng: 'en',
       fallbackLng: 'en',
