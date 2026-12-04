@@ -301,6 +301,7 @@ export function PicGoSettingsUrlRewrite() {
                                 </Label>
                                 <Input
                                   id={`url-rewrite-match-${rule.id}`}
+                                  dir="ltr"
                                   value={rule.match}
                                   onChange={(event) => {
                                     const nextValue = event.target.value
@@ -321,6 +322,7 @@ export function PicGoSettingsUrlRewrite() {
                                 </Label>
                                 <Input
                                   id={`url-rewrite-replace-${rule.id}`}
+                                  dir="ltr"
                                   value={rule.replace}
                                   onChange={(event) => {
                                     const nextValue = event.target.value
@@ -404,6 +406,7 @@ export function PicGoSettingsUrlRewrite() {
                         </Label>
                         <Input
                           id="url-rewrite-preview-input"
+                          dir="ltr"
                           value={previewInput}
                           onChange={(event) => setPreviewInput(event.target.value)}
                           placeholder={t("URL_REWRITE_PREVIEW_PLACEHOLDER")}
@@ -415,6 +418,7 @@ export function PicGoSettingsUrlRewrite() {
                         </Label>
                         <Textarea
                           id="url-rewrite-preview-output"
+                          dir="ltr"
                           value={previewOutput ?? t("URL_REWRITE_PREVIEW_RULE_INVALID")}
                           readOnly
                           className="min-h-20"

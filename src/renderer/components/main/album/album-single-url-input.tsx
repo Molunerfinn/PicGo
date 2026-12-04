@@ -61,6 +61,7 @@ export function AlbumSingleUrlInput({
     <div className={cn("flex items-center", hasPendingChange && "gap-2")} onBlur={handleContainerBlur}>
       <Input
         value={draftUrl}
+        dir="ltr"
         onFocus={() => setIsEditing(true)}
         onChange={(event) => {
           setDraftUrl(event.target.value)

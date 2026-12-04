@@ -71,6 +71,7 @@ export function SettingsCustomLinkDialog({
           <Label htmlFor="settings-custom-link-input">{t("INPUT")}</Label>
           <Input
             id="settings-custom-link-input"
+            dir="ltr"
             value={customLinkDraft}
             placeholder={formatSettingsExampleText(
               settingsCustomLinkFormatExampleValue

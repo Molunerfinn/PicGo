@@ -87,7 +87,7 @@ export function SidebarNavButton({
   return (
     <Tooltip>
       <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent side="right" align="center" sideOffset={8}>
+      <TooltipContent side="inline-end" align="center" sideOffset={8}>
         {label}
       </TooltipContent>
     </Tooltip>

@@ -91,6 +91,7 @@ export function SettingsServerDialog({
                 <Label htmlFor="settings-server-host">{t("SETTINGS_SET_SERVER_HOST")}</Label>
                 <Input
                   id="settings-server-host"
+                  dir="ltr"
                   value={serverHostDraft}
                   onChange={(event) => onServerHostDraftChange(event.target.value)}
                   placeholder={t("SETTINGS_TIP_PLACEHOLDER_HOST")}
@@ -100,6 +101,7 @@ export function SettingsServerDialog({
                 <Label htmlFor="settings-server-port">{t("SETTINGS_SET_SERVER_PORT")}</Label>
                 <Input
                   id="settings-server-port"
+                  dir="ltr"
                   value={serverPortDraft}
                   onChange={(event) => onServerPortDraftChange(event.target.value)}
                   placeholder={t("SETTINGS_TIP_PLACEHOLDER_PORT")}
@@ -110,6 +112,7 @@ export function SettingsServerDialog({
                 <div className="relative">
                   <Input
                     id="settings-server-secret"
+                    dir="ltr"
                     type={isSecretVisible ? "text" : "password"}
                     autoComplete="off"
                     className="pe-10"

@@ -30,7 +30,7 @@ export function ShortcutKbdList({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div dir="ltr" className="flex flex-wrap items-center gap-1.5">
       {keys.map((key, index) => (
         <div key={`${value}-${key}-${index}`} className="flex items-center gap-1.5">
           {index > 0 ? <span className="text-muted-foreground text-xs">+</span> : null}

@@ -56,6 +56,7 @@ export function UrlInputDialog ({ open, onOpenChange, initialValue, onSubmit }: 
         </DialogHeader>
         <Textarea
           className="min-h-36 resize-y"
+          dir="ltr"
           placeholder={t('TIPS_HTTP_PREFIX')}
           value={value}
           onChange={(event) => setValue(event.target.value)}

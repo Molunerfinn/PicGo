@@ -174,6 +174,7 @@ function PasswordField({
       <Input
         value={String(selectedValue ?? "")}
         type={isPasswordVisible ? "text" : "password"}
+        dir="ltr"
         placeholder={field.message || field.name}
         className={allowPasswordReveal ? "pe-10" : undefined}
         aria-invalid={isInvalid}
@@ -265,6 +266,7 @@ export function SchemaFormFields({
 
             {field.type === "input" && (
               <Input
+                dir="auto"
                 value={String(value ?? "")}
                 placeholder={field.message || field.name}
                 aria-invalid={isInvalid}
