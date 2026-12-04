@@ -109,10 +109,9 @@ export function SettingsServerDialog({
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="settings-server-secret">{t("SETTINGS_SET_SERVER_SECRET")}</Label>
-                <div className="relative">
+                <div className="relative" dir="ltr">
                   <Input
                     id="settings-server-secret"
-                    dir="ltr"
                     type={isSecretVisible ? "text" : "password"}
                     autoComplete="off"
                     className="pe-10"

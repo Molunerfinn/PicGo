@@ -170,11 +170,10 @@ function PasswordField({
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
 
   return (
-    <div className="relative">
+    <div className="relative" dir="ltr">
       <Input
         value={String(selectedValue ?? "")}
         type={isPasswordVisible ? "text" : "password"}
-        dir="ltr"
         placeholder={field.message || field.name}
         className={allowPasswordReveal ? "pe-10" : undefined}
         aria-invalid={isInvalid}
