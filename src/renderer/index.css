@@ -190,7 +190,7 @@
 }
 
 :root:lang(ar) {
-    --app-font-sans: system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", sans-serif;
+    --app-font-sans: 'Inter Variable', system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", sans-serif;
 }
 
 @theme inline {
@@ -262,7 +262,7 @@
   html {
     @apply font-sans;
     }
-  :lang(ar) {
+  :root:lang(ar) {
     letter-spacing: 0;
     line-height: 1.7;
   }
