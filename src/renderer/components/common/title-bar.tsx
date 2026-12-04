@@ -134,6 +134,7 @@ export function TitleBar ({ isMac = false }: TitleBarProps) {
 
   return (
     <div
+      dir="ltr"
       className={cn(
         'relative z-50 flex h-8 w-full shrink-0 items-center justify-between select-none text-foreground transition-colors duration-300'
       )}

@@ -3,6 +3,7 @@ import { initReactI18next } from 'react-i18next'
 import { parse } from 'yaml'
 import { GET_CURRENT_LANGUAGE, SET_CURRENT_LANGUAGE } from '#/events/constants'
 import { builtinI18nList } from '#/i18n'
+import { RTL_LANGUAGE_CODES } from '@/utils/consts'
 import { ipc } from '@/utils/bridge'
 import enRaw from '../../../public/i18n/en.yml?raw'
 import zhCNRaw from '../../../public/i18n/zh-CN.yml?raw'
@@ -15,6 +16,12 @@ type TranslationMap = Record<string, string>
 
 function parseLocale (raw: string): TranslationMap {
   return parse(raw) as TranslationMap
+}
+
+export function syncDocumentLanguage (lang: string) {
+  const baseLanguage = lang.split('-')[0]
+  document.documentElement.lang = lang
+  document.documentElement.dir = RTL_LANGUAGE_CODES.includes(baseLanguage) ? 'rtl' : 'ltr'
 }
 
 function applyLanguage (lang: string) {
@@ -30,6 +37,8 @@ export function initializeI18n () {
   if (initializePromise) {
     return initializePromise
   }
+
+  i18n.on('languageChanged', syncDocumentLanguage)
 
   initializePromise = i18n
     .use(initReactI18next)

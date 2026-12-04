@@ -56,7 +56,7 @@ export function AlbumHeader({
       leading={
         <>
           <span>{t("ALBUM")}</span>
-          <ChevronRight className="size-4" />
+          <ChevronRight className="size-4 rtl:-scale-x-100" />
           <span className="text-foreground font-medium">{activeBreadcrumb}</span>
         </>
       }

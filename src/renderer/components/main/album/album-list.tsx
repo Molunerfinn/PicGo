@@ -254,7 +254,7 @@ export function AlbumList({
               <TableHead className="text-muted-foreground min-w-0 w-32 text-xs uppercase tracking-wide">
                 <span className="block truncate">{labels.type}</span>
               </TableHead>
-              <TableHead className="text-muted-foreground w-20 text-right text-xs uppercase tracking-wide">
+              <TableHead className="text-muted-foreground w-20 text-end text-xs uppercase tracking-wide">
                 {labels.size}
               </TableHead>
               <TableHead className="text-muted-foreground w-40 text-xs uppercase tracking-wide">
@@ -303,7 +303,7 @@ export function AlbumList({
               <TableCell className="text-muted-foreground min-w-0 w-32 text-xs">
                 <span className="block truncate">{item.typeName || item.type}</span>
               </TableCell>
-              <TableCell className="text-muted-foreground w-20 text-right text-xs">
+              <TableCell className="text-muted-foreground w-20 text-end text-xs">
                 {context.formatSize(item.sizeMb)}
               </TableCell>
               <TableCell className="text-muted-foreground w-40 text-xs">

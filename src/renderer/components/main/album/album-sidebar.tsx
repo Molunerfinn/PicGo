@@ -104,7 +104,7 @@ function AlbumNavButton({
     >
       <span
         className={cn(
-          "text-left transition-all duration-300 ease-in-out whitespace-nowrap overflow-hidden",
+          "text-start transition-all duration-300 ease-in-out whitespace-nowrap overflow-hidden",
           active ? "font-semibold" : "font-medium"
         )}
       >
@@ -313,14 +313,14 @@ export function AlbumSidebar({
                           {isExpanded ? (
                             <ChevronDownIcon className="size-4" />
                           ) : (
-                            <ChevronRightIcon className="size-4" />
+                            <ChevronRightIcon className="size-4 rtl:-scale-x-100" />
                           )}
                         </Button>
                       ) : null}
                     </div>
 
                     {hasConfigNodes && isExpanded ? (
-                      <div className="border-sidebar-border/60 mt-1 ml-4 space-y-1 border-l pb-1 pl-2">
+                      <div className="border-sidebar-border/60 mt-1 ms-4 space-y-1 border-s pb-1 ps-2">
                         {configNodes.map((node) => (
                           <AlbumConfigNavButton
                             key={node.key}

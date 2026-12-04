@@ -185,8 +185,16 @@
     --app-gallery-preview-padding: 3rem;
 }
 
+:root {
+    --app-font-sans: 'Inter Variable', sans-serif;
+}
+
+:root:lang(ar) {
+    --app-font-sans: 'Inter Variable', system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", sans-serif;
+}
+
 @theme inline {
-    --font-sans: 'Inter Variable', sans-serif;
+    --font-sans: var(--app-font-sans);
     --color-text-primary: var(--text-primary);
     --color-text-body: var(--text-body);
     --color-text-muted: var(--text-muted);
@@ -254,6 +262,10 @@
   html {
     @apply font-sans;
     }
+  :root:lang(ar) {
+    letter-spacing: 0;
+    line-height: 1.7;
+  }
 }
 
 @layer utilities {

@@ -112,7 +112,7 @@ export function SettingsServerDialog({
                     id="settings-server-secret"
                     type={isSecretVisible ? "text" : "password"}
                     autoComplete="off"
-                    className="pr-10"
+                    className="pe-10"
                     value={serverSecretDraft}
                     onChange={(event) => onServerSecretDraftChange(event.target.value)}
                     placeholder={t("SETTINGS_TIP_PLACEHOLDER_SECRET")}
@@ -121,7 +121,7 @@ export function SettingsServerDialog({
                     type="button"
                     variant="ghost"
                     size="icon-xs"
-                    className="absolute top-1/2 right-1 -translate-y-1/2"
+                    className="absolute top-1/2 end-1 -translate-y-1/2"
                     aria-label={t(isSecretVisible ? "SETTINGS_HIDE_SECRET" : "SETTINGS_SHOW_SECRET")}
                     onClick={() => setIsSecretVisible((prev) => !prev)}
                   >

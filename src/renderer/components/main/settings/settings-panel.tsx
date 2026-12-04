@@ -100,7 +100,7 @@ export function SettingsPanel({
           leading={
             <>
               <span className="font-medium">{t("SETTINGS")}</span>
-              <ChevronRightIcon className="size-4" />
+              <ChevronRightIcon className="size-4 rtl:-scale-x-100" />
               <span className="text-muted-foreground truncate">{sectionTitle}</span>
             </>
           }

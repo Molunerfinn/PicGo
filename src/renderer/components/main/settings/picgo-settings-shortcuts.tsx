@@ -211,7 +211,7 @@ export function PicGoSettingsShortcuts() {
             leading={
               <>
                 <span className="font-medium">{t("SETTINGS")}</span>
-                <ChevronRightIcon className="size-4" />
+                <ChevronRightIcon className="size-4 rtl:-scale-x-100" />
                 <span className="text-muted-foreground">
                   {t("SETTINGS_OPEN_SHORTCUTS")}
                 </span>

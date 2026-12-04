@@ -128,7 +128,7 @@ export function PicGoDashboard () {
           onDragOver={(event) => event.preventDefault()}
           onDrop={(event) => { handleDrop(event).catch(console.error) }}
         >
-          <div className="absolute right-4 top-4 z-20 xl:hidden">
+          <div className="absolute end-4 top-4 z-20 xl:hidden">
             <Sheet open={isHistoryOpen} onOpenChange={setHistoryOpen}>
               <SheetTrigger asChild>
                 <Button

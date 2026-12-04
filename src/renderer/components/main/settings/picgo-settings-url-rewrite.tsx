@@ -159,7 +159,7 @@ export function PicGoSettingsUrlRewrite() {
             leading={
               <>
                 <span className="font-medium">{t("SETTINGS")}</span>
-                <ChevronRightIcon className="size-4" />
+                <ChevronRightIcon className="size-4 rtl:-scale-x-100" />
                 <button
                   type="button"
                   className="text-muted-foreground hover:text-foreground cursor-pointer border-0 bg-transparent p-0 transition-colors"
@@ -175,7 +175,7 @@ export function PicGoSettingsUrlRewrite() {
                 >
                   {t("SETTINGS_SECTION_ADVANCED")}
                 </button>
-                <ChevronRightIcon className="size-4" />
+                <ChevronRightIcon className="size-4 rtl:-scale-x-100" />
                 <span className="text-muted-foreground">{t("SETTINGS_URL_REWRITE")}</span>
               </>
             }

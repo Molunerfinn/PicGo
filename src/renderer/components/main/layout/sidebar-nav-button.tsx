@@ -38,7 +38,7 @@ export function SidebarNavButton({
         isActive
           ? "bg-(--app-sidebar-item-active-bg) text-(--app-sidebar-item-active-color) hover:bg-(--app-sidebar-item-active-bg) hover:text-(--app-sidebar-item-active-color)"
           : "text-muted-foreground hover:bg-(--app-sidebar-item-hover-bg) hover:text-(--app-sidebar-item-active-color)",
-        collapsed ? "px-0 pl-3" : "px-3"
+        collapsed ? "px-0 ps-3" : "px-3"
       )}
       onClick={onClick}
       aria-current={isActive ? "page" : undefined}
@@ -47,14 +47,14 @@ export function SidebarNavButton({
       <span
         className={cn(
           "flex items-center justify-center transition-all duration-300",
-          collapsed ? "mr-0" : "mr-3"
+          collapsed ? "me-0" : "me-3"
         )}
       >
         {icon}
       </span>
       <span
         className={cn(
-          "text-left transition-all duration-300 ease-in-out whitespace-nowrap overflow-hidden",
+          "text-start transition-all duration-300 ease-in-out whitespace-nowrap overflow-hidden",
           collapsed ? "w-0 opacity-0" : "flex-1 w-auto opacity-100",
           isActive ? "font-semibold" : "font-medium"
         )}
@@ -75,7 +75,7 @@ export function SidebarNavButton({
         </Badge>
       ) : null}
       {!collapsed && !badge && trailing ? (
-        <span className="ml-auto inline-flex shrink-0 items-center">{trailing}</span>
+        <span className="ms-auto inline-flex shrink-0 items-center">{trailing}</span>
       ) : null}
     </Button>
   )
