@@ -96,6 +96,7 @@ export function PicGoRenamePage() {
             <div className="relative w-full">
               <Input
                 id="rename-file-name"
+                dir="auto"
                 value={fileName}
                 onChange={(event) => {
                   const nextValue = event.target.value

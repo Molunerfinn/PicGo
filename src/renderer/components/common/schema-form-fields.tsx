@@ -170,7 +170,7 @@ function PasswordField({
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
 
   return (
-    <div className="relative">
+    <div className="relative" dir="ltr">
       <Input
         value={String(selectedValue ?? "")}
         type={isPasswordVisible ? "text" : "password"}
@@ -265,6 +265,7 @@ export function SchemaFormFields({
 
             {field.type === "input" && (
               <Input
+                dir="auto"
                 value={String(value ?? "")}
                 placeholder={field.message || field.name}
                 aria-invalid={isInvalid}

@@ -1,6 +1,7 @@
 import i18n from 'i18next'
-import { initReactI18next } from 'react-i18next'
+import { initReactI18next, useTranslation } from 'react-i18next'
 import { parse } from 'yaml'
+import type { TextDirection } from '@base-ui/react/direction-provider'
 import { GET_CURRENT_LANGUAGE, SET_CURRENT_LANGUAGE } from '#/events/constants'
 import { builtinI18nList } from '#/i18n'
 import { RTL_LANGUAGE_CODES } from '@/utils/consts'
@@ -18,10 +19,19 @@ function parseLocale (raw: string): TranslationMap {
   return parse(raw) as TranslationMap
 }
 
-export function syncDocumentLanguage (lang: string) {
+export function getLanguageDirection (lang: string): TextDirection {
   const baseLanguage = lang.split('-')[0]
+  return RTL_LANGUAGE_CODES.includes(baseLanguage) ? 'rtl' : 'ltr'
+}
+
+export function syncDocumentLanguage (lang: string) {
   document.documentElement.lang = lang
-  document.documentElement.dir = RTL_LANGUAGE_CODES.includes(baseLanguage) ? 'rtl' : 'ltr'
+  document.documentElement.dir = getLanguageDirection(lang)
+}
+
+export function useLanguageDirection (): TextDirection {
+  const { i18n: instance } = useTranslation()
+  return getLanguageDirection(instance.language)
 }
 
 function applyLanguage (lang: string) {

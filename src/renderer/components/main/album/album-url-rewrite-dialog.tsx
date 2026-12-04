@@ -196,6 +196,7 @@ export function AlbumUrlRewriteDialog({
               </Label>
               <Input
                 id="album-url-rewrite-match"
+                dir="ltr"
                 value={matchValue}
                 onChange={(event) => setMatchValue(event.target.value)}
                 placeholder={t("URL_REWRITE_MATCH_PLACEHOLDER")}
@@ -211,6 +212,7 @@ export function AlbumUrlRewriteDialog({
               </Label>
               <Input
                 id="album-url-rewrite-replace"
+                dir="ltr"
                 value={replaceValue}
                 onChange={(event) => setReplaceValue(event.target.value)}
                 placeholder={t("URL_REWRITE_REPLACE_PLACEHOLDER")}

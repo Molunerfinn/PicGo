@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { syncDocumentLanguage } from '@/i18n'
+import { getLanguageDirection, syncDocumentLanguage } from '@/i18n'
 
 describe('syncDocumentLanguage', () => {
   afterEach(() => {
@@ -35,5 +35,19 @@ describe('syncDocumentLanguage', () => {
     syncDocumentLanguage('en')
 
     expect(document.documentElement.dir).toBe('ltr')
+  })
+})
+
+describe('getLanguageDirection', () => {
+  it('returns rtl for right-to-left languages, including region tags', () => {
+    expect(getLanguageDirection('ar')).toBe('rtl')
+    expect(getLanguageDirection('ar-EG')).toBe('rtl')
+    expect(getLanguageDirection('fa')).toBe('rtl')
+  })
+
+  it('returns ltr for the other UI languages', () => {
+    expect(getLanguageDirection('en')).toBe('ltr')
+    expect(getLanguageDirection('zh-TW')).toBe('ltr')
+    expect(getLanguageDirection('ja')).toBe('ltr')
   })
 })

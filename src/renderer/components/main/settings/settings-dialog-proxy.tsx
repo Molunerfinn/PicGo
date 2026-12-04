@@ -74,6 +74,7 @@ export function SettingsProxyDialog({
             <Label htmlFor="settings-proxy-upload">{t("SETTINGS_UPLOAD_PROXY")}</Label>
             <Input
               id="settings-proxy-upload"
+              dir="ltr"
               value={proxyDraft}
               placeholder={formatSettingsExampleText(settingsProxyExampleValue)}
               onChange={(event) => onProxyDraftChange(event.target.value)}
@@ -83,6 +84,7 @@ export function SettingsProxyDialog({
             <Label htmlFor="settings-proxy-npm">{t("SETTINGS_PLUGIN_INSTALL_PROXY")}</Label>
             <Input
               id="settings-proxy-npm"
+              dir="ltr"
               value={npmProxyDraft}
               placeholder={formatSettingsExampleText(settingsProxyExampleValue)}
               onChange={(event) => onNpmProxyDraftChange(event.target.value)}
@@ -92,6 +94,7 @@ export function SettingsProxyDialog({
             <Label htmlFor="settings-registry-npm">{t("SETTINGS_PLUGIN_INSTALL_MIRROR")}</Label>
             <Input
               id="settings-registry-npm"
+              dir="ltr"
               value={npmRegistryDraft}
               placeholder={formatSettingsExampleText(
                 settingsPluginMirrorExampleValue
