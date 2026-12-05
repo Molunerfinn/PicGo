@@ -1,3 +1,38 @@
+## :tada: 3.0.5 (2026-12-05)
+
+
+### :sparkles: Features
+
+* add a try-install button and resolve relative URLs in plugin READMEs ([#1468](https://github.com/Molunerfinn/PicGo/issues/1468)) ([bf38d08](https://github.com/Molunerfinn/PicGo/commit/bf38d08))
+* **i18n:** add Arabic (ar) translation ([#1470](https://github.com/Molunerfinn/PicGo/issues/1470)) ([4980393](https://github.com/Molunerfinn/PicGo/commit/4980393))
+* **i18n:** add right-to-left layout support for Arabic ([#1471](https://github.com/Molunerfinn/PicGo/issues/1471)) ([b161250](https://github.com/Molunerfinn/PicGo/commit/b161250))
+* **i18n:** follow document direction in dropdowns and URL fields ([#1472](https://github.com/Molunerfinn/PicGo/issues/1472)) ([e4e731f](https://github.com/Molunerfinn/PicGo/commit/e4e731f))
+* read plugin logos in WebP, JPEG and other formats ([#1465](https://github.com/Molunerfinn/PicGo/issues/1465)) ([2473271](https://github.com/Molunerfinn/PicGo/commit/2473271))
+
+
+### :bug: Bug Fixes
+
+* **gui:** keep main window hidden on HIDE startup when last closed maximized ([#1466](https://github.com/Molunerfinn/PicGo/issues/1466)) ([fab730d](https://github.com/Molunerfinn/PicGo/commit/fab730d)), closes [#1464](https://github.com/Molunerfinn/PicGo/issues/1464)
+
+
+### :arrow_up: Dependencies Upgrade
+
+* bump picgo to 3.2.1 ([#1469](https://github.com/Molunerfinn/PicGo/issues/1469)) ([00a323e](https://github.com/Molunerfinn/PicGo/commit/00a323e))
+* bump picgo to 3.2.2 ([#1474](https://github.com/Molunerfinn/PicGo/issues/1474)) ([29caaab](https://github.com/Molunerfinn/PicGo/commit/29caaab))
+
+
+### :package: Chore
+
+* **ci:** auto assign new issues and PRs to maintainer ([#1467](https://github.com/Molunerfinn/PicGo/issues/1467)) ([5522e03](https://github.com/Molunerfinn/PicGo/commit/5522e03))
+
+
+### :pencil: Documentation
+
+* add Snap Store to the download and install table ([#1463](https://github.com/Molunerfinn/PicGo/issues/1463)) ([bf4069b](https://github.com/Molunerfinn/PicGo/commit/bf4069b))
+* introduce PicGo Cloud and add badges to the README ([#1461](https://github.com/Molunerfinn/PicGo/issues/1461)) ([97ffba7](https://github.com/Molunerfinn/PicGo/commit/97ffba7))
+
+
+
 ## :tada: 3.0.4 (2026-11-13)
 
 
