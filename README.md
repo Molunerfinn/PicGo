@@ -49,6 +49,11 @@
   <img src="https://raw.githubusercontent.com/Molunerfinn/test/master/picgo/New%20LOGO-150.png" alt="PicGo Logo">
   <h1>PicGo</h1>
   <h3>The Ultimate Image Uploader for Efficient Creators</h3>
+  <p>
+    <a href="https://picgo.app/"><b>Website</b></a> ·
+    <a href="https://picgo.app/download/"><b>Download</b></a> ·
+    <a href="https://docs.picgo.app/"><b>Docs</b></a>
+  </p>
   
   <p align="center">
     <a href="https://github.com/Molunerfinn/PicGo/actions">
@@ -160,6 +165,7 @@ If you’re new to PicGo, start with the [User Guide](https://docs.picgo.app/gui
 
 | Source                                                                           | Link / Installation                                         | Platform   | Notes                                   |
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------- | ---------- | --------------------------------------- |
+| [Official website](https://picgo.app/download/)                                  | https://picgo.app/download/                                 | All        | Picks the right build for your system   |
 | GitHub Releases                                                                  | https://github.com/Molunerfinn/PicGo/releases               | All        | Downloads may be slow in mainland China |
 | [Shandong University mirror](https://mirrors.sdu.edu.cn/)                        | https://mirrors.sdu.edu.cn/github-release/Molunerfinn_PicGo | All        | Thanks to the mirror for hosting        |
 | [Scoop](https://scoop.sh/)                                                       | `scoop bucket add extras` & `scoop install picgo`           | Windows    | Thanks to @huangnauh and @Gladtbam      |

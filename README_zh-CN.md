@@ -49,6 +49,11 @@
   <h1>PicGo</h1>
   <h3>高效创作者的最佳图片上传工具</h3>
   <p>The Ultimate Image Uploader for Efficient Creators</p>
+  <p>
+    <a href="https://picgo.app/zh/"><b>官网</b></a> ·
+    <a href="https://picgo.app/zh/download/"><b>下载</b></a> ·
+    <a href="https://docs.picgo.app/zh/"><b>文档</b></a>
+  </p>
   
   <p align="center">
     <a href="https://github.com/Molunerfinn/PicGo/actions">
@@ -103,7 +108,7 @@ PicGo 原生支持主流图床平台，并可通过插件系统无限扩展：
 - **国际/开源平台**：GitHub、SM.MS(S.EE)、Imgur
 - **更多支持**：通过插件支持 AWS S3、Cloudflare R2、MinIO 等第三方图床
 
-> **注意**：PicGo 本体不再增加默认的第三方图床支持。你可以自行开发第三方图床插件。详见 [PicGo-Core](https://docs.picgo.app/core/)。
+> **注意**：PicGo 本体不再增加默认的第三方图床支持。你可以自行开发第三方图床插件。详见 [PicGo-Core](https://docs.picgo.app/zh/core/)。
 
 ## ✨ 特色功能
 
@@ -145,21 +150,22 @@ PicGo Cloud 是可选的：配合你自己搭建的图床，PicGo 用起来完�
   dsh plugin --profile web add @picgo/dsh-plugin
   ```
 
-两者都会复用你在 PicGo 里已经配好的图床和插件，不用重新配置一遍。详见[这篇介绍](https://picgo.app/blog/2026/picgo-deepseek-harness-plugin/)。
+两者都会复用你在 PicGo 里已经配好的图床和插件，不用重新配置一遍。详见[这篇介绍](https://picgo.app/zh/blog/2026/picgo-deepseek-harness-plugin/)。
 
 ### 🛠 开发者友好
 - **HTTP API**：支持通过 HTTP 请求调用 PicGo 上传 (v2.2.0+)，方便与其他工具集成。
 - **开源透明**：代码完全开源，安全可靠。
-- **丰富的文档**：详尽的开发文档助你快速上手。插件开发请参考 [PicGo-Core 文档](https://docs.picgo.app/core/)。
+- **丰富的文档**：详尽的开发文档助你快速上手。插件开发请参考 [PicGo-Core 文档](https://docs.picgo.app/zh/core/)。
 
 > 更多功能等你自己去发现，开发进度可以查看 [Projects](https://github.com/Molunerfinn/PicGo/projects)。
 
-**如果第一次使用，请参考应用 [使用文档](https://docs.picgo.app/gui/guide/getting-started)。遇到问题了还可以看看 [FAQ](https://github.com/Molunerfinn/PicGo/blob/dev/FAQ.md) 以及被关闭的 [issues](https://github.com/Molunerfinn/PicGo/issues?q=is%3Aissue+is%3Aclosed)。**
+**如果第一次使用，请参考应用 [使用文档](https://docs.picgo.app/zh/gui/guide/getting-started)。遇到问题了还可以看看 [FAQ](https://github.com/Molunerfinn/PicGo/blob/dev/FAQ.md) 以及被关闭的 [issues](https://github.com/Molunerfinn/PicGo/issues?q=is%3Aissue+is%3Aclosed)。**
 
 ## 下载安装
 
 | 下载源                                                                           | 地址/安装方式                                               | 平台       | 备注                                                              |
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------- | ---------- | ----------------------------------------------------------------- |
+| [官网](https://picgo.app/zh/download/)                                           | https://picgo.app/zh/download/                              | All        | 自动匹配你的系统和架构                                            |
 | GitHub Release                                                                   | https://github.com/Molunerfinn/PicGo/releases               | All        | 国内下载速度可能会慢                                              |
 | [山东大学镜像站](https://mirrors.sdu.edu.cn/)                                    | https://mirrors.sdu.edu.cn/github-release/Molunerfinn_PicGo | All        | 感谢 [山东大学镜像站](https://mirrors.sdu.edu.cn/) 提供的镜像支持 |
 | [Scoop](https://scoop.sh/)                                                       | `scoop bucket add extras` & `scoop install picgo`           | Windows    | 感谢 @huangnauh 和 @Gladtbam 的贡献                               |
