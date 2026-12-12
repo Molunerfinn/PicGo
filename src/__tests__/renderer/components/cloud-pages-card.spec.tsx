@@ -172,6 +172,24 @@ describe('CloudPagesCard', () => {
     vi.mocked(cloudPageAdapter.getStatus).mockResolvedValue({ success: false, error: 'not bound', code: IPicGoCloudPageErrorCode.NOT_BOUND })
   })
 
+  it('closes the last result and never shows it to another account', async () => {
+    const lastResult = { path: '/notes/post.md', page: createPage({ title: 'Saved page' }), save: null }
+    useCloudPageStoreBase.setState({ lastResult, resultUser: 'alice' })
+
+    const { unmount } = renderCard()
+    expect(await screen.findByRole('region', { name: 'PICGO_CLOUD_PAGE_RESULT_TITLE' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByLabelText('PICGO_CLOUD_PAGE_RESULT_DISMISS'))
+    expect(screen.queryByRole('region', { name: 'PICGO_CLOUD_PAGE_RESULT_TITLE' })).not.toBeInTheDocument()
+    unmount()
+
+    useCloudPageStoreBase.setState({ lastResult, resultUser: 'bob' })
+    renderCard()
+    await waitFor(() => expect(useCloudPageStoreBase.getState().resultUser).toBe('alice'))
+    expect(useCloudPageStoreBase.getState().lastResult).toBeNull()
+    expect(screen.queryByRole('region', { name: 'PICGO_CLOUD_PAGE_RESULT_TITLE' })).not.toBeInTheDocument()
+  })
+
   it('lists the pages from PicGo Cloud with their actions', async () => {
     mockList([cloudPage])
 

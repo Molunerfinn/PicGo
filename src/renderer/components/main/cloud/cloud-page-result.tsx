@@ -7,7 +7,8 @@ import {
   EyeOffIcon,
   FolderOpenIcon,
   PencilLineIcon,
-  SendIcon
+  SendIcon,
+  XIcon
 } from 'lucide-react'
 import { cloudPageAdapter } from '@/adapters/cloud-page'
 import { Button } from '@/components/ui/button'
@@ -28,13 +29,14 @@ function Stat ({ label, value, danger = false }: { label: string, value: number,
   )
 }
 
-export function CloudPageResult () {
+export function CloudPageResult ({ user }: { user: string }) {
   const { t } = useTranslation()
   const lastResult = useCloudPageStore.use.lastResult()
+  const resultUser = useCloudPageStore.use.resultUser()
   const busyPaths = useCloudPageStore.use.busyPaths()
   const busyPageIds = useCloudPageStore.use.busyPageIds()
 
-  if (!lastResult) return null
+  if (!lastResult || resultUser !== user) return null
 
   const { page, save, path: filePath } = lastResult
   const isBusy = Boolean(busyPaths[filePath] ?? busyPageIds[page.id])
@@ -105,6 +107,16 @@ export function CloudPageResult () {
               </Button>
             )
             : null}
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            className="text-muted-foreground hover:text-foreground"
+            aria-label={t('PICGO_CLOUD_PAGE_RESULT_DISMISS')}
+            title={t('PICGO_CLOUD_PAGE_RESULT_DISMISS')}
+            onClick={cloudPageStoreActions.dismissLastResult}
+          >
+            <XIcon />
+          </Button>
         </div>
       </div>
 

@@ -75,6 +75,8 @@ export interface CloudPageStoreState {
   /** Running operation per cloud page id. */
   busyPageIds: Record<string, CloudPageBusyAction>
   lastResult: CloudPageLastResult | null
+  /** PicGo Cloud account `lastResult` belongs to, so another account never sees it. */
+  resultUser: string | null
 }
 
 export const initialCloudPageDialogState: CloudPageSaveDialogState = {
@@ -113,7 +115,8 @@ const initialCloudPageStoreState: CloudPageStoreState = {
   confirm: initialCloudPageConfirmState,
   busyPaths: {},
   busyPageIds: {},
-  lastResult: null
+  lastResult: null,
+  resultUser: null
 }
 
 export const useCloudPageStoreBase = create<CloudPageStoreState>()(

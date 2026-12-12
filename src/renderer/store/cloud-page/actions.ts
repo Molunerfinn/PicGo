@@ -111,6 +111,21 @@ async function loadDialogBinding (filePath: string) {
 }
 
 export const cloudPageStoreActions = {
+  /** Clears the result panel when a different PicGo Cloud account is signed in. */
+  syncResultUser (user: string) {
+    if (useCloudPageStore.getState().resultUser === user) return
+    useCloudPageStore.setState((state) => {
+      state.resultUser = user
+      state.lastResult = null
+    })
+  },
+
+  dismissLastResult () {
+    useCloudPageStore.setState((state) => {
+      state.lastResult = null
+    })
+  },
+
   async openSaveDialog (filePath: string, preset: CloudPageSaveDialogPreset = {}) {
     if (useCloudPageStore.getState().dialog.isSaving) return
 

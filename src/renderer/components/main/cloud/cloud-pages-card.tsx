@@ -85,6 +85,10 @@ export function CloudPagesCard ({
 
   useIPCOn(IRPCActionType.PICGO_CLOUD_PAGE_UPLOAD_PROGRESS, cloudPageStoreActions.applyUploadProgress)
 
+  useEffect(() => {
+    cloudPageStoreActions.syncResultUser(user)
+  }, [user])
+
   async function dismissOnboarding (reason: AnnouncementDismissalReason, interacted = false) {
     setIsCoachmarkPending(false)
     setIsCoachmarkOpen(false)
@@ -403,7 +407,7 @@ export function CloudPagesCard ({
           />
         </div>
 
-        <CloudPageResult />
+        <CloudPageResult user={user} />
 
         <Separator />
 
