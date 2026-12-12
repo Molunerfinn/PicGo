@@ -4,7 +4,7 @@ const colors = require('tailwindcss/colors')
 module.exports = {
   content: [
     './public/index.html',
-    './src/**/*.{js,ts,jsx,tsx,vue}'
+    './src/**/*.{js,ts,jsx,tsx}'
   ],
   theme: {
     extend: {

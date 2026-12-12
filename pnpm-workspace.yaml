@@ -4,7 +4,6 @@ allowBuilds:
   electron-winstaller: true
   esbuild: true
   msw: true
-  vue-demi: true
 
 onlyBuiltDependencies:
   - core-js
@@ -13,7 +12,6 @@ onlyBuiltDependencies:
   - electron-winstaller
   - esbuild
   - husky
-  - vue-demi
 
 patchedDependencies:
   app-builder-lib@26.1.0: patches/app-builder-lib@26.1.0.patch

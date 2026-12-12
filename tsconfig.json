@@ -52,17 +52,12 @@
   "include": [
     "src/**/*.ts",
     "src/**/*.tsx",
-    "src/**/*.vue",
     "tests/**/*.ts",
     "tests/**/*.tsx",
     "electron.vite.config.ts",
     "electron-builder.config.ts"
   ],
   "exclude": [
-    "node_modules",
-    "src/renderer/temp-vue/**"
-  ],
-  "vueCompilerOptions": {
-    "target": 3,
-  }
+    "node_modules"
+  ]
 }
