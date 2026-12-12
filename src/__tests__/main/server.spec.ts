@@ -80,6 +80,14 @@ vi.mock('apis/app/uploader/apis', () => {
   }
 })
 
+const runBatchMock = vi.fn(async <T>(run: () => Promise<T>) => await run())
+
+vi.mock('apis/app/uploader/uploadNotifier', () => {
+  return {
+    uploadNotifier: { runBatch: runBatchMock }
+  }
+})
+
 vi.mock('apis/core/datastore/dbChecker', () => {
   return {
     getFormImageFolderPath: getFormImageFolderPathMock
@@ -206,5 +214,18 @@ describe('main/server (GUI adapter to picgo-core)', () => {
 
     expect(uploadClipboardFilesWithInfoMock).toHaveBeenCalledWith(options)
     expect(uploadSelectedFilesWithInfoMock).toHaveBeenCalledWith(webContents, [{ path: '/tmp/a.png' }], options)
+  })
+
+  it('runs a whole server page save as one upload batch and returns its result', async () => {
+    serverConfig = { port: 36677, host: '127.0.0.1', enable: true }
+
+    const mod = await import('../../main/server')
+    mod.default.startup()
+
+    const adapter = installedUploadAdapter!
+    expect(adapter.runBatch).toBeTypeOf('function')
+    const saved = { page: { id: 'page-1' } }
+    await expect(adapter.runBatch!(async () => saved)).resolves.toBe(saved)
+    expect(runBatchMock).toHaveBeenCalledTimes(1)
   })
 })
