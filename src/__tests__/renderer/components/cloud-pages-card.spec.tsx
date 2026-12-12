@@ -135,7 +135,7 @@ function mockAccess () {
 function mockList (items: IPicGoCloudPageSummary[]) {
   vi.mocked(cloudPageAdapter.list).mockResolvedValue({
     success: true,
-    data: { items, total: items.length, hasMore: false, pageLimit: 10, limit: 20, offset: 0 }
+    data: { items, total: items.length, matchedTotal: items.length, hasMore: false, pageLimit: 10, limit: 20, offset: 0 }
   })
 }
 
@@ -217,6 +217,28 @@ describe('CloudPagesCard', () => {
     expect(cloudPageAdapter.openURL).toHaveBeenCalledWith('https://cloud.picgo.app/pages/page-1/preview')
     fireEvent.click(screen.getByLabelText('PICGO_CLOUD_PAGE_OPEN_IN_CLOUD'))
     expect(cloudPageAdapter.openURL).toHaveBeenCalledWith('https://cloud.picgo.app/pages/page-1')
+  })
+
+  it('pages through the list by number and searches titles from page 1', async () => {
+    vi.mocked(cloudPageAdapter.list).mockImplementation(async (query = {}) => ({
+      success: true,
+      data: query.search
+        ? { items: [{ ...cloudPage, title: 'Found page' }], total: 45, matchedTotal: 1, hasMore: false, pageLimit: 100, limit: 20, offset: 0 }
+        : { items: [{ ...cloudPage, id: `page-${query.offset ?? 0}` }], total: 45, matchedTotal: 45, hasMore: true, pageLimit: 100, limit: 20, offset: query.offset ?? 0 }
+    }))
+
+    renderCard()
+
+    expect(await screen.findByText('45 / 100')).toBeInTheDocument()
+    fireEvent.click(await screen.findByText('3'))
+    await waitFor(() => expect(cloudPageAdapter.list).toHaveBeenLastCalledWith({ limit: 20, offset: 40, search: '' }))
+    expect(screen.getByText('3').closest('a')).toHaveAttribute('aria-current', 'page')
+
+    fireEvent.change(screen.getByLabelText('PICGO_CLOUD_PAGE_SEARCH_PLACEHOLDER'), { target: { value: ' Found ' } })
+    expect(await screen.findByText('Found page')).toBeInTheDocument()
+    expect(cloudPageAdapter.list).toHaveBeenLastCalledWith({ limit: 20, offset: 0, search: 'Found' })
+    // One page of matches: no pager.
+    expect(screen.queryByText('3')).not.toBeInTheDocument()
   })
 
   it('publishes a listed page by id with the versions shown in the list', async () => {

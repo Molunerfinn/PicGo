@@ -27,6 +27,7 @@ import {
   IPicGoCloudPageUploadStage,
   PICGO_CLOUD_PAGE_COVER_EXTENSIONS,
   PICGO_CLOUD_PAGE_LIST_LIMIT,
+  PICGO_CLOUD_PAGE_SEARCH_MAX_LENGTH,
   PICGO_CLOUD_PAGE_SOURCE_EXTENSIONS,
   type IPicGoCloudPageAccess,
   type IPicGoCloudPageByIdResult,
@@ -380,10 +381,12 @@ cloudPageRouter
       const [query] = args as [IPicGoCloudPageListQuery | undefined]
       const limit = toPositiveInteger(query?.limit, PICGO_CLOUD_PAGE_LIST_LIMIT)
       const offset = toPositiveInteger(query?.offset, 0)
-      const list = await picgo.cloud.page.list({ limit, offset })
+      const search = typeof query?.search === 'string' ? query.search.trim().slice(0, PICGO_CLOUD_PAGE_SEARCH_MAX_LENGTH) : ''
+      const list = await picgo.cloud.page.list({ limit, offset, search })
       const result: IPicGoCloudPageListResult = {
         items: list.items.map(toPageSummary),
         total: list.total,
+        matchedTotal: list.matchedTotal,
         hasMore: list.hasMore,
         pageLimit: list.pageLimit,
         limit: list.limit,

@@ -1,4 +1,5 @@
 import { useState, type MouseEvent } from 'react'
+import { useDebounce } from 'ahooks'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import {
@@ -25,6 +26,7 @@ import {
   getPicGoCloudPagePortalUrl,
   getPicGoCloudPagePreviewUrl
 } from '@/adapters/cloud-page'
+import { SearchInput } from '@/components/common/search-input'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -183,23 +185,33 @@ function CloudPageRow ({ page }: { page: IPicGoCloudPageSummary }) {
 /** The account's pages, read from PicGo Cloud one numbered page at a time. */
 export function CloudPageList ({ user }: { user: string }) {
   const { t } = useTranslation()
-  const [requestedPage, setRequestedPage] = useState(1)
-  const { data, error, isLoading, isFetching, refetch } = usePicGoCloudPageListQuery(user, requestedPage)
+  const [searchInput, setSearchInput] = useState('')
+  const search = useDebounce(searchInput.trim(), { wait: 300 })
+  // The page number belongs to one search; a new search starts again from page 1.
+  const [pageState, setPageState] = useState({ search: '', page: 1 })
+  const requestedPage = pageState.search === search ? pageState.page : 1
+  const { data, error, isLoading, isFetching, refetch } = usePicGoCloudPageListQuery(user, requestedPage, search)
   const pages = data?.items ?? []
   const usage = data
     ? data.pageLimit === null
       ? data.total.toLocaleString()
       : `${data.total.toLocaleString()} / ${data.pageLimit.toLocaleString()}`
     : null
-  const totalPages = Math.max(1, Math.ceil((data?.total ?? 0) / PICGO_CLOUD_PAGE_LIST_LIMIT))
+  // `null` when an older PicGo Cloud did not count search matches: the pager then only steps back and forward.
+  const totalPages = typeof data?.matchedTotal === 'number' && Number.isFinite(data.matchedTotal)
+    ? Math.max(1, Math.ceil(data.matchedTotal / PICGO_CLOUD_PAGE_LIST_LIMIT))
+    : null
   // Deleting or withdrawing elsewhere can shrink the list below the page being viewed.
-  const currentPage = Math.min(requestedPage, totalPages)
-  if (currentPage !== requestedPage && data && !isFetching) setRequestedPage(currentPage)
+  const currentPage = totalPages === null ? requestedPage : Math.min(requestedPage, totalPages)
+  if (currentPage !== requestedPage && !isFetching) setPageState({ search, page: currentPage })
+  const canGoNext = totalPages === null ? Boolean(data?.hasMore) : currentPage < totalPages
+  const showPager = totalPages === null ? currentPage > 1 || canGoNext : totalPages > 1
+  const showSearch = searchInput !== '' || (data?.total ?? 0) > 0
 
   function goToPage (event: MouseEvent<HTMLAnchorElement>, page: number) {
     event.preventDefault()
-    if (page < 1 || page > totalPages || page === currentPage) return
-    setRequestedPage(page)
+    if (page < 1 || page === currentPage || (totalPages !== null && page > totalPages) || (totalPages === null && page > currentPage && !canGoNext)) return
+    setPageState({ search, page })
   }
 
   return (
@@ -209,18 +221,32 @@ export function CloudPageList ({ user }: { user: string }) {
           <h3 className="text-sm font-semibold">{t('PICGO_CLOUD_PAGE_LIST_TITLE')}</h3>
           {usage ? <span className="text-muted-foreground text-xs tabular-nums">{usage}</span> : null}
         </div>
-        <IconActionButton label={t('PICGO_CLOUD_PAGE_REFRESH')}>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className={PAGE_ACTION_BUTTON_CLASSNAME}
-            aria-label={t('PICGO_CLOUD_PAGE_REFRESH')}
-            disabled={isFetching}
-            onClick={() => { refetch().catch(() => {}) }}
-          >
-            <RefreshCwIcon className={isFetching ? 'animate-spin' : undefined} />
-          </Button>
-        </IconActionButton>
+        <div className="flex min-w-0 items-center gap-1">
+          {showSearch
+            ? (
+              <SearchInput
+                value={searchInput}
+                onValueChange={setSearchInput}
+                placeholder={t('PICGO_CLOUD_PAGE_SEARCH_PLACEHOLDER')}
+                ariaLabel={t('PICGO_CLOUD_PAGE_SEARCH_PLACEHOLDER')}
+                clearLabel={t('PICGO_CLOUD_PAGE_SEARCH_CLEAR')}
+                className="h-8 w-56"
+              />
+            )
+            : null}
+          <IconActionButton label={t('PICGO_CLOUD_PAGE_REFRESH')}>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              className={PAGE_ACTION_BUTTON_CLASSNAME}
+              aria-label={t('PICGO_CLOUD_PAGE_REFRESH')}
+              disabled={isFetching}
+              onClick={() => { refetch().catch(() => {}) }}
+            >
+              <RefreshCwIcon className={isFetching ? 'animate-spin' : undefined} />
+            </Button>
+          </IconActionButton>
+        </div>
       </div>
 
       {isLoading
@@ -240,7 +266,7 @@ export function CloudPageList ({ user }: { user: string }) {
             </div>
           )
           : pages.length === 0
-            ? <p className="text-muted-foreground py-3 text-sm">{t('PICGO_CLOUD_PAGE_LIST_EMPTY')}</p>
+            ? <p className="text-muted-foreground py-3 text-sm">{search ? t('PICGO_CLOUD_PAGE_SEARCH_EMPTY') : t('PICGO_CLOUD_PAGE_LIST_EMPTY')}</p>
             : (
               <ScrollArea className="[&>[data-slot=scroll-area-viewport]]:max-h-96">
                 <ul className={cn('divide-y transition-opacity', isFetching && 'opacity-60')}>
@@ -249,7 +275,7 @@ export function CloudPageList ({ user }: { user: string }) {
               </ScrollArea>
             )}
 
-      {totalPages > 1
+      {showPager
         ? (
           <Pagination className="pt-2">
             <PaginationContent>
@@ -263,7 +289,7 @@ export function CloudPageList ({ user }: { user: string }) {
                   onClick={(event) => goToPage(event, currentPage - 1)}
                 />
               </PaginationItem>
-              {getVisiblePageNumbers(currentPage, totalPages).map((page, index) => (
+              {(totalPages === null ? [currentPage] : getVisiblePageNumbers(currentPage, totalPages)).map((page, index) => (
                 <PaginationItem key={page === 'ellipsis' ? `ellipsis-${index}` : page}>
                   {page === 'ellipsis'
                     ? <PaginationEllipsis />
@@ -279,8 +305,8 @@ export function CloudPageList ({ user }: { user: string }) {
                   href="#"
                   text={t('PICGO_CLOUD_PAGE_NEXT')}
                   aria-label={t('PICGO_CLOUD_PAGE_NEXT')}
-                  aria-disabled={currentPage >= totalPages}
-                  className={cn(currentPage >= totalPages && 'pointer-events-none opacity-50')}
+                  aria-disabled={!canGoNext}
+                  className={cn(!canGoNext && 'pointer-events-none opacity-50')}
                   onClick={(event) => goToPage(event, currentPage + 1)}
                 />
               </PaginationItem>

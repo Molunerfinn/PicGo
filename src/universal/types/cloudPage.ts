@@ -167,11 +167,19 @@ export interface IPicGoCloudPageSummary {
 export interface IPicGoCloudPageListQuery {
   limit?: number
   offset?: number
+  /** Case-insensitive page title search. Blank lists every page. */
+  search?: string
 }
+
+/** Longest title search sent to PicGo Cloud (the Hub rejects longer ones). */
+export const PICGO_CLOUD_PAGE_SEARCH_MAX_LENGTH = 200
 
 export interface IPicGoCloudPageListResult {
   items: IPicGoCloudPageSummary[]
+  /** Every page of the account, ignoring `search`. */
   total: number
+  /** Pages matching `search` (equals `total` without one); `null` when an older PicGo Cloud did not report it for a search. */
+  matchedTotal: number | null
   hasMore: boolean
   /** Page count limit of the plan, when known. */
   pageLimit: number | null

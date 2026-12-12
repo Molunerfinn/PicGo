@@ -23,8 +23,8 @@ async function fetchPicGoCloudPageAccess (): Promise<IPicGoCloudPageAccess> {
   return result.data
 }
 
-async function fetchPicGoCloudPageList (offset: number): Promise<IPicGoCloudPageListResult> {
-  const result = await cloudPageAdapter.list({ limit: PICGO_CLOUD_PAGE_LIST_LIMIT, offset })
+async function fetchPicGoCloudPageList (offset: number, search: string): Promise<IPicGoCloudPageListResult> {
+  const result = await cloudPageAdapter.list({ limit: PICGO_CLOUD_PAGE_LIST_LIMIT, offset, search })
   if (!result.success) {
     throw new PicGoCloudPageRequestError(result.error, result.code)
   }
@@ -42,11 +42,11 @@ export function usePicGoCloudPageAccessQuery (user: string | null | undefined) {
   })
 }
 
-/** One numbered page (1-based) of the account's pages in PicGo Cloud. Nothing about the list is stored locally. */
-export function usePicGoCloudPageListQuery (user: string, page: number) {
+/** One numbered page (1-based) of the account's pages in PicGo Cloud, optionally filtered by title. Nothing about the list is stored locally. */
+export function usePicGoCloudPageListQuery (user: string, page: number, search: string) {
   return useQuery({
-    queryKey: [...PicGoCloudPageQueryKeys.list(user), page] as const,
-    queryFn: async () => await fetchPicGoCloudPageList((page - 1) * PICGO_CLOUD_PAGE_LIST_LIMIT),
+    queryKey: [...PicGoCloudPageQueryKeys.list(user), search, page] as const,
+    queryFn: async () => await fetchPicGoCloudPageList((page - 1) * PICGO_CLOUD_PAGE_LIST_LIMIT, search),
     placeholderData: keepPreviousData,
     retry: false
   })

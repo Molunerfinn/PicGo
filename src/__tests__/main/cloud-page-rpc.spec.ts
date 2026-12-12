@@ -380,19 +380,20 @@ describe('cloud page RPC', () => {
     expect(result).toMatchObject({ success: true, data: { draftChanged: true, localChanged: null, hasPendingOperation: true } })
   })
 
-  it('lists the cloud pages with one request per batch', async () => {
+  it('lists one page of cloud pages with a trimmed title search', async () => {
     pageMock.list.mockResolvedValue({
       items: [createPageInfo({ status: PageStatus.Online, online: true, publicUrl: 'https://p.picgo.app/x' })],
       total: 1,
+      matchedTotal: 1,
       hasMore: false,
       pageLimit: 10,
       limit: PICGO_CLOUD_PAGE_LIST_LIMIT,
       offset: 0
     })
 
-    const result = await invoke(IRPCActionType.PICGO_CLOUD_PAGE_LIST, [{ offset: 0 }])
+    const result = await invoke(IRPCActionType.PICGO_CLOUD_PAGE_LIST, [{ offset: 0, search: '  Hello  ' }])
 
-    expect(pageMock.list).toHaveBeenCalledWith({ limit: PICGO_CLOUD_PAGE_LIST_LIMIT, offset: 0 })
+    expect(pageMock.list).toHaveBeenCalledWith({ limit: PICGO_CLOUD_PAGE_LIST_LIMIT, offset: 0, search: 'Hello' })
     expect(result).toEqual({
       success: true,
       data: {
@@ -409,6 +410,7 @@ describe('cloud page RPC', () => {
           updatedAt: '2026-12-12T00:00:00.000Z'
         }],
         total: 1,
+        matchedTotal: 1,
         hasMore: false,
         pageLimit: 10,
         limit: PICGO_CLOUD_PAGE_LIST_LIMIT,

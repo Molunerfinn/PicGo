@@ -56,7 +56,7 @@ vi.mock('@/adapters/cloud-page', () => ({
     chooseFile: vi.fn().mockResolvedValue({ success: true, data: null, error: '' }),
     list: vi.fn().mockResolvedValue({
       success: true,
-      data: { items: [], total: 0, hasMore: false, pageLimit: 10, limit: 20, offset: 0 },
+      data: { items: [], total: 0, matchedTotal: 0, hasMore: false, pageLimit: 10, limit: 20, offset: 0 },
       error: ''
     }),
     openAllPages: vi.fn()
