@@ -25,6 +25,7 @@ import {
 } from '@/adapters/cloud-page'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { usePicGoCloudPageListQuery } from '@/queries/picgo-cloud-page'
 import {
   CloudPageBindOutcome,
@@ -181,11 +182,20 @@ export function CloudPageList ({ user }: { user: string }) {
     refetch
   } = usePicGoCloudPageListQuery(user)
   const pages = data?.pages.flatMap(batch => batch.items) ?? []
+  const latestBatch = data?.pages.at(-1)
+  const usage = latestBatch
+    ? latestBatch.pageLimit === null
+      ? latestBatch.total.toLocaleString()
+      : `${latestBatch.total.toLocaleString()} / ${latestBatch.pageLimit.toLocaleString()}`
+    : null
 
   return (
     <section className="space-y-1">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">{t('PICGO_CLOUD_PAGE_LIST_TITLE')}</h3>
+        <div className="flex items-baseline gap-2">
+          <h3 className="text-sm font-semibold">{t('PICGO_CLOUD_PAGE_LIST_TITLE')}</h3>
+          {usage ? <span className="text-muted-foreground text-xs tabular-nums">{usage}</span> : null}
+        </div>
         <IconActionButton label={t('PICGO_CLOUD_PAGE_REFRESH')}>
           <Button
             size="icon-sm"
@@ -219,21 +229,22 @@ export function CloudPageList ({ user }: { user: string }) {
           : pages.length === 0
             ? <p className="text-muted-foreground py-3 text-sm">{t('PICGO_CLOUD_PAGE_LIST_EMPTY')}</p>
             : (
-              <ul className="divide-y">
-                {pages.map(page => <CloudPageRow key={page.id} page={page} />)}
-              </ul>
+              <ScrollArea className="[&>[data-slot=scroll-area-viewport]]:max-h-96">
+                <ul className="divide-y">
+                  {pages.map(page => <CloudPageRow key={page.id} page={page} />)}
+                </ul>
+                {hasNextPage
+                  ? (
+                    <div className="flex justify-center py-2">
+                      <Button size="sm" variant="outline" disabled={isFetchingNextPage} onClick={() => { fetchNextPage().catch(() => {}) }}>
+                        {isFetchingNextPage ? <LoaderCircleIcon className="animate-spin" /> : null}
+                        {t('PICGO_CLOUD_PAGE_LOAD_MORE')}
+                      </Button>
+                    </div>
+                  )
+                  : null}
+              </ScrollArea>
             )}
-
-      {hasNextPage
-        ? (
-          <div className="flex justify-center pt-2">
-            <Button size="sm" variant="outline" disabled={isFetchingNextPage} onClick={() => { fetchNextPage().catch(() => {}) }}>
-              {isFetchingNextPage ? <LoaderCircleIcon className="animate-spin" /> : null}
-              {t('PICGO_CLOUD_PAGE_LOAD_MORE')}
-            </Button>
-          </div>
-        )
-        : null}
     </section>
   )
 }
