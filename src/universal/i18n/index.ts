@@ -16,4 +16,7 @@ export const builtinI18nList: II18nItem[] = [{
 }, {
   label: 'العربية',
   value: 'ar'
+}, {
+  label: 'Tiếng Việt',
+  value: 'vi'
 }]
