@@ -156,4 +156,23 @@ describe('uploadNotifier', () => {
     expect(mocks.showNotificationMock).not.toHaveBeenCalled()
     expect(mocks.handleCopyUrlMock).not.toHaveBeenCalled()
   })
+
+  it('returns exactly what the wrapped action returns, also when nested', async () => {
+    const value = { saved: true }
+    await expect(uploadNotifier.runBatch(async () => value)).resolves.toBe(value)
+    await expect(uploadNotifier.runBatch(async () => undefined)).resolves.toBeUndefined()
+    const items = [img('a.png')]
+    await expect(uploadNotifier.runBatch(async () => await uploadCall(items))).resolves.toBe(items)
+  })
+
+  it('rethrows the same error, after reporting what was uploaded before it', async () => {
+    const error = new Error('plugin failed')
+    await expect(uploadNotifier.runBatch(async () => {
+      uploadNotifier.reportSuccess([img('a.png')])
+      await later(null)
+      throw error
+    })).rejects.toBe(error)
+    expect(mocks.showNotificationMock).toHaveBeenCalledTimes(1)
+    expect(mocks.handleCopyUrlMock).toHaveBeenCalledWith('markdown(https://img.example/a.png)')
+  })
 })
