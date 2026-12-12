@@ -1,3 +1,4 @@
+import { useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import {
@@ -13,6 +14,7 @@ import {
   SendIcon
 } from 'lucide-react'
 import {
+  PICGO_CLOUD_PAGE_LIST_LIMIT,
   IPicGoCloudPageChooseFileKind,
   IPicGoCloudPageErrorCode,
   IPicGoCloudPageSourceType,
@@ -25,7 +27,17 @@ import {
 } from '@/adapters/cloud-page'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious
+} from '@/components/ui/pagination'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { cn } from '@/lib/utils'
 import { usePicGoCloudPageListQuery } from '@/queries/picgo-cloud-page'
 import {
   CloudPageBindOutcome,
@@ -41,7 +53,7 @@ import {
 import { DEFAULT_DATE_TIME_FORMAT } from '@/utils/consts'
 import { formatDate } from '@/utils/format'
 import { CloudPageStatusBadges, IconActionButton } from './cloud-page-shared'
-import { canPublishPage } from './cloud-page-utils'
+import { canPublishPage, getVisiblePageNumbers } from './cloud-page-utils'
 
 const PAGE_ACTION_BUTTON_CLASSNAME = 'text-muted-foreground hover:text-primary'
 
@@ -168,26 +180,27 @@ function CloudPageRow ({ page }: { page: IPicGoCloudPageSummary }) {
   )
 }
 
-/** The account's pages, read from PicGo Cloud. */
+/** The account's pages, read from PicGo Cloud one numbered page at a time. */
 export function CloudPageList ({ user }: { user: string }) {
   const { t } = useTranslation()
-  const {
-    data,
-    error,
-    isLoading,
-    isFetching,
-    isFetchingNextPage,
-    hasNextPage,
-    fetchNextPage,
-    refetch
-  } = usePicGoCloudPageListQuery(user)
-  const pages = data?.pages.flatMap(batch => batch.items) ?? []
-  const latestBatch = data?.pages.at(-1)
-  const usage = latestBatch
-    ? latestBatch.pageLimit === null
-      ? latestBatch.total.toLocaleString()
-      : `${latestBatch.total.toLocaleString()} / ${latestBatch.pageLimit.toLocaleString()}`
+  const [requestedPage, setRequestedPage] = useState(1)
+  const { data, error, isLoading, isFetching, refetch } = usePicGoCloudPageListQuery(user, requestedPage)
+  const pages = data?.items ?? []
+  const usage = data
+    ? data.pageLimit === null
+      ? data.total.toLocaleString()
+      : `${data.total.toLocaleString()} / ${data.pageLimit.toLocaleString()}`
     : null
+  const totalPages = Math.max(1, Math.ceil((data?.total ?? 0) / PICGO_CLOUD_PAGE_LIST_LIMIT))
+  // Deleting or withdrawing elsewhere can shrink the list below the page being viewed.
+  const currentPage = Math.min(requestedPage, totalPages)
+  if (currentPage !== requestedPage && data && !isFetching) setRequestedPage(currentPage)
+
+  function goToPage (event: MouseEvent<HTMLAnchorElement>, page: number) {
+    event.preventDefault()
+    if (page < 1 || page > totalPages || page === currentPage) return
+    setRequestedPage(page)
+  }
 
   return (
     <section className="space-y-1">
@@ -230,21 +243,51 @@ export function CloudPageList ({ user }: { user: string }) {
             ? <p className="text-muted-foreground py-3 text-sm">{t('PICGO_CLOUD_PAGE_LIST_EMPTY')}</p>
             : (
               <ScrollArea className="[&>[data-slot=scroll-area-viewport]]:max-h-96">
-                <ul className="divide-y">
+                <ul className={cn('divide-y transition-opacity', isFetching && 'opacity-60')}>
                   {pages.map(page => <CloudPageRow key={page.id} page={page} />)}
                 </ul>
-                {hasNextPage
-                  ? (
-                    <div className="flex justify-center py-2">
-                      <Button size="sm" variant="outline" disabled={isFetchingNextPage} onClick={() => { fetchNextPage().catch(() => {}) }}>
-                        {isFetchingNextPage ? <LoaderCircleIcon className="animate-spin" /> : null}
-                        {t('PICGO_CLOUD_PAGE_LOAD_MORE')}
-                      </Button>
-                    </div>
-                  )
-                  : null}
               </ScrollArea>
             )}
+
+      {totalPages > 1
+        ? (
+          <Pagination className="pt-2">
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious
+                  href="#"
+                  text={t('PICGO_CLOUD_PAGE_PREVIOUS')}
+                  aria-label={t('PICGO_CLOUD_PAGE_PREVIOUS')}
+                  aria-disabled={currentPage <= 1}
+                  className={cn(currentPage <= 1 && 'pointer-events-none opacity-50')}
+                  onClick={(event) => goToPage(event, currentPage - 1)}
+                />
+              </PaginationItem>
+              {getVisiblePageNumbers(currentPage, totalPages).map((page, index) => (
+                <PaginationItem key={page === 'ellipsis' ? `ellipsis-${index}` : page}>
+                  {page === 'ellipsis'
+                    ? <PaginationEllipsis />
+                    : (
+                      <PaginationLink href="#" isActive={page === currentPage} onClick={(event) => goToPage(event, page)}>
+                        {page}
+                      </PaginationLink>
+                    )}
+                </PaginationItem>
+              ))}
+              <PaginationItem>
+                <PaginationNext
+                  href="#"
+                  text={t('PICGO_CLOUD_PAGE_NEXT')}
+                  aria-label={t('PICGO_CLOUD_PAGE_NEXT')}
+                  aria-disabled={currentPage >= totalPages}
+                  className={cn(currentPage >= totalPages && 'pointer-events-none opacity-50')}
+                  onClick={(event) => goToPage(event, currentPage + 1)}
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
+        )
+        : null}
     </section>
   )
 }

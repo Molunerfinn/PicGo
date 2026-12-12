@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
   PICGO_CLOUD_PAGE_LIST_LIMIT,
   type IPicGoCloudPageAccess,
@@ -42,13 +42,12 @@ export function usePicGoCloudPageAccessQuery (user: string | null | undefined) {
   })
 }
 
-/** The account's pages in PicGo Cloud, one request per loaded batch. Nothing about the list is stored locally. */
-export function usePicGoCloudPageListQuery (user: string) {
-  return useInfiniteQuery({
-    queryKey: PicGoCloudPageQueryKeys.list(user),
-    queryFn: async ({ pageParam }) => await fetchPicGoCloudPageList(pageParam),
-    initialPageParam: 0,
-    getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.offset + lastPage.items.length : undefined,
+/** One numbered page (1-based) of the account's pages in PicGo Cloud. Nothing about the list is stored locally. */
+export function usePicGoCloudPageListQuery (user: string, page: number) {
+  return useQuery({
+    queryKey: [...PicGoCloudPageQueryKeys.list(user), page] as const,
+    queryFn: async () => await fetchPicGoCloudPageList((page - 1) * PICGO_CLOUD_PAGE_LIST_LIMIT),
+    placeholderData: keepPreviousData,
     retry: false
   })
 }
