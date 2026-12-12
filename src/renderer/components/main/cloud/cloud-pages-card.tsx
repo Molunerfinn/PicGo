@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type DragEvent, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { ExternalLinkIcon, FileUpIcon, GlobeIcon, LoaderCircleIcon } from 'lucide-react'
+import { ExternalLinkIcon, FileUpIcon, GlobeIcon, HelpCircleIcon, LoaderCircleIcon } from 'lucide-react'
 import pkg from 'root/package.json'
 import { AnnouncementDismissalReason, AnnouncementStage } from '#/types/appState'
 import { PICGO_PAGES_ANNOUNCEMENT_ID } from '#/announcements/registry'
@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAnnouncementById } from '@/hooks/use-feature-announcements'
 import { useIPCOn } from '@/hooks/useIPC'
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion'
@@ -360,6 +361,7 @@ function CloudPagesCardBody ({
           <Button
             size="sm"
             variant="ghost"
+            className="text-muted-foreground hover:text-primary"
             onClick={() => {
               handleInteractionDismiss()
               cloudPageAdapter.openAllPages()
@@ -387,7 +389,27 @@ function CloudPagesCardBody ({
         </div>
 
         <div className="flex items-center justify-between gap-4 text-sm">
-          <span id="picgo-cloud-page-local-copy">{t('PICGO_CLOUD_PAGE_LOCAL_COPY_SWITCH')}</span>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span id="picgo-cloud-page-local-copy" className="text-muted-foreground">{t('PICGO_CLOUD_PAGE_LOCAL_COPY_SWITCH')}</span>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={t('PICGO_CLOUD_PAGE_LOCAL_COPY_HELP')}
+                  className="text-muted-foreground hover:text-foreground inline-flex size-5 shrink-0 items-center justify-center rounded-sm transition-colors"
+                >
+                  <HelpCircleIcon className="size-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-80 space-y-2">
+                <p>{t('PICGO_CLOUD_PAGE_LOCAL_COPY_HELP')}</p>
+                <ul className="space-y-1">
+                  <li>{t('PICGO_CLOUD_PAGE_LOCAL_COPY_HELP_MARKDOWN')}</li>
+                  <li>{t('PICGO_CLOUD_PAGE_LOCAL_COPY_HELP_HTML')}</li>
+                </ul>
+              </TooltipContent>
+            </Tooltip>
+          </div>
           <Switch
             checked={pageLocalCopy}
             disabled={isLocalCopyUpdating}

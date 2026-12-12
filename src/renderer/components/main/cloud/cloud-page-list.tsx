@@ -42,6 +42,8 @@ import { formatDate } from '@/utils/format'
 import { CloudPageStatusBadges, IconActionButton } from './cloud-page-shared'
 import { canPublishPage } from './cloud-page-utils'
 
+const PAGE_ACTION_BUTTON_CLASSNAME = 'text-muted-foreground hover:text-primary'
+
 function CloudPageRow ({ page }: { page: IPicGoCloudPageSummary }) {
   const { t } = useTranslation()
   const busyAction = useCloudPageStore.use.busyPageIds()[page.id]
@@ -105,19 +107,19 @@ function CloudPageRow ({ page }: { page: IPicGoCloudPageSummary }) {
 
       <div className="flex shrink-0 items-center gap-1">
         <IconActionButton label={t('PICGO_CLOUD_PAGE_PREVIEW')}>
-          <Button size="icon-sm" variant="ghost" aria-label={t('PICGO_CLOUD_PAGE_PREVIEW')} onClick={() => cloudPageAdapter.openURL(getPicGoCloudPagePreviewUrl(page.id))}>
+          <Button size="icon-sm" variant="ghost" className={PAGE_ACTION_BUTTON_CLASSNAME} aria-label={t('PICGO_CLOUD_PAGE_PREVIEW')} onClick={() => cloudPageAdapter.openURL(getPicGoCloudPagePreviewUrl(page.id))}>
             <EyeIcon />
           </Button>
         </IconActionButton>
         <IconActionButton label={t('PICGO_CLOUD_PAGE_OPEN_IN_CLOUD')}>
-          <Button size="icon-sm" variant="ghost" aria-label={t('PICGO_CLOUD_PAGE_OPEN_IN_CLOUD')} onClick={() => cloudPageAdapter.openURL(getPicGoCloudPagePortalUrl(page.id))}>
+          <Button size="icon-sm" variant="ghost" className={PAGE_ACTION_BUTTON_CLASSNAME} aria-label={t('PICGO_CLOUD_PAGE_OPEN_IN_CLOUD')} onClick={() => cloudPageAdapter.openURL(getPicGoCloudPagePortalUrl(page.id))}>
             <ExternalLinkIcon />
           </Button>
         </IconActionButton>
         {publicUrl
           ? (
             <IconActionButton label={t('PICGO_CLOUD_PAGE_COPY_PUBLIC_URL')}>
-              <Button size="icon-sm" variant="ghost" aria-label={t('PICGO_CLOUD_PAGE_COPY_PUBLIC_URL')} onClick={async () => await handleCopyPublicUrl(publicUrl)}>
+              <Button size="icon-sm" variant="ghost" className={PAGE_ACTION_BUTTON_CLASSNAME} aria-label={t('PICGO_CLOUD_PAGE_COPY_PUBLIC_URL')} onClick={async () => await handleCopyPublicUrl(publicUrl)}>
                 <CopyIcon />
               </Button>
             </IconActionButton>
@@ -129,6 +131,7 @@ function CloudPageRow ({ page }: { page: IPicGoCloudPageSummary }) {
               <Button
                 size="icon-sm"
                 variant="ghost"
+                className={PAGE_ACTION_BUTTON_CLASSNAME}
                 aria-label={t('PICGO_CLOUD_PAGE_PUBLISH')}
                 disabled={isBusy}
                 onClick={() => cloudPageStoreActions.openPageConfirm(CloudPageConfirmAction.PUBLISH, page)}
@@ -144,6 +147,7 @@ function CloudPageRow ({ page }: { page: IPicGoCloudPageSummary }) {
               <Button
                 size="icon-sm"
                 variant="ghost"
+                className={PAGE_ACTION_BUTTON_CLASSNAME}
                 aria-label={t('PICGO_CLOUD_PAGE_WITHDRAW')}
                 disabled={isBusy}
                 onClick={() => cloudPageStoreActions.openPageConfirm(CloudPageConfirmAction.WITHDRAW, page)}
@@ -154,7 +158,7 @@ function CloudPageRow ({ page }: { page: IPicGoCloudPageSummary }) {
           )
           : null}
         <IconActionButton label={t('PICGO_CLOUD_PAGE_UPDATE_FROM_FILE')}>
-          <Button size="icon-sm" variant="ghost" aria-label={t('PICGO_CLOUD_PAGE_UPDATE_FROM_FILE')} disabled={isBusy} onClick={handleUpdateFromFile}>
+          <Button size="icon-sm" variant="ghost" className={PAGE_ACTION_BUTTON_CLASSNAME} aria-label={t('PICGO_CLOUD_PAGE_UPDATE_FROM_FILE')} disabled={isBusy} onClick={handleUpdateFromFile}>
             {busyAction === CloudPageBusyAction.BIND ? <LoaderCircleIcon className="animate-spin" /> : <FilePenLineIcon />}
           </Button>
         </IconActionButton>
@@ -186,6 +190,7 @@ export function CloudPageList ({ user }: { user: string }) {
           <Button
             size="icon-sm"
             variant="ghost"
+            className={PAGE_ACTION_BUTTON_CLASSNAME}
             aria-label={t('PICGO_CLOUD_PAGE_REFRESH')}
             disabled={isFetching}
             onClick={() => { refetch().catch(() => {}) }}
