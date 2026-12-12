@@ -6,7 +6,6 @@
     "javascript",
     "javascriptreact",
     "typescript",
-    "vue",
     "typescriptreact"
   ],
   "[stylus]": {

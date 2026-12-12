@@ -4,7 +4,7 @@ import {
   globalShortcut,
   protocol
 } from 'electron'
-import installExtension, { VUEJS_DEVTOOLS } from 'electron-devtools-installer'
+import installExtension, { REACT_DEVELOPER_TOOLS } from 'electron-devtools-installer'
 import beforeOpen from '~/main/utils/beforeOpen'
 import ipcList from '~/main/events/ipcList'
 import busEventList from '~/main/events/busEventList'
@@ -73,11 +73,11 @@ class LifeCycle {
     const readyFunction = async () => {
       console.log('on ready')
       if (isDevelopment && !process.env.IS_TEST) {
-        // Install Vue Devtools
+        // Install React Developer Tools
         try {
-          await installExtension(VUEJS_DEVTOOLS)
+          await installExtension(REACT_DEVELOPER_TOOLS)
         } catch (e: any) {
-          console.error('Vue Devtools failed to install:', e?.toString())
+          console.error('React Developer Tools failed to install:', e?.toString())
         }
       }
       windowManager.create(IWindowList.TRAY_WINDOW)

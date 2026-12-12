@@ -7,26 +7,11 @@ const importPlugin = require('eslint-plugin-import')
 const promisePlugin = require('eslint-plugin-promise')
 const reactHooksPlugin = require('eslint-plugin-react-hooks')
 const reactRefreshModule = require('eslint-plugin-react-refresh')
-const vuePlugin = require('eslint-plugin-vue')
 const stylistic = require('@stylistic/eslint-plugin')
 
 const reactRefreshPlugin = reactRefreshModule.default || reactRefreshModule.reactRefresh || reactRefreshModule
 
 const isProduction = process.env.NODE_ENV === 'production'
-const vueConfigs = vuePlugin.configs['flat/recommended'].map(config => ({
-  ...config,
-  languageOptions: {
-    ...(config.languageOptions || {}),
-    parserOptions: {
-      ...(config.languageOptions?.parserOptions || {}),
-      parser: tsParser,
-      ecmaVersion: 'latest',
-      sourceType: 'module',
-      extraFileExtensions: ['.vue']
-    }
-  }
-}))
-
 const tsConfigs = tsPlugin.configs['flat/recommended'].map(config => ({
   ...config,
   files: config.files || ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
@@ -37,7 +22,6 @@ const tsConfigs = tsPlugin.configs['flat/recommended'].map(config => ({
       ...(config.languageOptions?.parserOptions || {}),
       ecmaVersion: 'latest',
       sourceType: 'module',
-      extraFileExtensions: ['.vue'],
       project: path.join(__dirname, 'tsconfig.json'),
       tsconfigRootDir: __dirname
     }
@@ -69,7 +53,6 @@ module.exports = [
       'test/e2e/*.js',
       'node_modules/**',
       'vitest.config.ts',
-      'src/renderer/temp-vue/**',
       'src/renderer/routeTree.gen.ts'
     ]
   },
@@ -92,7 +75,7 @@ module.exports = [
     settings: {
       'import/resolver': {
         node: {
-          extensions: ['.js', '.jsx', '.ts', '.tsx', '.d.ts', '.vue']
+          extensions: ['.js', '.jsx', '.ts', '.tsx', '.d.ts']
         }
       }
     },
@@ -116,23 +99,15 @@ module.exports = [
       ...reactHooksPlugin.configs.recommended.rules
     }
   },
-  ...vueConfigs,
-  {
-    files: ['*.vue', '**/*.vue'],
-    rules: {
-      'vue/no-v-html': 'off',
-      'vue/attribute-hyphenation': 'off'
-    }
-  },
   ...tsConfigs,
   {
-    files: ['**/*.{ts,tsx,vue}'],
+    files: ['**/*.{ts,tsx}'],
     rules: {
       'no-undef': 'off'
     }
   },
   {
-    files: ['src/renderer/**/*.{ts,tsx,vue}'],
+    files: ['src/renderer/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': ['error', {
         paths: [

@@ -6,7 +6,6 @@ import {
   PICGO_REMOVE_BY_ID_DB,
   PICGO_UPDATE_BY_ID_DB
 } from '#/events/constants'
-import { IAlbumDB } from '#/types/extra-vue'
 import { IFilter, IGetResult, IObject, IResult } from '@picgo/store/dist/types'
 import { v4 as uuid } from 'uuid'
 import { ipc } from './bridge'

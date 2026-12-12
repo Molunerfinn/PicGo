@@ -107,6 +107,15 @@ interface IAlbumItem extends ImgInfo {
   intro: string
 }
 
+interface IAlbumDB {
+  get<T> (filter?: import('@picgo/store/dist/types').IFilter): Promise<import('@picgo/store/dist/types').IGetResult<T>>
+  insert<T> (value: T): Promise<import('@picgo/store/dist/types').IResult<T>>
+  insertMany<T> (value: T[]): Promise<import('@picgo/store/dist/types').IResult<T>[]>
+  updateById (id: string, value: import('@picgo/store/dist/types').IObject): Promise<boolean>
+  getById<T> (id: string): Promise<import('@picgo/store/dist/types').IResult<T> | undefined>
+  removeById (id: string): Promise<void>
+}
+
 interface IPicBedType {
   type: string
   name: string

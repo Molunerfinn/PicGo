@@ -1,5 +1,3 @@
-import Vue, { VNode } from 'vue'
-
 declare global {
   type BridgeIpcListener = (...args: any[]) => void
   type BridgeIpcCleanup = () => void
@@ -45,16 +43,6 @@ declare global {
     }
   }
 
-  namespace JSX {
-    // tslint:disable no-empty-interface
-    interface Element extends VNode {}
-    // tslint:disable no-empty-interface
-    interface ElementClass extends Vue {}
-    interface IntrinsicElements {
-      [elem: string]: any
-    }
-  }
-
   interface Window {
     bridgeApi: BridgeApi
     TDAPP: {
@@ -70,3 +58,5 @@ declare global {
     }
   }
 }
+
+export {}
