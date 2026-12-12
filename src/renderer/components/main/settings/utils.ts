@@ -77,6 +77,11 @@ export interface SettingsUrlRewriteConfig {
   rules: SettingsUrlRewriteRule[]
 }
 
+export interface SettingsPicGoCloudConfig {
+  // Write `<name>.picgo.md` / `<name>.picgo.html` with the uploaded links next to a file saved as a page.
+  pageLocalCopy: boolean
+}
+
 export interface SettingsConfigState {
   appearance: SettingsAppearance
   pasteStyle: IPasteStyle
@@ -103,6 +108,7 @@ export interface SettingsConfigState {
   startupMode: IStartupMode
   shortKey: SettingsShortKeyMap
   urlRewrite: SettingsUrlRewriteConfig
+  picgoCloud: SettingsPicGoCloudConfig
 }
 
 export interface SettingsVersionState {
@@ -346,6 +352,9 @@ export const defaultSettingsConfig: SettingsConfigState = {
   shortKey: defaultSettingsShortKeyMap,
   urlRewrite: {
     rules: [],
+  },
+  picgoCloud: {
+    pageLocalCopy: true,
   },
 }
 

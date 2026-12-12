@@ -24,3 +24,12 @@ export const PLUGIN_CDN_NPM_BASE_URL = 'https://cdn.jsdelivr.net/npm/'
 export const PLUGIN_README_OPENABLE_PROTOCOLS: readonly string[] = ['http:', 'https:', 'mailto:']
 /** Language codes whose UI is written right-to-left; the document `dir` follows this list. */
 export const RTL_LANGUAGE_CODES: readonly string[] = ['ar', 'fa', 'he', 'ur']
+
+// PicGo Pages: how long the page authoring access stays fresh before it is fetched again.
+
+// Feature announcements & onboarding timings
+export const ANNOUNCEMENT_SCROLL_SETTLE_DELAY_MS = 120
+export const ANNOUNCEMENT_SCROLL_FALLBACK_TIMEOUT_MS = 650
+export const ANNOUNCEMENT_COACHMARK_REVEAL_DELAY_MS = 150
+export const ANNOUNCEMENT_CARD_HIGHLIGHT_HOLD_MS = 2400
+export const ANNOUNCEMENT_TOOLTIP_DELAY_MS = 500

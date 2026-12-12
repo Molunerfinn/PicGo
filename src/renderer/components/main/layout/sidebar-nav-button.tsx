@@ -7,6 +7,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { ANNOUNCEMENT_TOOLTIP_DELAY_MS } from "@/utils/consts"
 
 export function SidebarNavButton({
   icon,
@@ -14,6 +15,10 @@ export function SidebarNavButton({
   active,
   badge,
   trailing,
+  showDot,
+  dotSrLabel,
+  tooltipBadge,
+  tooltipDescription,
   onClick,
   collapsed,
 }: {
@@ -23,10 +28,16 @@ export function SidebarNavButton({
   badge?: string
   /** 右侧附加元素（如皇冠图标），collapsed 时不渲染。badge 优先级高于 trailing。 */
   trailing?: React.ReactNode
+  /** 未读新功能红点，展开时紧跟标签后，折叠时位于图标右上角，与 trailing 互不冲突。 */
+  showDot?: boolean
+  dotSrLabel?: string
+  tooltipBadge?: string
+  tooltipDescription?: string
   onClick?: () => void
   collapsed?: boolean
 }) {
   const isActive = active === true
+  const hasDot = showDot === true
 
   const button = (
     <Button
@@ -46,20 +57,43 @@ export function SidebarNavButton({
     >
       <span
         className={cn(
-          "flex items-center justify-center transition-all duration-300",
+          "relative flex items-center justify-center transition-all duration-300",
           collapsed ? "me-0" : "me-3"
         )}
       >
         {icon}
+        {collapsed && hasDot ? (
+          <span
+            aria-hidden="true"
+            data-slot="announcement-dot"
+            className="pointer-events-none absolute -top-0.5 -end-0.5 inline-flex items-center justify-center"
+          >
+            <span className="announcement-dot-ripple pointer-events-none absolute inset-0 rounded-full bg-(--app-announcement-dot)/60" />
+            <Badge variant="dot" className="announcement-dot-enter ring-2 ring-sidebar" />
+          </span>
+        ) : null}
       </span>
       <span
         className={cn(
-          "text-start transition-all duration-300 ease-in-out whitespace-nowrap overflow-hidden",
+          "flex min-w-0 items-center text-start transition-all duration-300 ease-in-out whitespace-nowrap overflow-hidden",
           collapsed ? "w-0 opacity-0" : "flex-1 w-auto opacity-100",
           isActive ? "font-semibold" : "font-medium"
         )}
       >
-        {label}
+        <span className="truncate">{label}</span>
+        {!collapsed && hasDot ? (
+          <span
+            aria-hidden="true"
+            data-slot="announcement-dot"
+            className="relative ms-1.5 inline-flex shrink-0 items-center justify-center"
+          >
+            <span className="announcement-dot-ripple pointer-events-none absolute inset-0 rounded-full bg-(--app-announcement-dot)/60" />
+            <Badge variant="dot" className="announcement-dot-enter" />
+          </span>
+        ) : null}
+        {hasDot && dotSrLabel ? (
+          <span className="sr-only">, {dotSrLabel}</span>
+        ) : null}
       </span>
       {!collapsed && badge ? (
         <Badge
@@ -81,14 +115,43 @@ export function SidebarNavButton({
   )
 
   if (!collapsed) {
-    return button
+    if (!hasDot || !tooltipDescription) {
+      return button
+    }
+
+    return (
+      <Tooltip delayDuration={ANNOUNCEMENT_TOOLTIP_DELAY_MS}>
+        <TooltipTrigger asChild>{button}</TooltipTrigger>
+        <TooltipContent side="inline-end" align="center" sideOffset={8}>
+          {tooltipDescription}
+        </TooltipContent>
+      </Tooltip>
+    )
   }
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent side="inline-end" align="center" sideOffset={8}>
-        {label}
+      <TooltipContent
+        side="inline-end"
+        align="center"
+        sideOffset={8}
+        className={hasDot && tooltipDescription ? "flex flex-col gap-1 py-2" : undefined}
+      >
+        <div className="flex items-center gap-1.5">
+          <span>{label}</span>
+          {hasDot && tooltipBadge ? (
+            <Badge
+              variant="accent"
+              className="h-4 border-primary/40 bg-primary/25 px-1.5 text-[10px] font-semibold text-background"
+            >
+              {tooltipBadge}
+            </Badge>
+          ) : null}
+        </div>
+        {hasDot && tooltipDescription ? (
+          <span className="text-[11px] opacity-80">{tooltipDescription}</span>
+        ) : null}
       </TooltipContent>
     </Tooltip>
   )

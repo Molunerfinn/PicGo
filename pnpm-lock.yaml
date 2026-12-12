@@ -61,6 +61,9 @@ importers:
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
+      cn:
+        specifier: ^0.5.2
+        version: 0.5.2
       comment-json:
         specifier: ^4.5.1
         version: 4.5.1
@@ -131,8 +134,8 @@ importers:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       picgo:
-        specifier: ^3.2.2
-        version: 3.2.2
+        specifier: ^3.3.4
+        version: 3.3.4
       prismjs:
         specifier: ^1.30.0
         version: 1.30.0
@@ -3166,6 +3169,11 @@ packages:
     resolution: {integrity: sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==}
     engines: {node: '>=6'}
 
+  cn@0.5.2:
+    resolution: {integrity: sha512-wm10E6iuJ37rALOw3D+3cfaXXZSLNMh2uxpQn3dNICqfJM59yXqgbA9/9Iiz155j5kYNLdK6WreNdW3NQtx3OQ==}
+    engines: {node: '>=22'}
+    hasBin: true
+
   code-block-writer@13.0.3:
     resolution: {integrity: sha512-Oofo0pq3IKnsFtuHqSF7TqBfr71aeyZDVJ0HpmqB7FBM2qEigL0iPONSCZSO9pE9dZTAxANe5XHG9Uy0YMv8cg==}
 
@@ -5745,8 +5753,8 @@ packages:
   pend@1.2.0:
     resolution: {integrity: sha512-F3asv42UuXchdzt+xXqfW1OGlVBe+mxa2mqI0pg5yAHZPvFmY3Y6drSf/GQ1A86WgWEN9Kzh/WrgKa6iGcHXLg==}
 
-  picgo@3.2.2:
-    resolution: {integrity: sha512-CUgf2bPgwqnwsqDY5PA8l/V9kkbnT8QTh8o6COIqIZo2lfAv2U4OOWXMhzAjvlTrk0kb0h0FaSdDFW30eJvzKA==}
+  picgo@3.3.4:
+    resolution: {integrity: sha512-4DH2QrBv+kD7tMIiB56/Ex4Y0hfNFic4TdwRysYToVJtxk7+NMYYqgWXRbPYEVW/m3c5P8MgLJGKphiMk3Atyg==}
     engines: {node: '>= 20.19.0'}
     hasBin: true
 
@@ -10622,6 +10630,8 @@ snapshots:
 
   clsx@2.1.1: {}
 
+  cn@0.5.2: {}
+
   code-block-writer@13.0.3: {}
 
   color-convert@1.9.3:
@@ -13434,7 +13444,7 @@ snapshots:
 
   pend@1.2.0: {}
 
-  picgo@3.2.2:
+  picgo@3.3.4:
     dependencies:
       '@hono/node-server': 1.19.9(hono@4.12.3)
       '@picgo/i18n': 1.0.0

@@ -3,12 +3,11 @@ import {
   BrowserWindow,
   ipcMain
 } from 'electron'
-import picgo from '@core/picgo'
 import { AlbumDB } from 'apis/core/datastore'
 import { dbPathChecker, defaultConfigPath, getAlbumDBPath } from 'apis/core/datastore/dbChecker'
 import uploader from 'apis/app/uploader'
-import pasteTemplate from '~/main/utils/pasteTemplate'
-import { handleCopyUrl, showNotification as showMainNotification } from '~/main/utils/common'
+import { uploadNotifier } from 'apis/app/uploader/uploadNotifier'
+import { showNotification as showMainNotification } from '~/main/utils/common'
 import {
   getWindowId,
   getSettingWindowId
@@ -18,7 +17,7 @@ import {
 } from '~/universal/events/constants'
 import { DBStore } from '@picgo/store'
 import { T } from '~/main/i18n'
-import { IPasteStyle, IRPCActionType } from '~/universal/types/enum'
+import { IRPCActionType } from '~/universal/types/enum'
 
 class GuiApi implements IGuiApi {
   private static instance: GuiApi
@@ -72,32 +71,28 @@ class GuiApi implements IGuiApi {
     return res.filePaths || []
   }
 
+  /**
+   * Uploads like the app does. Several calls inside one `uploadNotifier.runBatch` (a plugin handler, a page save) share
+   * one notification and one clipboard write.
+   */
   async upload (input: IUploadOption) {
-    this.windowId = await getWindowId()
-    const webContents = this.getWebContentsByWindowId(this.windowId)
-    const imgs = await uploader.upload({ input, webContents })
-    if (imgs !== false) {
-      const pasteStyle = picgo.getConfig<IPasteStyle>('settings.pasteStyle') || 'markdown'
-      const pasteText: string[] = []
-      for (let i = 0; i < imgs.length; i++) {
-        pasteText.push(pasteTemplate(pasteStyle, imgs[i], picgo.getConfig<string>('settings.customLink')))
-        setTimeout(() => {
-          showMainNotification({
-            title: T('UPLOAD_SUCCEED'),
-            body: imgs[i].imgUrl as string
-            // icon: imgs[i].imgUrl
-          })
-        }, i * 100)
-        await AlbumDB.getInstance().insert(imgs[i])
+    return await uploadNotifier.runBatch(async () => {
+      this.windowId = await getWindowId()
+      const webContents = this.getWebContentsByWindowId(this.windowId)
+      const imgs = await uploader.upload({ input, webContents })
+      if (imgs !== false) {
+        uploadNotifier.reportSuccess(imgs)
+        for (const img of imgs) {
+          await AlbumDB.getInstance().insert(img)
+        }
+        if (webContents && !webContents.isDestroyed()) {
+          webContents.send(IRPCActionType.UPLOAD_COMPLETED, imgs)
+          webContents.send(IRPCActionType.UPDATE_ALBUM)
+        }
+        return imgs
       }
-      handleCopyUrl(pasteText.join('\n'))
-      if (webContents && !webContents.isDestroyed()) {
-        webContents.send(IRPCActionType.UPLOAD_COMPLETED, imgs)
-        webContents.send(IRPCActionType.UPDATE_ALBUM)
-      }
-      return imgs
-    }
-    return []
+      return []
+    })
   }
 
   showNotification (options: IShowNotificationOption = {

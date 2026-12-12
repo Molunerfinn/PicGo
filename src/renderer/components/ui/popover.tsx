@@ -34,12 +34,17 @@ function PopoverContent({
   side = "bottom",
   sideOffset = 4,
   alignOffset = 0,
+  anchor,
+  showArrow = false,
+  children,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Popup> &
   Pick<
     React.ComponentProps<typeof PopoverPrimitive.Positioner>,
-    "align" | "alignOffset" | "side" | "sideOffset"
-  >) {
+    "align" | "alignOffset" | "side" | "sideOffset" | "anchor"
+  > & {
+    showArrow?: boolean
+  }) {
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Positioner
@@ -47,6 +52,7 @@ function PopoverContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
+        anchor={anchor}
         className="isolate z-50"
       >
         <PopoverPrimitive.Popup
@@ -56,7 +62,12 @@ function PopoverContent({
             className
           )}
           {...props}
-        />
+        >
+          {children}
+          {showArrow ? (
+            <PopoverPrimitive.Arrow className="bg-popover fill-popover border-primary/25 z-50 size-2.5 rotate-45 rounded-[2px] data-[side=bottom]:-top-1.5 data-[side=bottom]:border-s data-[side=bottom]:border-t data-[side=top]:-bottom-1.5 data-[side=top]:border-e data-[side=top]:border-b data-[side=left]:-end-1.5 data-[side=left]:border-e data-[side=left]:border-t data-[side=right]:-start-1.5 data-[side=right]:border-s data-[side=right]:border-b" />
+          ) : null}
+        </PopoverPrimitive.Popup>
       </PopoverPrimitive.Positioner>
     </PopoverPrimitive.Portal>
   )

@@ -7,13 +7,13 @@ import {
   nativeTheme
 } from 'electron'
 import uploader from 'apis/app/uploader'
+import { uploadNotifier } from 'apis/app/uploader/uploadNotifier'
 import picgo from '@core/picgo'
 import { AlbumDB } from '~/main/apis/core/datastore'
 import windowManager from 'apis/app/window/windowManager'
-import { IPasteStyle, IWindowList } from '#/types/enum'
-import pasteTemplate from '~/main/utils/pasteTemplate'
+import { IWindowList } from '#/types/enum'
 import pkg from 'root/package.json'
-import { ensureFilePath, getClipboardFilePathList, handleCopyUrl, showNotification } from '~/main/utils/common'
+import { ensureFilePath, getClipboardFilePathList } from '~/main/utils/common'
 import { privacyManager } from '~/main/utils/privacyManager'
 import { T } from '~/main/i18n'
 import { isMacOSVersionGreaterThanOrEqualTo } from '~/main/utils/getMacOSVersion'
@@ -217,31 +217,21 @@ export function createTray () {
     // drop-files only be supported in macOS
     // so the tray window must be available
     tray.on('drop-files', async (event, files: string[]) => {
-      const pasteStyle = picgo.getConfig<IPasteStyle>('settings.pasteStyle') || 'markdown'
-      const trayWindow = windowManager.get(IWindowList.TRAY_WINDOW)!
-      const webContents = trayWindow.webContents
-      const imgs = await uploader.upload({
-        input: files,
-        webContents
-      })
-      if (imgs !== false) {
-        const pasteText: string[] = []
-        for (let i = 0; i < imgs.length; i++) {
-          pasteText.push(
-            pasteTemplate(pasteStyle, imgs[i], picgo.getConfig<string>('settings.customLink'))
-          )
-          setTimeout(() => {
-            showNotification({
-              title: T('UPLOAD_SUCCEED'),
-              body: imgs[i].imgUrl!
-              // icon: files[i]
-            })
-          }, i * 100)
-          await AlbumDB.getInstance().insert(imgs[i])
+      await uploadNotifier.runBatch(async () => {
+        const trayWindow = windowManager.get(IWindowList.TRAY_WINDOW)!
+        const webContents = trayWindow.webContents
+        const imgs = await uploader.upload({
+          input: files,
+          webContents
+        })
+        if (imgs !== false) {
+          uploadNotifier.reportSuccess(imgs)
+          for (const img of imgs) {
+            await AlbumDB.getInstance().insert(img)
+          }
+          if (!webContents.isDestroyed()) webContents.send('dragFiles', imgs)
         }
-        handleCopyUrl(pasteText.join('\n'))
-        if (!webContents.isDestroyed()) webContents.send('dragFiles', imgs)
-      }
+      })
     })
     // toggleWindow()
   } else if (isLinux) {

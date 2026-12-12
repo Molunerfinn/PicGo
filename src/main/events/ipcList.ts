@@ -6,9 +6,9 @@ import {
   BrowserWindow
 } from 'electron'
 import windowManager from 'apis/app/window/windowManager'
-import { IPasteStyle, IRPCActionType, IWindowList } from '#/types/enum'
+import { IRPCActionType, IWindowList } from '#/types/enum'
 import uploader from 'apis/app/uploader'
-import pasteTemplate from '~/main/utils/pasteTemplate'
+import { uploadNotifier } from 'apis/app/uploader/uploadNotifier'
 import picgo from '@core/picgo'
 import logger from '@core/picgo/logger'
 import { AlbumDB } from '~/main/apis/core/datastore'
@@ -39,7 +39,7 @@ import {
   uploadSelectedFiles
 } from '~/main/apis/app/uploader/apis'
 import picgoCoreIPC from './picgoCoreIPC'
-import { handleCopyUrl, showNotification } from '~/main/utils/common'
+import { showNotification } from '~/main/utils/common'
 import { buildMainPageMenu, buildMiniPageMenu, buildPluginPageMenu, buildPicBedListMenu } from './remotes/menu'
 import path from 'path'
 import { T } from '~/main/i18n'
@@ -50,20 +50,13 @@ export default {
   listen () {
     picgoCoreIPC.listen()
     // from macOS tray
-    ipcMain.on('uploadClipboardFiles', async () => {
+    ipcMain.on('uploadClipboardFiles', async () => await uploadNotifier.runBatch(async () => {
       const trayWindow = windowManager.get(IWindowList.TRAY_WINDOW)!
       const webContents = trayWindow.webContents
       // macOS use builtin clipboard is OK
       const img = await uploader.uploadWithBuildInClipboard({ webContents })
       if (img !== false) {
-        const pasteStyle = picgo.getConfig<IPasteStyle>('settings.pasteStyle') || 'markdown'
-        handleCopyUrl(pasteTemplate(pasteStyle, img[0], picgo.getConfig<string>('settings.customLink')))
-        showNotification({
-          title: T('UPLOAD_SUCCEED'),
-          body: img[0].imgUrl!
-          // icon: file[0]
-          // icon: img[0].imgUrl
-        })
+        uploadNotifier.reportSuccess([img[0]])
         await AlbumDB.getInstance().insert(img[0])
         if (!webContents.isDestroyed()) webContents.send('clipboardFiles', [])
         const settingsContents = windowManager.get(IWindowList.SETTING_WINDOW)?.webContents
@@ -72,7 +65,7 @@ export default {
         }
       }
       if (!webContents.isDestroyed()) webContents.send(IRPCActionType.UPLOAD_COMPLETED)
-    })
+    }))
 
     ipcMain.on('uploadClipboardFilesFromUploadPage', async (evt: IpcMainEvent) => {
       await uploadClipboardFiles(undefined, evt.sender)

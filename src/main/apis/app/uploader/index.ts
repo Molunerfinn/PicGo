@@ -10,7 +10,6 @@ import isEqual from 'lodash/isEqual'
 import picgo from '@core/picgo'
 import windowManager from 'apis/app/window/windowManager'
 import { IWindowList } from '#/types/enum'
-import util from 'util'
 import { resolveUploadOptions } from 'picgo'
 import type { IPicGo, UploadOptions } from 'picgo'
 import { showNotification, getClipboardFilePathList } from '~/main/utils/common'
@@ -24,6 +23,7 @@ import writeFile from 'write-file-atomic'
 import { CLIPBOARD_IMAGE_FOLDER } from '~/universal/utils/static'
 import { dataReportManager } from '~/main/utils/dataReport'
 import type { UploadTask } from './types'
+import { uploadNotifier } from './uploadNotifier'
 
 interface UploadTaskContext {
   active: boolean
@@ -162,7 +162,8 @@ class Uploader {
       }
     })
     picgo.on('beforeTransform', () => {
-      if (picgo.getConfig<boolean>('settings.uploadNotification')) {
+      // Once per upload batch, so uploading several files one call at a time does not repeat it.
+      if (picgo.getConfig<boolean>('settings.uploadNotification') && uploadNotifier.shouldNotifyUploadStart()) {
         showNotification({
           title: T('UPLOAD_PROGRESS'),
           body: T('UPLOADING')
@@ -278,6 +279,11 @@ class Uploader {
           ? { ...capturedTask.options, uploader: configSnapshot.uploader, configId: configSnapshot.configId }
           : capturedTask.options
         const output = await picgo.upload(capturedTask.input, uploadOptions)
+        // Inputs without a URL failed; they are counted in the batch summary (silent outside a batch, as before).
+        const failedCount = Array.isArray(output)
+          ? output.filter((item: ImgInfo) => !item.imgUrl).length
+          : capturedTask.input?.length ?? 1
+        uploadNotifier.reportFailure(failedCount)
         if (Array.isArray(output) && output.some((item: ImgInfo) => item.imgUrl)) {
           applyUploaderConfigSnapshot(output, canPinConfig || hasUploadSelector ? configSnapshot : null)
           if (context.active && isAvailableWebContents(capturedTask.webContents)) {
@@ -296,13 +302,7 @@ class Uploader {
         return false
       } catch (e: unknown) {
         logger.error(e)
-        setTimeout(() => {
-          showNotification({
-            title: T('UPLOAD_FAILED'),
-            body: util.format(e instanceof Error ? e.stack : e),
-            clickToCopy: true
-          })
-        }, 500)
+        uploadNotifier.reportFailure(capturedTask.input?.length ?? 1, e)
         return false
       } finally {
         context.active = false
