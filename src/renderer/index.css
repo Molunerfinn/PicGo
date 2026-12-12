@@ -337,11 +337,29 @@
     animation: announcement-row-glow 900ms ease-out 1;
   }
 
+  @keyframes cloud-features-scroll {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-50%);
+    }
+  }
+
+  .cloud-features-marquee {
+    animation: cloud-features-scroll 38s linear infinite;
+    will-change: transform;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .announcement-dot-enter,
     .announcement-dot-ripple,
-    .announcement-row-glow {
+    .announcement-row-glow,
+    .cloud-features-marquee {
       animation: none !important;
+    }
+    .cloud-features-marquee {
+      transform: none !important;
     }
     .announcement-dot-ripple {
       display: none;

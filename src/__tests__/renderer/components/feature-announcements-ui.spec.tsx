@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
 
 import { QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-  AnnouncementDismissalReason,
   AnnouncementStage,
   createDefaultPicGoLocalState,
   createEmptyAnnouncementUserState,
@@ -215,21 +214,32 @@ describe('PicGo Pages sidebar red dot & logged-out Pages intro', () => {
       }
     }))
 
-    render(
+    const { container } = render(
       <QueryClientProvider client={rendererQueryClient}>
         <CloudLoginFeaturesCard />
       </QueryClientProvider>
     )
 
+    const primaryList = container.querySelector('[data-marquee-copy="primary"]')
+    const cloneList = container.querySelector('[data-marquee-copy="clone"]')
+    expect(primaryList).toBeInstanceOf(HTMLElement)
+    expect(cloneList).toHaveAttribute('aria-hidden', 'true')
+
+    const primary = within(primaryList as HTMLElement)
     await waitFor(() => {
-      expect(screen.getByText('FEATURE_ANNOUNCEMENT_BADGE_NEW')).toBeInTheDocument()
+      expect(primary.getByText('FEATURE_ANNOUNCEMENT_BADGE_NEW')).toBeInTheDocument()
     })
-    expect(screen.getByText('PICGO_CLOUD_PAGE_LOGIN_FEATURE_TITLE')).toBeInTheDocument()
-    expect(screen.getByText('PICGO_CLOUD_PAGE_LOGIN_FEATURE_DESC')).toBeInTheDocument()
-    expect(useAnnouncementStoreBase.getState().localState.announcements[PICGO_PAGES_ANNOUNCEMENT_ID]?.stagesSeen.loggedOut).toBeTruthy()
+    expect(primary.getByText('PICGO_CLOUD_PAGE_LOGIN_FEATURE_TITLE')).toBeInTheDocument()
+    expect(primary.getByText('PICGO_CLOUD_PAGE_LOGIN_FEATURE_DESC')).toBeInTheDocument()
+    expect(primary.getByText('PICGO_CLOUD_FEATURE_E2EE_TITLE')).toBeInTheDocument()
+    expect(primary.getByText('PICGO_CLOUD_FEATURE_CUSTOM_DOMAIN_TITLE')).toBeInTheDocument()
+    expect(primary.getByText('PICGO_CLOUD_FEATURE_LARGE_FILE_TITLE')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(useAnnouncementStoreBase.getState().localState.announcements[PICGO_PAGES_ANNOUNCEMENT_ID]?.stagesSeen.loggedOut).toBeTruthy()
+    })
   })
 
-  it('hides the New badge on CloudLoginFeaturesCard after dismissal while keeping Pages in the list', async () => {
+  it('replaces the New badge on CloudLoginFeaturesCard with Free once superseded while keeping Pages in the list', async () => {
     vi.mocked(cloudAdapter.getUserInfo).mockResolvedValue({
       success: true,
       data: null
@@ -239,22 +249,24 @@ describe('PicGo Pages sidebar red dot & logged-out Pages intro', () => {
       announcements: {
         [PICGO_PAGES_ANNOUNCEMENT_ID]: {
           ...createEmptyAnnouncementUserState(),
-          dismissedAt: '2026-04-15T08:00:00.000Z',
-          dismissalReason: AnnouncementDismissalReason.EXPLICIT_DISMISS
+          supersededBy: 'future-v1',
+          supersededAt: '2026-06-01T00:00:00.000Z'
         }
       }
     })
 
-    render(
+    const { container } = render(
       <QueryClientProvider client={rendererQueryClient}>
         <CloudLoginFeaturesCard />
       </QueryClientProvider>
     )
 
+    const primaryList = container.querySelector('[data-marquee-copy="primary"]') as HTMLElement
+    const primary = within(primaryList)
     await waitFor(() => {
       expect(cloudAdapter.getUserInfo).toHaveBeenCalled()
     })
-    expect(screen.getByText('PICGO_CLOUD_PAGE_LOGIN_FEATURE_TITLE')).toBeInTheDocument()
-    expect(screen.queryByText('FEATURE_ANNOUNCEMENT_BADGE_NEW')).not.toBeInTheDocument()
+    expect(primary.getByText('PICGO_CLOUD_PAGE_LOGIN_FEATURE_TITLE')).toBeInTheDocument()
+    expect(primary.queryByText('FEATURE_ANNOUNCEMENT_BADGE_NEW')).not.toBeInTheDocument()
   })
 })
