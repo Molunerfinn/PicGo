@@ -9,6 +9,7 @@ import { albumToolboxRouter } from './routes/albumToolbox'
 import { cloudRouter } from './routes/cloud'
 import { cloudPageRouter } from './routes/cloudPage'
 import { pluginsRouter } from './routes/plugins'
+import { localStateRouter } from './routes/localState'
 import { fail, isIRPCResult, ok } from './utils'
 
 class RPCServer implements IRPCServer {
@@ -78,6 +79,7 @@ rpcServer.use(albumToolboxRouter.routes())
 rpcServer.use(cloudRouter.routes())
 rpcServer.use(cloudPageRouter.routes())
 rpcServer.use(pluginsRouter.routes())
+rpcServer.use(localStateRouter.routes())
 
 export {
   rpcServer

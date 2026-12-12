@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CircleAlertIcon,
@@ -43,6 +43,7 @@ import {
   useCloudConfigSyncStateQuery
 } from '@/queries/picgo-cloud-config-sync'
 import { usePicGoCloudBillingQuery } from '@/queries/picgo-cloud-billing'
+import { usePicGoCloudPageAccessQuery } from '@/queries/picgo-cloud-page'
 import { invalidatePicGoCloudUsageQuery } from '@/queries/picgo-cloud-usage'
 import { resolveCloudErrorMessage } from '@/utils/cloud-error'
 import { CloudConflictDialog } from './cloud-conflict-dialog'
@@ -92,6 +93,11 @@ export function PicGoCloud () {
     error: userInfoError
   } = usePicGoCloudUserInfo()
   const { data: billing } = usePicGoCloudBillingQuery()
+  const { data: pageAccess } = usePicGoCloudPageAccessQuery(userInfo?.user ?? null)
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null)
+  const sawLoggedOutViewRef = useRef(false)
+  const previousUserRef = useRef<string | null>(null)
+  const pendingPostLoginAccessCheckRef = useRef(false)
   const billingPhase = billing?.lifecycle?.phase
   const loginStatus = useAppStore.use.picgoCloud().loginStatus
   const loginError = useAppStore.use.picgoCloud().loginError
@@ -116,6 +122,29 @@ export function PicGoCloud () {
       configSyncState.sessionStatus === IPicGoCloudConfigSyncSessionStatus.CONFLICT
     )
   }, [configSyncState.sessionStatus])
+
+  // Flow 2b: if a user read the logged-out Pages intro on this visit, signed in, and their account
+  // lacks Pages access during staged rollout, show a single gentle info toast (without dismissing onboarding).
+  useEffect(() => {
+    const currentUser = userInfo?.user ?? null
+    if (!currentUser && !isUserInfoLoading) {
+      sawLoggedOutViewRef.current = true
+    }
+    if (previousUserRef.current === null && currentUser !== null && sawLoggedOutViewRef.current) {
+      pendingPostLoginAccessCheckRef.current = true
+    }
+    previousUserRef.current = currentUser
+  }, [isUserInfoLoading, userInfo?.user])
+
+  useEffect(() => {
+    if (!pendingPostLoginAccessCheckRef.current || !userInfo?.user || pageAccess === undefined) {
+      return
+    }
+    pendingPostLoginAccessCheckRef.current = false
+    if (!pageAccess.pageAuthoringEnabled) {
+      toast.info(t('PICGO_CLOUD_PAGE_ROLLOUT_TOAST'))
+    }
+  }, [pageAccess, t, userInfo?.user])
 
   async function refreshAppStateAfterSync () {
     await appActions.refreshAppConfig()
@@ -308,7 +337,10 @@ export function PicGoCloud () {
           }
         />
 
-        <div className="flex min-h-0 flex-1 items-start justify-center overflow-auto px-6 pt-6 pb-8">
+        <div
+          ref={scrollContainerRef}
+          className="flex min-h-0 flex-1 items-start justify-center overflow-auto px-6 pt-6 pb-8"
+        >
           <div className={cn(
             'flex w-full max-w-5xl shrink-0 flex-col gap-4'
           )}>
@@ -358,7 +390,9 @@ export function PicGoCloud () {
                   onCheckedChange={handleAutoImportChange}
                 />
 
-                {userInfo.user ? <CloudPagesCard user={userInfo.user} /> : null}
+                {userInfo.user
+                  ? <CloudPagesCard user={userInfo.user} scrollContainerRef={scrollContainerRef} />
+                  : null}
               </>
             ) : (
               <>

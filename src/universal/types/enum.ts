@@ -137,6 +137,10 @@ export enum IRPCActionType {
 
   // cross-window sync (renderer -> main -> all other renderers)
   SYNC_ALBUM_SOURCE = 'SYNC_ALBUM_SOURCE',
+
+  // device-local app state & feature announcements (picgo-state.json)
+  GET_LOCAL_STATE = 'GET_LOCAL_STATE',
+  PATCH_ANNOUNCEMENT_STATE = 'PATCH_ANNOUNCEMENT_STATE',
 }
 
 export enum IToolboxItemType {

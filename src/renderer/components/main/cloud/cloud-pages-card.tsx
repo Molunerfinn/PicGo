@@ -1,48 +1,253 @@
-import { useState, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ExternalLinkIcon, FileUpIcon, GlobeIcon, LoaderCircleIcon } from 'lucide-react'
+import pkg from 'root/package.json'
+import { AnnouncementDismissalReason, AnnouncementStage } from '#/types/appState'
+import { PICGO_PAGES_ANNOUNCEMENT_ID } from '#/announcements/registry'
 import { IPicGoCloudPageChooseFileKind } from '#/types/cloudPage'
 import { IRPCActionType } from '#/types/enum'
 import { isPicGoCloudPageSourceFile } from '#/utils/cloudPage'
 import { cloudPageAdapter } from '@/adapters/cloud-page'
+import { FeatureCoachmark } from '@/components/common/feature-coachmark'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
+import { useAnnouncementById } from '@/hooks/use-feature-announcements'
 import { useIPCOn } from '@/hooks/useIPC'
+import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion'
 import { cn } from '@/lib/utils'
 import { usePicGoCloudPageAccessQuery } from '@/queries/picgo-cloud-page'
-import { settingsStoreActions, useAppStore } from '@/store'
+import { announcementStoreActions, settingsStoreActions, useAppStore, useCloudStore } from '@/store'
 import { cloudPageStoreActions, useCloudPageStore } from '@/store/cloud-page'
 import { getFilePath } from '@/utils/common'
+import {
+  ANNOUNCEMENT_CARD_HIGHLIGHT_HOLD_MS,
+  ANNOUNCEMENT_COACHMARK_REVEAL_DELAY_MS,
+  ANNOUNCEMENT_SCROLL_FALLBACK_TIMEOUT_MS,
+  ANNOUNCEMENT_SCROLL_SETTLE_DELAY_MS
+} from '@/utils/consts'
 import { CloudCardShell } from './cloud-card-shell'
 import { CloudPageConfirmDialog } from './cloud-page-confirm-dialog'
 import { CloudPageList } from './cloud-page-list'
 import { CloudPageResult } from './cloud-page-result'
 import { CloudPageSaveDialog } from './cloud-page-save-dialog'
 
+const MANUAL_SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '])
+
 /**
  * PicGo Pages: save a local Markdown or HTML file as a PicGo Cloud page. Shown only to accounts that can author pages.
  */
-export function CloudPagesCard ({ user }: { user: string }) {
+export function CloudPagesCard ({
+  user,
+  scrollContainerRef
+}: {
+  user: string
+  scrollContainerRef?: RefObject<HTMLDivElement | null>
+}) {
   const { data: access } = usePicGoCloudPageAccessQuery(user)
 
   if (!access?.pageAuthoringEnabled) return null
 
-  return <CloudPagesCardBody user={user} />
+  return <CloudPagesCardBody user={user} scrollContainerRef={scrollContainerRef} />
 }
 
-function CloudPagesCardBody ({ user }: { user: string }) {
+function CloudPagesCardBody ({
+  user,
+  scrollContainerRef
+}: {
+  user: string
+  scrollContainerRef?: RefObject<HTMLDivElement | null>
+}) {
   const { t } = useTranslation()
   const appConfig = useAppStore.use.appConfig()
   const dialog = useCloudPageStore.use.dialog()
+  const confirm = useCloudPageStore.use.confirm()
+  const isConflictDialogOpen = useCloudStore.use.isConflictDialogOpen()
+  const isEnableE2EConfirmOpen = useCloudStore.use.isEnableE2EConfirmOpen()
+  const isRestartPromptOpen = useCloudStore.use.isRestartPromptOpen()
+  const pagesAnnouncement = useAnnouncementById(PICGO_PAGES_ANNOUNCEMENT_ID)
+  const prefersReducedMotion = usePrefersReducedMotion()
+  const cardRef = useRef<HTMLElement | null>(null)
+  const headerAnchorRef = useRef<HTMLDivElement | null>(null)
+  const arrivalStartedRef = useRef(false)
+  const visitIncrementedRef = useRef(false)
   const [isDragging, setIsDragging] = useState(false)
   const [isLocalCopyUpdating, setIsLocalCopyUpdating] = useState(false)
+  const [isHighlighted, setIsHighlighted] = useState(false)
+  const [isCoachmarkOpen, setIsCoachmarkOpen] = useState(false)
+  const [srAnnouncement, setSrAnnouncement] = useState('')
 
   const pageLocalCopy = appConfig?.settings.picgoCloud.pageLocalCopy ?? true
   const isDialogBusy = dialog.open && (dialog.isScanning || dialog.isSaving)
+  const hasOpenModal =
+    dialog.open ||
+    confirm.open ||
+    isConflictDialogOpen ||
+    isEnableE2EConfirmOpen ||
+    isRestartPromptOpen
+  const isLoggedInAnnouncement = pagesAnnouncement?.stageKey === AnnouncementStage.LOGGED_IN
+  const showNewBadge = (isLoggedInAnnouncement && pagesAnnouncement.showNewBadge) || isCoachmarkOpen
 
   useIPCOn(IRPCActionType.PICGO_CLOUD_PAGE_UPLOAD_PROGRESS, cloudPageStoreActions.applyUploadProgress)
+
+  async function dismissOnboarding (reason: AnnouncementDismissalReason, interacted = false) {
+    setIsCoachmarkOpen(false)
+    setIsHighlighted(false)
+    await announcementStoreActions.dismiss(PICGO_PAGES_ANNOUNCEMENT_ID, reason, {
+      interacted,
+      appVersion: pkg.version
+    })
+  }
+
+  function handleInteractionDismiss () {
+    if (!isCoachmarkOpen && !isHighlighted && !showNewBadge) return
+    dismissOnboarding(AnnouncementDismissalReason.USER_INTERACTION, true)
+  }
+
+  // Track second visit after seen so `CLEAR_ON_DISMISS_OR_SECOND_VISIT` retires the `New` badge cleanly.
+  useEffect(() => {
+    if (visitIncrementedRef.current || arrivalStartedRef.current) return
+    if (!isLoggedInAnnouncement || !pagesAnnouncement.hasSeenStage) return
+    visitIncrementedRef.current = true
+    announcementStoreActions.incrementVisitAfterSeen(PICGO_PAGES_ANNOUNCEMENT_ID)
+  }, [isLoggedInAnnouncement, pagesAnnouncement])
+
+  // First logged-in arrival: settle layout -> auto-scroll (abortable) -> highlight + coachmark.
+  useEffect(() => {
+    if (arrivalStartedRef.current) return
+    if (!isLoggedInAnnouncement || pagesAnnouncement.hasSeenStage) return
+    const cardEl = cardRef.current
+    if (!cardEl) return
+
+    arrivalStartedRef.current = true
+    const shouldScroll = pagesAnnouncement.shouldScroll
+    const shouldHighlight = pagesAnnouncement.showHighlight
+    const shouldShowCoachmark = pagesAnnouncement.showCoachmark
+    const scrollContainer = scrollContainerRef?.current ?? null
+
+    let disposed = false
+    let manuallyScrolled = false
+    let visibilityHandled = false
+    let settleTimer: number | null = null
+    let fallbackTimer: number | null = null
+    let coachmarkTimer: number | null = null
+    let highlightTimer: number | null = null
+    let rafId: number | null = null
+    let observer: IntersectionObserver | null = null
+
+    const onManualScroll = () => {
+      manuallyScrolled = true
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (MANUAL_SCROLL_KEYS.has(event.key)) {
+        manuallyScrolled = true
+      }
+    }
+
+    const detachScrollGuards = () => {
+      if (!scrollContainer) return
+      scrollContainer.removeEventListener('wheel', onManualScroll)
+      scrollContainer.removeEventListener('touchstart', onManualScroll)
+      scrollContainer.removeEventListener('pointerdown', onManualScroll)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+
+    if (scrollContainer && shouldScroll) {
+      scrollContainer.addEventListener('wheel', onManualScroll, { passive: true })
+      scrollContainer.addEventListener('touchstart', onManualScroll, { passive: true })
+      scrollContainer.addEventListener('pointerdown', onManualScroll, { passive: true })
+      window.addEventListener('keydown', onKeyDown)
+    }
+
+    const handleCardVisible = () => {
+      if (disposed || visibilityHandled) return
+      visibilityHandled = true
+      observer?.disconnect()
+      if (fallbackTimer !== null) {
+        window.clearTimeout(fallbackTimer)
+        fallbackTimer = null
+      }
+
+      announcementStoreActions.markStageSeen(
+        PICGO_PAGES_ANNOUNCEMENT_ID,
+        AnnouncementStage.LOGGED_IN,
+        pkg.version
+      )
+
+      if (shouldHighlight) {
+        setIsHighlighted(true)
+      }
+      setSrAnnouncement(t('PICGO_CLOUD_PAGE_ARRIVAL_SR_ANNOUNCEMENT'))
+
+      if (shouldShowCoachmark) {
+        coachmarkTimer = window.setTimeout(() => {
+          if (!disposed) {
+            setIsCoachmarkOpen(true)
+          }
+        }, ANNOUNCEMENT_COACHMARK_REVEAL_DELAY_MS)
+      } else if (shouldHighlight) {
+        highlightTimer = window.setTimeout(() => {
+          if (!disposed) {
+            setIsHighlighted(false)
+          }
+        }, ANNOUNCEMENT_CARD_HIGHLIGHT_HOLD_MS)
+      }
+    }
+
+    settleTimer = window.setTimeout(() => {
+      if (disposed) return
+      rafId = window.requestAnimationFrame(() => {
+        if (disposed) return
+        detachScrollGuards()
+
+        if (shouldScroll && !manuallyScrolled && typeof cardEl.scrollIntoView === 'function') {
+          const containerHeight = scrollContainer?.clientHeight ?? window.innerHeight
+          const cardHeight = cardEl.getBoundingClientRect().height
+          const block: ScrollLogicalPosition =
+            containerHeight > 0 && cardHeight > 0 && cardHeight <= containerHeight * 0.72
+              ? 'center'
+              : 'start'
+          cardEl.scrollIntoView({
+            behavior: prefersReducedMotion ? 'auto' : 'smooth',
+            block
+          })
+        }
+
+        if (typeof IntersectionObserver === 'function') {
+          observer = new IntersectionObserver(
+            (entries) => {
+              if (entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5)) {
+                handleCardVisible()
+              }
+            },
+            {
+              root: scrollContainer,
+              threshold: [0.5]
+            }
+          )
+          observer.observe(cardEl)
+        }
+
+        fallbackTimer = window.setTimeout(
+          handleCardVisible,
+          ANNOUNCEMENT_SCROLL_FALLBACK_TIMEOUT_MS
+        )
+      })
+    }, ANNOUNCEMENT_SCROLL_SETTLE_DELAY_MS)
+
+    return () => {
+      disposed = true
+      detachScrollGuards()
+      observer?.disconnect()
+      if (settleTimer !== null) window.clearTimeout(settleTimer)
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer)
+      if (coachmarkTimer !== null) window.clearTimeout(coachmarkTimer)
+      if (highlightTimer !== null) window.clearTimeout(highlightTimer)
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
+    }
+  }, [isLoggedInAnnouncement, pagesAnnouncement, prefersReducedMotion, scrollContainerRef, t])
 
   async function openFile (filePath: string) {
     if (!isPicGoCloudPageSourceFile(filePath)) {
@@ -53,6 +258,7 @@ function CloudPagesCardBody ({ user }: { user: string }) {
   }
 
   async function handleChooseFile () {
+    handleInteractionDismiss()
     const result = await cloudPageAdapter.chooseFile(IPicGoCloudPageChooseFileKind.SOURCE)
     if (!result.success) {
       toast.error(result.error)
@@ -64,6 +270,7 @@ function CloudPagesCardBody ({ user }: { user: string }) {
   async function handleDrop (event: DragEvent<HTMLElement>) {
     event.preventDefault()
     setIsDragging(false)
+    handleInteractionDismiss()
     if (isDialogBusy) return
     const file = event.dataTransfer.files.item(0)
     if (!file) return
@@ -73,6 +280,7 @@ function CloudPagesCardBody ({ user }: { user: string }) {
   }
 
   async function handleLocalCopyChange (checked: boolean) {
+    handleInteractionDismiss()
     setIsLocalCopyUpdating(true)
     try {
       await settingsStoreActions.saveSettingsConfig('settings.picgoCloud.pageLocalCopy', checked)
@@ -84,13 +292,28 @@ function CloudPagesCardBody ({ user }: { user: string }) {
     }
   }
 
+  const showSpotlight = isHighlighted && !isDragging
+
   return (
     <>
       <CloudCardShell
-        className={cn('flex flex-col gap-5 transition-colors', isDragging ? 'border-primary bg-primary/5' : '')}
+        id="cloud-pages-card"
+        ref={cardRef}
+        data-highlighted={showSpotlight ? 'true' : undefined}
+        className={cn(
+          'scroll-mt-6 flex flex-col gap-5 transition-[border-color,box-shadow,background-color] duration-500',
+          isDragging
+            ? 'border-primary bg-primary/5'
+            : showSpotlight
+              ? 'border-primary/60 ring-2 ring-primary/35 shadow-[0_0_0_4px_color-mix(in_oklab,var(--primary)_10%,transparent)]'
+              : ''
+        )}
         onDragOver={(event) => {
           event.preventDefault()
-          if (!isDragging) setIsDragging(true)
+          if (!isDragging) {
+            setIsDragging(true)
+            handleInteractionDismiss()
+          }
         }}
         onDragLeave={(event) => {
           if (event.currentTarget.contains(event.relatedTarget as Node | null)) return
@@ -99,13 +322,29 @@ function CloudPagesCardBody ({ user }: { user: string }) {
         onDrop={handleDrop}
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div ref={headerAnchorRef} className="flex items-center gap-3">
             <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
               <GlobeIcon className="size-5" />
             </div>
-            <h2 className="text-lg font-semibold text-foreground">{t('PICGO_CLOUD_PAGE_TITLE')}</h2>
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-semibold text-foreground">{t('PICGO_CLOUD_PAGE_TITLE')}</h2>
+              {showNewBadge
+                ? (
+                  <Badge variant="accent" className="text-[11px] font-semibold tracking-wide">
+                    {t('FEATURE_ANNOUNCEMENT_BADGE_NEW')}
+                  </Badge>
+                )
+                : null}
+            </div>
           </div>
-          <Button size="sm" variant="ghost" onClick={() => cloudPageAdapter.openAllPages()}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              handleInteractionDismiss()
+              cloudPageAdapter.openAllPages()
+            }}
+          >
             {t('PICGO_CLOUD_PAGE_VIEW_ALL')}
             <ExternalLinkIcon />
           </Button>
@@ -143,6 +382,20 @@ function CloudPagesCardBody ({ user }: { user: string }) {
 
         <CloudPageList user={user} />
       </CloudCardShell>
+
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {srAnnouncement}
+      </div>
+
+      <FeatureCoachmark
+        open={isCoachmarkOpen && !hasOpenModal && !isDragging}
+        anchor={headerAnchorRef}
+        title={t('PICGO_CLOUD_PAGE_COACHMARK_TITLE')}
+        description={t('PICGO_CLOUD_PAGE_COACHMARK_DESC')}
+        onDismiss={() => {
+          dismissOnboarding(AnnouncementDismissalReason.EXPLICIT_DISMISS)
+        }}
+      />
 
       <CloudPageSaveDialog />
       <CloudPageConfirmDialog />
