@@ -73,9 +73,7 @@ export enum IPicGoCloudPageErrorCode {
   /** App only: another Pages operation on the same file is still running. */
   BUSY = 'PAGE_BUSY',
   /** App only: the file is not a Markdown or HTML file. */
-  UNSUPPORTED_SOURCE = 'PAGE_UNSUPPORTED_SOURCE',
-  /** App only: the installed PicGo-Core cannot do this yet (e.g. publish by page id). */
-  UNSUPPORTED_OPERATION = 'PAGE_UNSUPPORTED_OPERATION'
+  UNSUPPORTED_SOURCE = 'PAGE_UNSUPPORTED_SOURCE'
 }
 
 /** Extensions (lower case, with the dot) of the files that can be saved as a page. */
@@ -92,8 +90,6 @@ export const PICGO_CLOUD_PAGE_LOCAL_COPY_CONFIG_KEY = 'settings.picgoCloud.pageL
 export interface IPicGoCloudPageAccess {
   userId: string
   pageAuthoringEnabled: boolean
-  /** The installed PicGo-Core can publish and withdraw a page by its id (`publishPage` / `withdrawPage`). */
-  canPublishById: boolean
 }
 
 export interface IPicGoCloudPageWarning {

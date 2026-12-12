@@ -42,7 +42,7 @@ import { formatDate } from '@/utils/format'
 import { CloudPageStatusBadges, IconActionButton } from './cloud-page-shared'
 import { canPublishPage } from './cloud-page-utils'
 
-function CloudPageRow ({ page, canPublishById }: { page: IPicGoCloudPageSummary, canPublishById: boolean }) {
+function CloudPageRow ({ page }: { page: IPicGoCloudPageSummary }) {
   const { t } = useTranslation()
   const busyAction = useCloudPageStore.use.busyPageIds()[page.id]
   const isBusy = Boolean(busyAction)
@@ -123,7 +123,7 @@ function CloudPageRow ({ page, canPublishById }: { page: IPicGoCloudPageSummary,
             </IconActionButton>
           )
           : null}
-        {canPublishById && canPublishPage(page)
+        {canPublishPage(page)
           ? (
             <IconActionButton label={t('PICGO_CLOUD_PAGE_PUBLISH')}>
               <Button
@@ -138,7 +138,7 @@ function CloudPageRow ({ page, canPublishById }: { page: IPicGoCloudPageSummary,
             </IconActionButton>
           )
           : null}
-        {canPublishById && page.online
+        {page.online
           ? (
             <IconActionButton label={t('PICGO_CLOUD_PAGE_WITHDRAW')}>
               <Button
@@ -164,7 +164,7 @@ function CloudPageRow ({ page, canPublishById }: { page: IPicGoCloudPageSummary,
 }
 
 /** The account's pages, read from PicGo Cloud. */
-export function CloudPageList ({ user, canPublishById }: { user: string, canPublishById: boolean }) {
+export function CloudPageList ({ user }: { user: string }) {
   const { t } = useTranslation()
   const {
     data,
@@ -215,7 +215,7 @@ export function CloudPageList ({ user, canPublishById }: { user: string, canPubl
             ? <p className="text-muted-foreground py-3 text-sm">{t('PICGO_CLOUD_PAGE_LIST_EMPTY')}</p>
             : (
               <ul className="divide-y">
-                {pages.map(page => <CloudPageRow key={page.id} page={page} canPublishById={canPublishById} />)}
+                {pages.map(page => <CloudPageRow key={page.id} page={page} />)}
               </ul>
             )}
 

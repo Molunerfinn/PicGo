@@ -675,7 +675,6 @@ interface ILocales {
   PICGO_CLOUD_PAGE_UPDATED_AT: string
   PICGO_CLOUD_PAGE_LINKED_TO: string
   PICGO_CLOUD_PAGE_ERROR_PAGE_CHANGED: string
-  PICGO_CLOUD_PAGE_ERROR_UNSUPPORTED_OPERATION: string
 }
 
 type ILocalesKey = keyof ILocales

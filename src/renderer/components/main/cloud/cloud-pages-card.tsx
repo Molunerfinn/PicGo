@@ -29,10 +29,10 @@ export function CloudPagesCard ({ user }: { user: string }) {
 
   if (!access?.pageAuthoringEnabled) return null
 
-  return <CloudPagesCardBody user={user} canPublishById={access.canPublishById} />
+  return <CloudPagesCardBody user={user} />
 }
 
-function CloudPagesCardBody ({ user, canPublishById }: { user: string, canPublishById: boolean }) {
+function CloudPagesCardBody ({ user }: { user: string }) {
   const { t } = useTranslation()
   const appConfig = useAppStore.use.appConfig()
   const dialog = useCloudPageStore.use.dialog()
@@ -141,7 +141,7 @@ function CloudPagesCardBody ({ user, canPublishById }: { user: string, canPublis
 
         <Separator />
 
-        <CloudPageList user={user} canPublishById={canPublishById} />
+        <CloudPageList user={user} />
       </CloudCardShell>
 
       <CloudPageSaveDialog />

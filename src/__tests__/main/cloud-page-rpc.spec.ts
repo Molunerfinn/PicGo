@@ -40,8 +40,8 @@ const pageMock: {
   withdraw: ReturnType<typeof vi.fn>
   list: ReturnType<typeof vi.fn>
   bind: ReturnType<typeof vi.fn>
-  publishPage?: ReturnType<typeof vi.fn>
-  withdrawPage?: ReturnType<typeof vi.fn>
+  publishPage: ReturnType<typeof vi.fn>
+  withdrawPage: ReturnType<typeof vi.fn>
 } = {
   getAccess: vi.fn(),
   scan: vi.fn(),
@@ -50,8 +50,20 @@ const pageMock: {
   publish: vi.fn(),
   withdraw: vi.fn(),
   list: vi.fn(),
-  bind: vi.fn()
+  bind: vi.fn(),
+  publishPage: vi.fn(),
+  withdrawPage: vi.fn()
 }
+
+// The app's GUI upload API, the same object plugins receive as `guiApi`.
+const guiUploadMock = vi.fn()
+const guiApiMock = { upload: guiUploadMock }
+
+vi.mock('apis/gui', () => ({
+  default: {
+    getInstance: () => guiApiMock
+  }
+}))
 
 vi.mock('@core/picgo', () => ({
   default: {
@@ -153,19 +165,13 @@ describe('cloud page RPC', () => {
     emitter.removeAllListeners()
     Object.keys(configValues).forEach(key => delete configValues[key])
     pageMock.getAccess.mockResolvedValue({ userId: USER_ID, pageAuthoringEnabled: true })
-    delete pageMock.publishPage
-    delete pageMock.withdrawPage
   })
 
-  it('reports whether PicGo-Core can publish by page id', async () => {
+  it('reports the page authoring access', async () => {
     expect(await invoke(IRPCActionType.PICGO_CLOUD_PAGE_GET_ACCESS, [])).toEqual({
       success: true,
-      data: { userId: USER_ID, pageAuthoringEnabled: true, canPublishById: false }
+      data: { userId: USER_ID, pageAuthoringEnabled: true }
     })
-
-    pageMock.publishPage = vi.fn()
-    pageMock.withdrawPage = vi.fn()
-    expect(await invoke(IRPCActionType.PICGO_CLOUD_PAGE_GET_ACCESS, [])).toMatchObject({ data: { canPublishById: true } })
   })
 
   it('maps the scan result into plain objects', async () => {
@@ -251,7 +257,8 @@ describe('cloud page RPC', () => {
       cover: './cover.png',
       title: 'My title',
       newPage: false,
-      replaceCloudDraft: true
+      replaceCloudDraft: true,
+      guiApi: guiApiMock
     })
     expect(send).toHaveBeenCalledTimes(1)
     expect(send).toHaveBeenCalledWith(IRPCActionType.PICGO_CLOUD_PAGE_UPLOAD_PROGRESS, {
@@ -277,6 +284,25 @@ describe('cloud page RPC', () => {
     })
 
     expect(saveConfigMock).not.toHaveBeenCalled()
+  })
+
+  it('uploads page assets through the GUI upload API, so each one is a normal GUI upload', async () => {
+    guiUploadMock.mockResolvedValueOnce([{ origin: '/notes/a.png', imgUrl: 'https://img.example.com/a.png' }])
+    // A cancelled rename or failed upload resolves with no result; PicGo-Core then reports that file as failed.
+    guiUploadMock.mockResolvedValueOnce([])
+    pageMock.save.mockImplementation(async (_path: string, options: { guiApi: { upload: (inputs: string[]) => Promise<unknown[]> } }) => {
+      const first = await options.guiApi.upload(['/notes/a.png'])
+      const second = await options.guiApi.upload(['/notes/b.png'])
+      expect(first).toHaveLength(1)
+      expect(second).toHaveLength(0)
+      return createSaveResult()
+    })
+
+    const result = await invoke(IRPCActionType.PICGO_CLOUD_PAGE_SAVE, [MD_PATH, { approvedFiles: ['/notes/a.png', '/notes/b.png'] }])
+
+    expect(guiUploadMock).toHaveBeenNthCalledWith(1, ['/notes/a.png'])
+    expect(guiUploadMock).toHaveBeenNthCalledWith(2, ['/notes/b.png'])
+    expect(result).toMatchObject({ success: true, data: { failed: [{ displayPath: './b.png', reason: 'network error' }] } })
   })
 
   it('returns the PageError code instead of the Hub api code', async () => {
@@ -309,10 +335,10 @@ describe('cloud page RPC', () => {
     expect((await invoke(IRPCActionType.PICGO_CLOUD_PAGE_PUBLISH, [MD_PATH])).success).toBe(true)
   })
 
-  it('publishes with ignoreLocalChanges and withdraws', async () => {
+  it('publishes with ignoreLocalChanges and withdraws, keeping the file path when PicGo-Core reports none', async () => {
     const online = createPageInfo({ status: PageStatus.Online, online: true, hasUnpublishedChanges: false, publicUrl: 'https://p.picgo.app/x' })
     pageMock.publish.mockResolvedValue({ markdownPath: MD_PATH, page: online, cacheWindowSeconds: 60 })
-    pageMock.withdraw.mockResolvedValue({ markdownPath: MD_PATH, page: createPageInfo({ status: PageStatus.Offline }), cacheWindowSeconds: null })
+    pageMock.withdraw.mockResolvedValue({ markdownPath: null, page: createPageInfo({ status: PageStatus.Offline }), cacheWindowSeconds: null })
 
     const published = await invoke(IRPCActionType.PICGO_CLOUD_PAGE_PUBLISH, [MD_PATH, { ignoreLocalChanges: true }])
     expect(pageMock.publish).toHaveBeenCalledWith(MD_PATH, { ignoreLocalChanges: true })
@@ -320,7 +346,7 @@ describe('cloud page RPC', () => {
 
     const withdrawn = await invoke(IRPCActionType.PICGO_CLOUD_PAGE_WITHDRAW, [MD_PATH])
     expect(pageMock.withdraw).toHaveBeenCalledWith(MD_PATH)
-    expect(withdrawn).toMatchObject({ success: true, data: { page: { status: IPicGoCloudPageStatus.OFFLINE } } })
+    expect(withdrawn).toMatchObject({ success: true, data: { path: MD_PATH, page: { status: IPicGoCloudPageStatus.OFFLINE } } })
   })
 
   it('reports the status with pending operations and local changes', async () => {
@@ -391,18 +417,10 @@ describe('cloud page RPC', () => {
     expect(result).toEqual({ success: false, error: 'mismatch', code: IPicGoCloudPageErrorCode.SOURCE_TYPE_MISMATCH })
   })
 
-  it('refuses to publish or withdraw by id when PicGo-Core cannot do it yet', async () => {
-    const published = await invoke(IRPCActionType.PICGO_CLOUD_PAGE_PUBLISH_BY_ID, ['page-1', { expectedDraftVersion: 2 }])
-    const withdrawn = await invoke(IRPCActionType.PICGO_CLOUD_PAGE_WITHDRAW_BY_ID, ['page-1'])
-
-    expect(published).toMatchObject({ success: false, code: IPicGoCloudPageErrorCode.UNSUPPORTED_OPERATION })
-    expect(withdrawn).toMatchObject({ success: false, code: IPicGoCloudPageErrorCode.UNSUPPORTED_OPERATION })
-  })
-
   it('publishes and withdraws by id with the expected versions', async () => {
     const online = createPageInfo({ status: PageStatus.Online, online: true })
-    pageMock.publishPage = vi.fn().mockResolvedValue({ page: online, cacheWindowSeconds: 60 })
-    pageMock.withdrawPage = vi.fn().mockResolvedValue({ page: createPageInfo({ status: PageStatus.Offline }) })
+    pageMock.publishPage.mockResolvedValue({ markdownPath: null, page: online, cacheWindowSeconds: 60 })
+    pageMock.withdrawPage.mockResolvedValue({ markdownPath: null, page: createPageInfo({ status: PageStatus.Offline }), cacheWindowSeconds: null })
 
     const published = await invoke(IRPCActionType.PICGO_CLOUD_PAGE_PUBLISH_BY_ID, ['page-1', { expectedDraftVersion: 2, expectedPublicationVersion: 0 }])
     expect(pageMock.publishPage).toHaveBeenCalledWith('page-1', { expectedDraftVersion: 2, expectedPublicationVersion: 0 })
@@ -415,13 +433,12 @@ describe('cloud page RPC', () => {
 
   it('returns the PageError code of a publish by id and refuses a second one on the same page', async () => {
     let finish: (value: unknown) => void = () => {}
-    pageMock.publishPage = vi.fn().mockImplementation(async () => await new Promise((resolve) => { finish = resolve }))
-    pageMock.withdrawPage = vi.fn()
+    pageMock.publishPage.mockImplementation(async () => await new Promise((resolve) => { finish = resolve }))
 
     const first = invoke(IRPCActionType.PICGO_CLOUD_PAGE_PUBLISH_BY_ID, ['page-1'])
     await vi.waitFor(() => expect(pageMock.publishPage).toHaveBeenCalledTimes(1))
     expect(await invoke(IRPCActionType.PICGO_CLOUD_PAGE_WITHDRAW_BY_ID, ['page-1'])).toMatchObject({ code: IPicGoCloudPageErrorCode.BUSY })
-    finish({ page: createPageInfo() })
+    finish({ markdownPath: null, page: createPageInfo(), cacheWindowSeconds: null })
     expect((await first).success).toBe(true)
 
     pageMock.publishPage.mockRejectedValue(new PageError(PageErrorCode.DraftConflict, 'draft changed', { apiCode: 'CONFLICT' }))

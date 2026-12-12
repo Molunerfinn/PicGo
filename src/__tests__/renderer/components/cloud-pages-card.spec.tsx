@@ -128,8 +128,8 @@ const cloudPage: IPicGoCloudPageSummary = {
   updatedAt: '2026-12-12T08:00:00.000Z'
 }
 
-function mockAccess (canPublishById: boolean) {
-  vi.mocked(cloudPageAdapter.getAccess).mockResolvedValue({ success: true, data: { userId: 'user-1', pageAuthoringEnabled: true, canPublishById } })
+function mockAccess () {
+  vi.mocked(cloudPageAdapter.getAccess).mockResolvedValue({ success: true, data: { userId: 'user-1', pageAuthoringEnabled: true } })
 }
 
 function mockList (items: IPicGoCloudPageSummary[]) {
@@ -172,14 +172,14 @@ describe('CloudPagesCard', () => {
       lastResult: null
     })
     setAppConfig()
-    mockAccess(false)
+    mockAccess()
     mockList([])
     // Files are not linked to a page unless a test says so.
     vi.mocked(cloudPageAdapter.getStatus).mockResolvedValue({ success: false, error: 'not bound', code: IPicGoCloudPageErrorCode.NOT_BOUND })
   })
 
   it('stays hidden for accounts that cannot author pages', async () => {
-    vi.mocked(cloudPageAdapter.getAccess).mockResolvedValue({ success: true, data: { userId: 'user-1', pageAuthoringEnabled: false, canPublishById: true } })
+    vi.mocked(cloudPageAdapter.getAccess).mockResolvedValue({ success: true, data: { userId: 'user-1', pageAuthoringEnabled: false } })
 
     const { container } = renderCard()
 
@@ -196,7 +196,7 @@ describe('CloudPagesCard', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('lists the pages from PicGo Cloud and hides publishing by id until PicGo-Core supports it', async () => {
+  it('lists the pages from PicGo Cloud with their actions', async () => {
     mockList([cloudPage])
 
     renderCard()
@@ -207,8 +207,9 @@ describe('CloudPagesCard', () => {
     expect(screen.getByText('PICGO_CLOUD_PAGE_STATUS_UNPUBLISHED_CHANGES')).toBeInTheDocument()
     expect(screen.getByText('PICGO_CLOUD_PAGE_UPDATED_AT')).toBeInTheDocument()
     expect(screen.getByLabelText('PICGO_CLOUD_PAGE_COPY_PUBLIC_URL')).toBeInTheDocument()
-    expect(screen.queryByLabelText('PICGO_CLOUD_PAGE_PUBLISH')).toBeNull()
-    expect(screen.queryByLabelText('PICGO_CLOUD_PAGE_WITHDRAW')).toBeNull()
+    // Online with unpublished changes: both publishing the new draft and withdrawing are offered.
+    expect(screen.getByLabelText('PICGO_CLOUD_PAGE_PUBLISH')).toBeInTheDocument()
+    expect(screen.getByLabelText('PICGO_CLOUD_PAGE_WITHDRAW')).toBeInTheDocument()
     expect(cloudPageAdapter.list).toHaveBeenCalledTimes(1)
     expect(cloudPageAdapter.getStatus).not.toHaveBeenCalled()
 
@@ -219,7 +220,6 @@ describe('CloudPagesCard', () => {
   })
 
   it('publishes a listed page by id with the versions shown in the list', async () => {
-    mockAccess(true)
     mockList([cloudPage])
     vi.mocked(cloudPageAdapter.publishById).mockResolvedValue({
       success: true,
