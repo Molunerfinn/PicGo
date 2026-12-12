@@ -2,7 +2,7 @@
 
 import { QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { useRef, type ReactNode } from 'react'
+import { StrictMode, useRef, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   AnnouncementDismissalReason,
@@ -185,9 +185,12 @@ describe('CloudPagesCard onboarding scroll, highlight, and coachmark', () => {
 
     expect(screen.getByText('FEATURE_ANNOUNCEMENT_BADGE_NEW')).toBeInTheDocument()
 
-    // Advance past settle (120ms) + fallback visibility (650ms) + coachmark reveal (150ms)
+    // Settle (120ms) + fallback visibility (650ms), then the coachmark reveal (150ms) scheduled after that re-render.
     await act(async () => {
-      vi.advanceTimersByTime(1000)
+      vi.advanceTimersByTime(800)
+    })
+    await act(async () => {
+      vi.advanceTimersByTime(200)
     })
 
     expect(scrollIntoViewMock).toHaveBeenCalledWith(
@@ -209,6 +212,30 @@ describe('CloudPagesCard onboarding scroll, highlight, and coachmark', () => {
     expect(useAnnouncementStoreBase.getState().localState.announcements[PICGO_PAGES_ANNOUNCEMENT_ID]?.dismissalReason).toBe(
       AnnouncementDismissalReason.EXPLICIT_DISMISS
     )
+  })
+
+  it('still completes the arrival under StrictMode and across re-renders after the stage is marked seen', async () => {
+    render(
+      <StrictMode>
+        <QueryClientProvider client={rendererQueryClient}>
+          <CloudPagesCardHost />
+        </QueryClientProvider>
+      </StrictMode>
+    )
+
+    // Settle + fallback visibility: marks the stage seen, which re-renders the card.
+    await act(async () => {
+      vi.advanceTimersByTime(800)
+    })
+    // Coachmark reveal delay must survive that re-render.
+    await act(async () => {
+      vi.advanceTimersByTime(400)
+    })
+
+    expect(scrollIntoViewMock).toHaveBeenCalled()
+    expect(document.getElementById('cloud-pages-card')).toHaveAttribute('data-highlighted', 'true')
+    expect(screen.getByTestId('coachmark-popover')).toBeInTheDocument()
+    expect(useAnnouncementStoreBase.getState().localState.announcements[PICGO_PAGES_ANNOUNCEMENT_ID]?.visitCountAfterSeen).toBe(0)
   })
 
   it('uses instant scroll (behavior: auto) when prefers-reduced-motion is enabled', async () => {
@@ -256,7 +283,10 @@ describe('CloudPagesCard onboarding scroll, highlight, and coachmark', () => {
     )
 
     await act(async () => {
-      vi.advanceTimersByTime(1000)
+      vi.advanceTimersByTime(800)
+    })
+    await act(async () => {
+      vi.advanceTimersByTime(200)
     })
 
     // Suppressed while conflict dialog is open.

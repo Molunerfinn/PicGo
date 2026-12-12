@@ -71,13 +71,15 @@ function CloudPagesCardBody ({
   const prefersReducedMotion = usePrefersReducedMotion()
   const cardRef = useRef<HTMLElement | null>(null)
   const headerAnchorRef = useRef<HTMLDivElement | null>(null)
-  const arrivalStartedRef = useRef(false)
+  const arrivedThisMountRef = useRef(false)
   const visitIncrementedRef = useRef(false)
   const [isDragging, setIsDragging] = useState(false)
   const [isLocalCopyUpdating, setIsLocalCopyUpdating] = useState(false)
-  const [isHighlighted, setIsHighlighted] = useState(false)
+  const [highlightMode, setHighlightMode] = useState<'off' | 'held' | 'timed'>('off')
+  const [isCoachmarkPending, setIsCoachmarkPending] = useState(false)
   const [isCoachmarkOpen, setIsCoachmarkOpen] = useState(false)
   const [srAnnouncement, setSrAnnouncement] = useState('')
+  const isHighlighted = highlightMode !== 'off'
 
   const pageLocalCopy = appConfig?.settings.picgoCloud.pageLocalCopy ?? true
   const isDialogBusy = dialog.open && (dialog.isScanning || dialog.isSaving)
@@ -88,13 +90,19 @@ function CloudPagesCardBody ({
     isEnableE2EConfirmOpen ||
     isRestartPromptOpen
   const isLoggedInAnnouncement = pagesAnnouncement?.stageKey === AnnouncementStage.LOGGED_IN
+  const hasSeenLoggedInStage = isLoggedInAnnouncement && pagesAnnouncement.hasSeenStage
+  const isArrivalPending = isLoggedInAnnouncement && !pagesAnnouncement.hasSeenStage
+  const arrivalShouldScroll = isArrivalPending && pagesAnnouncement.shouldScroll
+  const arrivalShouldHighlight = isArrivalPending && pagesAnnouncement.showHighlight
+  const arrivalShouldShowCoachmark = isArrivalPending && pagesAnnouncement.showCoachmark
   const showNewBadge = (isLoggedInAnnouncement && pagesAnnouncement.showNewBadge) || isCoachmarkOpen
 
   useIPCOn(IRPCActionType.PICGO_CLOUD_PAGE_UPLOAD_PROGRESS, cloudPageStoreActions.applyUploadProgress)
 
   async function dismissOnboarding (reason: AnnouncementDismissalReason, interacted = false) {
+    setIsCoachmarkPending(false)
     setIsCoachmarkOpen(false)
-    setIsHighlighted(false)
+    setHighlightMode('off')
     await announcementStoreActions.dismiss(PICGO_PAGES_ANNOUNCEMENT_ID, reason, {
       interacted,
       appVersion: pkg.version
@@ -107,24 +115,26 @@ function CloudPagesCardBody ({
   }
 
   // Track second visit after seen so `CLEAR_ON_DISMISS_OR_SECOND_VISIT` retires the `New` badge cleanly.
+  // The visit that performed the arrival marks the stage seen itself, so it must not count as a second visit.
   useEffect(() => {
-    if (visitIncrementedRef.current || arrivalStartedRef.current) return
-    if (!isLoggedInAnnouncement || !pagesAnnouncement.hasSeenStage) return
+    if (visitIncrementedRef.current || arrivedThisMountRef.current) return
+    if (!hasSeenLoggedInStage) return
     visitIncrementedRef.current = true
     announcementStoreActions.incrementVisitAfterSeen(PICGO_PAGES_ANNOUNCEMENT_ID)
-  }, [isLoggedInAnnouncement, pagesAnnouncement])
+  }, [hasSeenLoggedInStage])
 
-  // First logged-in arrival: settle layout -> auto-scroll (abortable) -> highlight + coachmark.
+  // First logged-in arrival: settle layout -> auto-scroll (abortable) -> mark seen + highlight + coachmark.
+  // Every run fully tears itself down, so StrictMode's double invoke and re-renders simply restart it until the stage is seen.
+  // The reveal that follows (coachmark delay, highlight hold) lives in the state-driven effects below, so it survives this
+  // effect being cleaned up once the stage is marked seen.
   useEffect(() => {
-    if (arrivalStartedRef.current) return
-    if (!isLoggedInAnnouncement || pagesAnnouncement.hasSeenStage) return
+    if (!isArrivalPending) return
     const cardEl = cardRef.current
     if (!cardEl) return
 
-    arrivalStartedRef.current = true
-    const shouldScroll = pagesAnnouncement.shouldScroll
-    const shouldHighlight = pagesAnnouncement.showHighlight
-    const shouldShowCoachmark = pagesAnnouncement.showCoachmark
+    const shouldScroll = arrivalShouldScroll
+    const shouldHighlight = arrivalShouldHighlight
+    const shouldShowCoachmark = arrivalShouldShowCoachmark
     const scrollContainer = scrollContainerRef?.current ?? null
 
     let disposed = false
@@ -132,8 +142,6 @@ function CloudPagesCardBody ({
     let visibilityHandled = false
     let settleTimer: number | null = null
     let fallbackTimer: number | null = null
-    let coachmarkTimer: number | null = null
-    let highlightTimer: number | null = null
     let rafId: number | null = null
     let observer: IntersectionObserver | null = null
 
@@ -170,30 +178,19 @@ function CloudPagesCardBody ({
         fallbackTimer = null
       }
 
+      arrivedThisMountRef.current = true
+      if (shouldHighlight) {
+        setHighlightMode(shouldShowCoachmark ? 'held' : 'timed')
+      }
+      if (shouldShowCoachmark) {
+        setIsCoachmarkPending(true)
+      }
+      setSrAnnouncement(t('PICGO_CLOUD_PAGE_ARRIVAL_SR_ANNOUNCEMENT'))
       announcementStoreActions.markStageSeen(
         PICGO_PAGES_ANNOUNCEMENT_ID,
         AnnouncementStage.LOGGED_IN,
         pkg.version
       )
-
-      if (shouldHighlight) {
-        setIsHighlighted(true)
-      }
-      setSrAnnouncement(t('PICGO_CLOUD_PAGE_ARRIVAL_SR_ANNOUNCEMENT'))
-
-      if (shouldShowCoachmark) {
-        coachmarkTimer = window.setTimeout(() => {
-          if (!disposed) {
-            setIsCoachmarkOpen(true)
-          }
-        }, ANNOUNCEMENT_COACHMARK_REVEAL_DELAY_MS)
-      } else if (shouldHighlight) {
-        highlightTimer = window.setTimeout(() => {
-          if (!disposed) {
-            setIsHighlighted(false)
-          }
-        }, ANNOUNCEMENT_CARD_HIGHLIGHT_HOLD_MS)
-      }
     }
 
     settleTimer = window.setTimeout(() => {
@@ -243,11 +240,34 @@ function CloudPagesCardBody ({
       observer?.disconnect()
       if (settleTimer !== null) window.clearTimeout(settleTimer)
       if (fallbackTimer !== null) window.clearTimeout(fallbackTimer)
-      if (coachmarkTimer !== null) window.clearTimeout(coachmarkTimer)
-      if (highlightTimer !== null) window.clearTimeout(highlightTimer)
       if (rafId !== null) window.cancelAnimationFrame(rafId)
     }
-  }, [isLoggedInAnnouncement, pagesAnnouncement, prefersReducedMotion, scrollContainerRef, t])
+  }, [
+    isArrivalPending,
+    arrivalShouldScroll,
+    arrivalShouldHighlight,
+    arrivalShouldShowCoachmark,
+    prefersReducedMotion,
+    scrollContainerRef,
+    t
+  ])
+
+  useEffect(() => {
+    if (!isCoachmarkPending) return
+    const timer = window.setTimeout(() => {
+      setIsCoachmarkPending(false)
+      setIsCoachmarkOpen(true)
+    }, ANNOUNCEMENT_COACHMARK_REVEAL_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [isCoachmarkPending])
+
+  useEffect(() => {
+    if (highlightMode !== 'timed') return
+    const timer = window.setTimeout(() => {
+      setHighlightMode('off')
+    }, ANNOUNCEMENT_CARD_HIGHLIGHT_HOLD_MS)
+    return () => window.clearTimeout(timer)
+  }, [highlightMode])
 
   async function openFile (filePath: string) {
     if (!isPicGoCloudPageSourceFile(filePath)) {
