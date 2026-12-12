@@ -49,6 +49,7 @@ import { CloudConflictDialog } from './cloud-conflict-dialog'
 import { CloudAccountSummary } from './cloud-account-summary'
 import { CloudAutoImportCard } from './cloud-auto-import-card'
 import { CloudConfigSyncCard } from './cloud-config-sync-card'
+import { CloudPagesCard } from './cloud-pages-card'
 import { LifecycleBanner } from './lifecycle-banner'
 import { CloudFreePlanBanner } from './cloud-free-plan-banner'
 import { CloudLoginFeaturesCard } from './cloud-login-features-card'
@@ -356,6 +357,8 @@ export function PicGoCloud () {
                   isPaidUser={isPaidUser}
                   onCheckedChange={handleAutoImportChange}
                 />
+
+                {userInfo.user ? <CloudPagesCard user={userInfo.user} /> : null}
               </>
             ) : (
               <>

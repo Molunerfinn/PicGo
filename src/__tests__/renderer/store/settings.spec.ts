@@ -93,6 +93,10 @@ function createAppConfig (
     },
     urlRewrite: {
       rules: []
+    },
+    picgoCloud: {
+      pageLocalCopy: true,
+      recentPages: []
     }
   }
 
@@ -233,6 +237,18 @@ describe('renderer/store settings', () => {
       'settings.language': 'zh-CN'
     })
     expect(useStore.getState().appConfig?.settings.language).toBe('zh-CN')
+  })
+
+  it('persists only settings.picgoCloud.pageLocalCopy, leaving the other Cloud fields alone', async () => {
+    await settingsStoreActions.saveSettingsConfig('settings.picgoCloud.pageLocalCopy', false)
+
+    expect(savePatchMock).toHaveBeenCalledWith({
+      'settings.picgoCloud.pageLocalCopy': false
+    })
+    expect(useStore.getState().appConfig?.settings.picgoCloud).toEqual({
+      pageLocalCopy: false,
+      recentPages: []
+    })
   })
 
   it('persists proxy and visible pic beds with production config paths', async () => {

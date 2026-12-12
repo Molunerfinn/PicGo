@@ -7,6 +7,7 @@ import { toolboxRouter } from './routes/toolbox'
 import { systemRouter } from './routes/system'
 import { albumToolboxRouter } from './routes/albumToolbox'
 import { cloudRouter } from './routes/cloud'
+import { cloudPageRouter } from './routes/cloudPage'
 import { pluginsRouter } from './routes/plugins'
 import { fail, isIRPCResult, ok } from './utils'
 
@@ -75,6 +76,7 @@ rpcServer.use(toolboxRouter.routes())
 rpcServer.use(systemRouter.routes())
 rpcServer.use(albumToolboxRouter.routes())
 rpcServer.use(cloudRouter.routes())
+rpcServer.use(cloudPageRouter.routes())
 rpcServer.use(pluginsRouter.routes())
 
 export {

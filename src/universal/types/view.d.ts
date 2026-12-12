@@ -26,6 +26,10 @@ interface ISettingForm {
     secret?: string
   }
   startupMode: import('#/types/enum').IStartupMode
+  picgoCloud?: {
+    pageLocalCopy?: boolean
+    recentPages?: import('#/types/cloudPage').IPicGoCloudPageRecentFile[]
+  }
 }
 
 interface IShortKeyMap {
