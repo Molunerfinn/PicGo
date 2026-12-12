@@ -1,0 +1,613 @@
+LANG_DISPLAY_LABEL: "Türkçe"
+ABOUT: Hakkında
+OPEN_MAIN_WINDOW: Ana Pencereyi Aç
+CHOOSE_DEFAULT_PICBED: Varsayılan Resim Barındırma Servisini Seç
+OPEN_UPDATE_HELPER: Güncelleme Yardımcısını Aç
+PRIVACY_TERMS_AGREEMENT: Gizlilik ve Kullanım Koşulları Sözleşmesi
+RELOAD_APP: Uygulamayı Yeniden Yükle
+UPLOAD_FAILED: Yükleme Başarısız
+UPLOAD_SUCCEED: Yükleme Başarılı
+UPLOAD_PROGRESS: Yükleme İlerlemesi
+OPERATION_FAILED: İşlem Başarısız
+OPERATION_SUCCEED: İşlem Başarılı
+UPLOADING: Yükleniyor
+QUICK_UPLOAD: Hızlı Yükleme
+UPLOAD_BY_CLIPBOARD: Panodan Yükle
+HIDE_WINDOW: Pencereyi Gizle
+SPONSOR_PICGO: PicGo'ya Destek Ol
+SHOW_PICBED_QRCODE: Resim Barındırma QR Kodunu Göster
+PICBED_QRCODE: Resim Barındırma QR Kodu
+ENABLE: Etkinleştir
+DISABLE: Devre Dışı Bırak
+CONFIG_THING: "${c} Yapılandırması"
+FIND_NEW_VERSION: Yeni Sürüm Bulundu
+NO_MORE_NOTICE: Bir Daha Bildirme
+MORE: Daha Fazla
+SHOW_DEVTOOLS: Geliştirici Araçlarını Göster
+CURRENT_PICBED: Geçerli Resim Barındırma Servisi
+OPEN_TOOLBOX: Araç Kutusunu Aç
+
+# ---renderer i18n begin---
+
+CHOOSE_YOUR_DEFAULT_PICBED: "Varsayılan resim barındırma servisi olarak ${d} seçilsin mi:"
+SIDEBAR_DASHBOARD: Gösterge Paneli
+UPLOAD_AREA: Yükleme Alanı
+ALBUM: Albüm
+ALBUM_PROVIDERS: Sağlayıcılar
+PICBEDS_SETTINGS: Resim Barındırma Ayarları
+PICGO_SETTINGS: PicGo Ayarları
+PLUGIN_SETTINGS: Eklenti Ayarları
+DASHBOARD_HISTORY_PANEL_TITLE: Geçmiş Paneli
+PICGO_CLOUD_TITLE: PicGo Cloud
+PICGO_CLOUD_DESCRIPTION: PicGo tarafından geliştirilen, tüm cihazlarınızı birbirine bağlayan bir bulut hizmeti.
+PICGO_CLOUD_BRAND_NAME: PicGo Cloud
+PICGO_CLOUD_ERROR_TITLE: PicGo Cloud Hatası
+PICGO_CLOUD_LOADING: PicGo Cloud durumu yükleniyor...
+PICGO_CLOUD_NOT_LOGGED_IN: PicGo Cloud'da oturum açılmadı.
+PICGO_CLOUD_LOGIN: Giriş Yap
+PICGO_CLOUD_LOGOUT: Çıkış Yap
+PICGO_CLOUD_CANCEL_LOGIN: Girişi İptal Et
+PICGO_CLOUD_RETRY: Yeniden Dene
+PICGO_CLOUD_CONFIG_SYNC: Yapılandırma Eşitleme
+PICGO_CLOUD_LOGIN_IN_PROGRESS: Giriş işlemi sürüyor. Lütfen girişi tarayıcınızda tamamlayın.
+PICGO_CLOUD_LOGGED_IN_AS: "Oturum açan: ${user}"
+PICGO_CLOUD_OPEN: PicGo Cloud'u Aç
+PICGO_CLOUD_LOGIN_TIMEOUT: Giriş zaman aşımına uğradı. Lütfen tekrar deneyin.
+PICGO_CLOUD_LOGIN_FAILED: Giriş başarısız oldu. Lütfen tekrar deneyin.
+PICGO_CLOUD_AGREE_PREFIX: "Şunları okudum ve kabul ediyorum:"
+PICGO_CLOUD_TERMS_OF_SERVICE: Kullanım Koşulları
+PICGO_CLOUD_AGREE_AND: "ve"
+PICGO_CLOUD_PRIVACY_POLICY: Gizlilik Politikası
+PICGO_CLOUD_LOGIN_EXPIRED: Oturum süresi doldu. Lütfen yeniden giriş yapın.
+PICGO_CLOUD_ENCRYPTION_MODE_LABEL: Şifreleme modu
+PICGO_CLOUD_ENCRYPTION_MODE_AUTO: Otomatik
+PICGO_CLOUD_ENCRYPTION_MODE_SERVER: Sunucu tarafı şifreleme
+PICGO_CLOUD_ENCRYPTION_MODE_E2E: Uçtan uca şifreleme
+PICGO_CLOUD_ENCRYPTION_MODE_TIP_AUTO: "Otomatik: bulutta en son kullanılan şifreleme yöntemi uygulanır (varsayılan sunucu tarafı şifrelemedir)."
+PICGO_CLOUD_ENCRYPTION_MODE_TIP_SERVER: "Sunucu tarafı şifreleme: yapılandırmanız saklanmadan önce sunucuda şifrelenir. PIN gerekmez."
+PICGO_CLOUD_ENCRYPTION_MODE_TIP_E2E: "Uçtan uca şifreleme: verileri şifrelemek/çözmek için PIN'inizi kullanın. PicGo PIN'inizi saklamaz; PIN'i kaybederseniz veriler kurtarılamaz."
+PICGO_CLOUD_ENCRYPTION_MODE_TIP_DOC: Belgenin tamamını okuyun
+PICGO_CLOUD_E2E_CHECKBOX_LABEL: Uçtan uca şifrelemeyi etkinleştir
+PICGO_CLOUD_E2E_ENABLE_WARNING_TITLE: Uçtan Uca Şifrelemeyi Etkinleştir
+PICGO_CLOUD_E2E_ENABLE_WARNING_MESSAGE: "Uçtan uca şifreleme, PIN'inizi güvenle saklamanızı gerektirir. PIN'inizi kaybederseniz şifrelenmiş veriler kurtarılamaz. PicGo, PIN'inizi veya herhangi bir kurtarma verisini saklamaz."
+PICGO_CLOUD_REMOTE_E2E_AUTO_ENABLED: Uzak yapılandırma uçtan uca şifrelenmiş. Uçtan uca şifreleme yerel olarak etkinleştirildi.
+PICGO_CLOUD_E2E_PIN_SETUP_TITLE: Uçtan Uca Şifreleme PIN'i Belirle
+PICGO_CLOUD_E2E_PIN_DECRYPT_TITLE: Uçtan Uca Şifreleme PIN'ini Girin
+PICGO_CLOUD_E2E_PIN_RETRY_TITLE: "PIN yanlış. Lütfen tekrar deneyin (deneme ${retryCount})."
+PICGO_CLOUD_E2E_PIN_PLACEHOLDER: PIN
+PICGO_CLOUD_E2E_PIN_CONFIRM_PLACEHOLDER: PIN'i Onayla
+PICGO_CLOUD_CONFIG_SYNC_SUCCESS: Yapılandırma eşitlendi.
+PICGO_CLOUD_CONFIG_SYNC_CONFLICT_DETECTED: Çakışma algılandı. Lütfen çakışmaları çözün.
+PICGO_CLOUD_CONFIG_SYNC_FAILED: Yapılandırma eşitlenemedi.
+PICGO_CLOUD_CONFIG_SYNC_ABORTED: Yapılandırma eşitleme iptal edildi.
+PICGO_CLOUD_CONFIG_SYNC_ENCRYPTION_SWITCH_TITLE: Şifreleme yöntemi değiştirilsin mi?
+PICGO_CLOUD_CONFIG_SYNC_ENCRYPTION_SWITCH_BODY: "\"${from}\" yönteminden \"${to}\" yöntemine geçiyorsunuz.\n\nNot: Şifreleme modunu değiştirmek, tüm bulut geçmişi sürümlerinizi siler.\nÇünkü eski geçmiş sürümleri yeni modda çözülemez ve doğrulanamaz.\nGeçişten sonra sistem, başlangıç noktası olarak hemen yeni bir yedek oluşturur."
+PICGO_CLOUD_CONFIG_SYNC_ENCRYPTION_SWITCH_CONFIRM: Geçişi onayla ve geçmişi sil
+PICGO_CLOUD_CONFIG_SYNC_ENCRYPTION_SWITCH_CANCEL: İptal
+PICGO_CLOUD_CONFIG_SYNC_ENCRYPTION_SWITCH_CANCELLED: Şifreleme geçişi kullanıcı tarafından iptal edildi
+PICGO_CLOUD_CONFIG_SYNC_FAILED_WITH_REASON: "Yapılandırma eşitlenemedi: ${reason}"
+PICGO_CLOUD_CONFIG_SYNC_PIN_MAX_RETRY: Çok fazla yanlış PIN denemesi yapıldı. Lütfen tekrar deneyin.
+PICGO_CLOUD_CONFIG_SYNC_LOCAL_CONFIG_INVALID: Yerel yapılandırma geçersiz. Lütfen yapılandırma dosyanızı kontrol edin.
+PICGO_CLOUD_CONFIG_SYNC_IN_PROGRESS: Yapılandırma eşitleme sürüyor.
+PICGO_CLOUD_CONFIG_SYNC_CONFLICT_PENDING: Bekleyen bir çakışma oturumu var. Lütfen önce çakışmaları çözün.
+PICGO_CLOUD_CONFIG_SYNC_NO_CONFLICT_SESSION: Çakışma oturumu bulunamadı.
+PICGO_CLOUD_CONFIG_SYNC_RESOLUTION_INCOMPLETE: Lütfen tüm çakışan öğeler için Yerel veya Bulut seçeneğini belirleyin.
+PICGO_CLOUD_CONFIG_SYNC_STARTING: Yapılandırma eşitleme başlatıldı...
+PICGO_CLOUD_CONFIG_SYNC_CONFLICT_TITLE: "Çakışma Algılandı (${count})"
+PICGO_CLOUD_CONFIG_SYNC_CHOOSE_ALL_LOCAL: Tümünde Yerel Sürümü Seç
+PICGO_CLOUD_CONFIG_SYNC_CHOOSE_ALL_CLOUD: Tümünde Bulut Sürümünü Seç
+PICGO_CLOUD_CONFIG_SYNC_RESET_ALL: Tümünü Sıfırla
+PICGO_CLOUD_CONFIG_SYNC_LOCAL_VERSION: Yerel Sürüm
+PICGO_CLOUD_CONFIG_SYNC_CLOUD_VERSION: Bulut Sürümü
+PICGO_CLOUD_CONFIG_SYNC_ABORT: Vazgeç
+PICGO_CLOUD_CONFIG_SYNC_CONFIRM_AND_SYNC: Onayla ve Eşitle
+PICGO_CLOUD_CONFIG_SYNC_VALUE_UNDEFINED: (boş)
+PICGO_CLOUD_CONFIG_SYNC_CONFLICT_RESOLVED: Çakışmalar çözüldü.
+PICGO_CLOUD_LAST_SYNC_TIME: "Son yerel eşitleme zamanı: ${time}"
+PICGO_CLOUD_LAST_SYNC_TIME_NONE: Yok
+PICGO_CLOUD_LAST_SYNC_LABEL: Son eşitleme
+PICGO_CLOUD_PLAN_USAGE_TITLE: Plan ve Kullanım
+PICGO_CLOUD_PLAN_USAGE_DESC: Geçerli planınızı ve kullanım özetinizi görüntüleyin.
+PICGO_CLOUD_PLAN_PERIOD_LABEL: Plan Süresi
+PICGO_CLOUD_STORAGE_LABEL: Depolama
+PICGO_CLOUD_FILES_LABEL: Dosyalar
+PICGO_CLOUD_USAGE_PROGRESS: "${used} / ${total}"
+PICGO_CLOUD_USAGE_UNLIMITED: Sınırsız
+PICGO_CLOUD_PLAN_PERIOD_RENEWS: "Yenilenme tarihi: ${date}"
+PICGO_CLOUD_PLAN_PERIOD_CANCELS: "İptal tarihi: ${date}"
+PICGO_CLOUD_PLAN_PERIOD_UNTIL: "Geçerlilik sonu: ${date}"
+PICGO_CLOUD_PLAN_PERIOD_LIFETIME: Ömür boyu
+PICGO_CLOUD_PLAN_PERIOD_GRACE_LABEL: Ek Süre Sonu
+PICGO_CLOUD_PLAN_PERIOD_GRACE_TOOLTIP: "Ücretli planınızın süresi doldu ve şu anda ek süre içindesiniz. PicGo Cloud resimleri bu tarihe kadar erişilebilir kalır, ancak kota geçici olarak ücretsiz plana düşürülür. Ücretli özelliklerin çoğu geçici olarak kullanılamaz. Bu tarihten sonra hesap donmuş duruma geçer."
+PICGO_CLOUD_PLAN_PERIOD_FROZEN_LABEL: Dondurulma Sonu
+PICGO_CLOUD_PLAN_PERIOD_FROZEN_TOOLTIP: "Hesabınız donduruldu. PicGo Cloud resimleri hata döndürür. Bu tarihten sonra veriler temizlenebilir. Erişimi geri kazanmak için planınızı yenileyin."
+PICGO_CLOUD_PLAN_PERIOD_SUBSCRIPTION: "Abonelik · ${plan}"
+PICGO_CLOUD_PLAN_PERIOD_SYNCING: "Etkin, yenileme ayrıntıları eşitleniyor"
+PICGO_CLOUD_PLAN_PERIOD_FIXED_TERM: "Süreli üyelik"
+PICGO_CLOUD_PLAN_PERIOD_EXPIRING_SOON: "Yakında sona erecek"
+PICGO_CLOUD_PLAN_PERIOD_IN_USE: "Kullanımda"
+PICGO_CLOUD_PLAN_PERIOD_TERM_VALID_UNTIL: "Geçerlilik sonu: ${date} (${days} gün kaldı)"
+PICGO_CLOUD_PLAN_PERIOD_TIMELINE_CURRENT: "Geçerli"
+PICGO_CLOUD_PLAN_PERIOD_TIMELINE_THEN: "Ardından"
+PICGO_CLOUD_PLAN_PERIOD_TIMELINE_UNTIL: "bitiş: ${date}"
+PICGO_CLOUD_PLAN_PERIOD_NO_RENEW: "Otomatik olarak yenilenmez."
+PICGO_CLOUD_PLAN_PERIOD_CONCURRENT: "${plan}, ${date} tarihine kadar kullanımda ve aboneliğinizle birlikte geri sayıyor. Ardından yeniden ${subscription} planına dönersiniz."
+PICGO_CLOUD_PLAN_PERIOD_CONCURRENT_WASTED: "Aboneliğiniz sayesinde ${subscription} planındasınız. ${plan}, ${date} tarihine kadar aynı anda geri sayar ve daha sonrası için saklanmaz."
+PICGO_CLOUD_QUOTA_DOWNGRADED: "Ek süre boyunca kota geçici olarak ${plan} planına düşürüldü. Geri yüklemek için yenileyin."
+PICGO_CLOUD_LIFECYCLE_BANNER_GRACE_TITLE: Plan ek süre içinde
+PICGO_CLOUD_LIFECYCLE_BANNER_GRACE_DESC: "Ücretli planınızın süresi doldu ve ${days} günlük ek süreye girdi. Kota geçici olarak ücretsiz plana düşürüldü ve ücretli özelliklerin çoğu geçici olarak kullanılamıyor. Tam erişimi geri kazanmak için planınızı yenileyin."
+PICGO_CLOUD_LIFECYCLE_BANNER_FROZEN_TITLE: Hesap donduruldu
+PICGO_CLOUD_LIFECYCLE_BANNER_FROZEN_DESC: "Hesabınız donduruldu — bulut resimlerine geçici olarak erişilemiyor ve veriler ${days} gün içinde temizlenecek. Erişimi geri kazanmak için hemen yenileyin."
+PICGO_CLOUD_LIFECYCLE_BANNER_PENDING_CLEANUP_TITLE: Veri temizliği bekliyor
+PICGO_CLOUD_LIFECYCLE_BANNER_PENDING_CLEANUP_DESC: Hesabınız temizlik için bekliyor ve bulut verileri yakında kalıcı olarak silinecek. Verilerinizi korumak istiyorsanız hemen yenileyin.
+PICGO_CLOUD_LIFECYCLE_BANNER_CTA: Şimdi Yenile
+PICGO_CLOUD_LIFECYCLE_BANNER_DISMISS: Kapat
+PICGO_CLOUD_AUTO_IMPORT_DISABLED_BY_LIFECYCLE: Planınız ek süre veya dondurulma döneminde olduğu için otomatik içe aktarma duraklatıldı. Yenilemeden sonra devam edecek.
+PICGO_CLOUD_IMAGE_UNAVAILABLE: Resim kullanılamıyor
+PICGO_CLOUD_ERROR_GRACE_RESTRICTED: Bu işlem ek süre boyunca kullanılamaz. Lütfen planınızı yenileyip tekrar deneyin.
+PICGO_CLOUD_ERROR_ACCOUNT_FROZEN: Hesabınız donduruldu. Erişimi geri kazanmak için lütfen planınızı yenileyin.
+PICGO_CLOUD_ERROR_IMPORT_DISABLED: Otomatik içe aktarma devre dışı. Önce PicGo Cloud ayarlarından etkinleştirin.
+PICGO_CLOUD_ERROR_PLAN_INELIGIBLE: Geçerli planınız bu özelliği desteklemiyor. Lütfen planınızı yükseltip tekrar deneyin.
+PICGO_CLOUD_ERROR_QUOTA_EXCEEDED_ACTIVE: Plan kotanıza ulaştınız. Daha fazlası için daha yüksek bir plana geçin.
+PICGO_CLOUD_ERROR_QUOTA_EXCEEDED_GRACE: Ek süre boyunca kota ücretsiz plana düşürülür. Geri yüklemek için yenileyin.
+PICGO_CLOUD_ERROR_PLAN_REQUIRED: Bu özellik ücretli bir plan gerektirir.
+PICGO_CLOUD_USAGE_LOAD_FAILED: Kullanım verileri yüklenemedi.
+PICGO_CLOUD_CONFIG_SYNC_LOAD_FAILED: Eşitleme durumu yüklenemedi.
+PICGO_CLOUD_FREE_PLAN_BANNER: Ücretsiz plandasınız. Daha fazla kota ve gelişmiş bulut özelliklerinin kilidini açmak için planınızı yükseltin.
+PICGO_CLOUD_VIEW_PLANS: Planları Görüntüle
+PICGO_CLOUD_CONFIG_SYNC_TITLE: Yapılandırma Eşitleme
+PICGO_CLOUD_CONFIG_SYNC_CARD_DESC: Ayarlarınızı cihazlarınız arasında güvenle eşitleyin.
+PICGO_CLOUD_SYNC_NOW: Şimdi Eşitle
+PICGO_CLOUD_SYNC_QUOTA_LABEL: Eşitleme kotası
+PICGO_CLOUD_SYNC_QUOTA_TIP: "Planınız en son ${limit} yapılandırma anlık görüntüsünü saklar. ${limit} / ${limit} dolu olsa bile eşitleme kullanılabilir kalır — sınırı aşan eski anlık görüntüler her eşitlemeden sonra otomatik olarak silinir."
+PICGO_CLOUD_LOGIN_PANEL_TITLE: PicGo Cloud'da oturum açın
+PICGO_CLOUD_LOGIN_PANEL_DESC: PicGo Cloud'u PicGo'nun resmi resim barındırma servisi olarak kullanmak ve bulut özelliklerini etkinleştirmek için oturum açın.
+PICGO_CLOUD_LOGIN_FEATURES_TITLE: Bulut özellikleri
+PICGO_CLOUD_OFFICIAL_IMAGE_HOST_TITLE: Resmi Resim Barındırma Servisi
+PICGO_CLOUD_OFFICIAL_IMAGE_HOST_DESC: Yerleşik albüm bulut eşitlemesi olan PicGo'nun resmi resim barındırma servisi.
+PICGO_CLOUD_PAID_PLAN_BADGE: Ücretli plan
+PICGO_CLOUD_CONFIG_SYNC_RESTART_PROMPT_TITLE: Yeniden Başlatma Gerekli mi?
+PICGO_CLOUD_CONFIG_SYNC_RESTART_PROMPT_MESSAGE: Bazı ayarların geçerli olması için yeniden başlatma gerekebilir. Şimdi yeniden başlatılsın mı?
+PICGO_CLOUD_CONFIG_SYNC_RESTART_NOW: Şimdi Yeniden Başlat
+PICGO_CLOUD_CONFIG_SYNC_RESTART_LATER: Daha Sonra
+INPUT_BOX_CONFIRM_MISMATCH: İki giriş eşleşmiyor.
+PICGO_SPONSOR_TEXT: PicGo ücretsiz bir yazılımdır. Beğendiyseniz, bana bir fincan kahve ısmarlamayı unutmayın.
+ALIPAY: Alipay
+WECHATPAY: WeChat Pay
+CHOOSE_PICBED: Resim Barındırma Servisi Seç
+COPY_PICBED_CONFIG: Resim Barındırma Yapılandırmasını Kopyala
+COPY_PICBED_CONFIG_SUCCEED: Resim Barındırma Yapılandırması Kopyalandı
+INPUT: Giriş
+CANCEL: İptal
+CONFIRM: Onayla
+CHOOSE_SHOWED_PICBED: Gösterilecek Resim Barındırma Servislerini Seç
+CHOOSE_PASTE_FORMAT: Yapıştırma Biçimini Seç
+SEARCH: Ara
+COPY: Kopyala
+DELETE: Sil
+SELECT_ALL: Tümünü Seç
+CHANGE_IMAGE_URL: Resim URL'sini Değiştir
+CHANGE_IMAGE_URL_SUCCEED: Resim URL'si Değiştirildi
+COPY_LINK_SUCCEED: Bağlantı Kopyalandı
+BATCH_COPY_LINK_SUCCEED: Bağlantılar Toplu Kopyalandı
+FILE_RENAME: Dosyayı Yeniden Adlandır
+COPY_FILE_PATH: Dosya yolunu kopyala
+OPEN_FILE_PATH: Dosya yolunu aç
+SUCCESS: Başarılı
+FAILED: Başarısız
+
+# settings
+
+SETTINGS: Ayarlar
+SETTINGS_OPEN_CONFIG_FILE: Yapılandırma Dosyasını Aç
+SETTINGS_CLICK_TO_OPEN: Açmak için Tıklayın
+SETTINGS_SET_LOG_FILE: Günlük Dosyasını Ayarla
+SETTINGS_CLICK_TO_SET: Ayarlamak için Tıklayın
+SETTINGS_CLICK_TO_CHECK: Kontrol etmek için Tıklayın
+SETTINGS_SET_SHORTCUT: Kısayolu Ayarla
+SETTINGS_URL_REWRITE: URL Yeniden Yazma
+SETTINGS_CUSTOM_LINK_FORMAT: Özel Bağlantı Biçimi
+SETTINGS_SET_PROXY_AND_MIRROR: Proxy ve Yansı Sunucusu Ayarları
+SETTINGS_SET_SERVER: Sunucuyu Ayarla
+SETTINGS_CHECK_UPDATE: Güncellemeleri Denetle
+SETTINGS_UPDATE_CHECK_RESULT: En son sürüm ${version}, ${action}
+SETTINGS_UPDATE_CHECK_NO_UPDATE: güncelleme gerekmiyor
+SETTINGS_UPDATE_CHECK_CAN_UPDATE: güncelleme mevcut
+SETTINGS_OPEN_UPDATE_HELPER: Güncelleme Yardımcısını Aç
+SETTINGS_OPEN: Aç
+SETTINGS_CLOSE: Kapat
+SETTINGS_ACCEPT_BETA_UPDATE: Beta Güncellemelerini Kabul Et
+SETTINGS_LAUNCH_ON_BOOT: Sistem Açılışında Başlat
+SETTINGS_RENAME_BEFORE_UPLOAD: Yüklemeden Önce Yeniden Adlandır
+SETTINGS_TIMESTAMP_RENAME: Zaman Damgasıyla Yeniden Adlandır
+SETTINGS_OPEN_UPLOAD_TIPS: Yükleme Bildirimlerini Göster
+SETTINGS_NOTIFICATION_SOUND: Bildirim Sesi Çal
+SETTINGS_MINI_WINDOW_ON_TOP: Mini Pencere Üstte Kalsın
+SETTINGS_AUTO_COPY_URL_AFTER_UPLOAD: Yüklemeden Sonra URL'yi Otomatik Kopyala
+SETTINGS_TIPS_PLACEHOLDER_URL: URL konumunu belirtmek için $url kullanın
+SETTINGS_TIPS_PLACEHOLDER_FILENAME: Dosya adı konumunu belirtmek için $fileName kullanın
+SETTINGS_TIPS_PLACEHOLDER_EXTNAME: Dosya uzantısı konumunu belirtmek için $extName kullanın
+SETTINGS_TIPS_SUCH_AS: "Örneğin: $url/$fileName"
+SETTINGS_UPLOAD_PROXY: Yükleme Proxy'si
+SETTINGS_PLUGIN_INSTALL_PROXY: Eklenti Kurulumu için Proxy
+SETTINGS_PLUGIN_INSTALL_MIRROR: Eklenti Kurulumu için Yansı Sunucusu
+SETTINGS_CURRENT_VERSION: Geçerli Sürüm
+SETTINGS_NEWEST_VERSION: En Yeni Sürüm
+SETTINGS_GETING: Alınıyor...
+SETTINGS_TIPS_HAS_NEW_VERSION: PicGo'nun yeni bir sürümü var, indirme sayfasını açmak için lütfen Onayla'ya tıklayın
+SETTINGS_LOG_FILE: Günlük Dosyası
+SETTINGS_LOG_LEVEL: Günlük Düzeyi
+SETTINGS_LOG_FILE_SIZE: Günlük Dosyası Boyutu
+SETTINGS_SET_PICGO_SERVER: PicGo Sunucusunu Ayarla
+SETTINGS_TIPS_SERVER_NOTICE: Sunucunun ne işe yaradığını bilmiyorsanız lütfen belgeleri okuyun veya yapılandırmayı değiştirmeyin.
+SETTINGS_ENABLE_SERVER: Sunucuyu Etkinleştir
+SETTINGS_SET_SERVER_HOST: Sunucu Adresini Ayarla
+SETTINGS_SET_SERVER_PORT: Sunucu Bağlantı Noktasını Ayarla
+SETTINGS_TIP_PLACEHOLDER_HOST: Varsayılan:127.0.0.1
+SETTINGS_TIP_PLACEHOLDER_PORT: Varsayılan:36677
+SETTINGS_SET_SERVER_SECRET: Sunucu Gizli Anahtarını Ayarla
+SETTINGS_TIP_PLACEHOLDER_SECRET: Kimlik doğrulamayı devre dışı bırakmak için boş bırakın
+SETTINGS_TIPS_SERVER_SECRET: "Ayarlandığında, POST /upload istekleri Authorization: Bearer <secret> (veya X-PicGo-Secret: <secret>) başlığını göndermelidir. Kimlik doğrulama olmadan yüklemeye izin vermek için boş bırakın."
+SETTINGS_SHOW_SECRET: Gizli anahtarı göster
+SETTINGS_HIDE_SECRET: Gizli anahtarı gizle
+SETTINGS_LOG_LEVEL_ALL: Tümü
+SETTINGS_LOG_LEVEL_SUCCESS: Başarılı
+SETTINGS_LOG_LEVEL_ERROR: Hata
+SETTINGS_LOG_LEVEL_INFO: Bilgi
+SETTINGS_LOG_LEVEL_WARN: Uyarı
+SETTINGS_LOG_LEVEL_NONE: Yok
+SETTINGS_RESULT: Sonuç
+SETTINGS_DEFAULT_PICBED: Varsayılan Resim Barındırma Servisi
+SETTINGS_SET_DEFAULT_PICBED: Varsayılan Yükleyiciyi Ayarla
+SETTINGS_NOT_CONFIG_OPTIONS: Yapılandırma Seçeneği Yok
+SETTINGS_USE_BUILTIN_CLIPBOARD_UPLOAD: Yüklemek için Yerleşik Panoyu Kullan
+SETTINGS_CHOOSE_LANGUAGE: Dil Seç
+UPLOADER_CONFIG_NAME: Yapılandırma Adı
+BUILTIN_CLIPBOARD_TIPS: Betik kullanmak yerine yüklemek için yerleşik pano işlevini kullanın
+
+# url rewrite
+
+URL_REWRITE_HELP: Yüklenen resimlerin URL'lerini yeniden yazar. Kurallar sırayla değerlendirilir; eşleşen ilk kural uygulanır.
+URL_REWRITE_ADD_RULE: Kural Ekle
+URL_REWRITE_EDIT_RULE: Kuralı Düzenle
+URL_REWRITE_EMPTY: Kural yok
+URL_REWRITE_ORDER: Sıra
+URL_REWRITE_MATCH: Eşleşme
+URL_REWRITE_REPLACE: Değiştirme
+URL_REWRITE_FLAGS: Bayraklar
+URL_REWRITE_ENABLED: Etkin
+URL_REWRITE_ACTIONS: İşlemler
+URL_REWRITE_MOVE_UP: Yukarı
+URL_REWRITE_MOVE_DOWN: Aşağı
+URL_REWRITE_EDIT: Düzenle
+URL_REWRITE_DELETE: Sil
+URL_REWRITE_DELETE_CONFIRM: Bu kural silinsin mi?
+URL_REWRITE_MATCH_TIPS: Düzenli ifadeleri destekler (JavaScript RegExp)
+URL_REWRITE_MATCH_PLACEHOLDER: https://example.com/path
+URL_REWRITE_REPLACE_TIPS: Yerine konacak metin ($1, $2, ... desteklenir)
+URL_REWRITE_REPLACE_PLACEHOLDER: https://example.org/newpath
+URL_REWRITE_OPTIONS: Seçenekler
+URL_REWRITE_RULE_ENABLED: Bu kuralı etkinleştir
+URL_REWRITE_FLAG_GLOBAL_LABEL: Genel (g)
+URL_REWRITE_FLAG_GLOBAL_DESC: Yalnızca ilkini değil, tüm eşleşmeleri değiştir
+URL_REWRITE_FLAG_IGNORE_CASE_LABEL: Büyük/küçük harf duyarsız (i)
+URL_REWRITE_FLAG_IGNORE_CASE_DESC: Büyük/küçük harfe duyarsız eşleştirme (ör. JPG, jpg ile eşleşir)
+URL_REWRITE_MATCH_REQUIRED: Eşleşme gerekli
+URL_REWRITE_REPLACE_REQUIRED: Değiştirme gerekli
+URL_REWRITE_INVALID_REGEX: Geçersiz düzenli ifade
+URL_REWRITE_PREVIEW_TITLE: Önizleme
+URL_REWRITE_PREVIEW_TIPS: Geçerli kuralların bir URL'yi nasıl yeniden yazdığını görmek için URL girin (sırayla eşleştirilir; yalnızca ilk eşleşme uygulanır)
+URL_REWRITE_PREVIEW_PLACEHOLDER: https://example.com/path/to/image.png
+URL_REWRITE_PREVIEW_RUN: Önizle
+URL_REWRITE_PREVIEW_OUTPUT: Çıktı URL'si
+URL_REWRITE_PREVIEW_INPUT_REQUIRED: Önizleme için lütfen bir URL girin
+URL_REWRITE_PREVIEW_RULE_INVALID: Geçersiz kural
+URL_REWRITE_PREVIEW_MATCHED_RULE: Eşleşen kural
+URL_REWRITE_PREVIEW_NO_MATCH: Hiçbir kural eşleşmedi
+UPLOADER_CONFIG_PLACEHOLDER: Lütfen Yapılandırma Adını Girin
+SELECTED_SETTING_HINT: Seçili
+SETTINGS_ENCODE_OUTPUT_URL: Çıktı (veya Kopyalanan) URL'yi Kodla
+SETTINGS_SHOW_DOCK_ICON: Dock simgesini göster
+SETTINGS_SHOW_MENUBAR_ICON: Menü çubuğu simgesini göster
+SETTINGS_SHOW_MENUBAR_ICON_TIPS: Hem "Dock simgesini göster" hem de "Menü çubuğu simgesini göster" kapatılırsa PicGo'nun ana penceresini bulamazsınız. Kurtarmak için yapılandırma dosyasını düzenleyip showDockIcon veya showMenubarIcon değerini true yapın.
+SETTINGS_STARTUP_MODE: Başlangıç Modu
+SETTINGS_STARTUP_MODE_MAIN_WINDOW: Ana Pencereyi Aç
+SETTINGS_STARTUP_MODE_MINI_WINDOW: Mini Pencereyi Aç
+SETTINGS_STARTUP_MODE_HIDE: Sessiz Başlatma
+
+# shortcut-page
+
+SHORTCUT_NAME: Kısayol Adı
+SHORTCUT_BIND: Kısayol Tuşları
+SHORTCUT_STATUS: Durum
+SHORTCUT_ENABLED: Etkin
+SHORTCUT_DISABLED: Devre Dışı
+SHORTCUT_SOURCE: Kaynak
+SHORTCUT_HANDLE: İşlem
+SHORTCUT_ENABLE: Etkinleştir
+SHORTCUT_DISABLE: Devre Dışı Bırak
+SHORTCUT_EDIT: Düzenle
+SHORTCUT_CHANGE_UPLOAD: Yükleme Kısayolunu Değiştir
+
+# album-page
+ALBUM_URL_REWRITE_TITLE: Seçili Resimlerin URL'lerini Yeniden Yaz
+ALBUM_URL_REWRITE_RESULT_TITLE: Resim URL'si Yeniden Yazma Sonucu
+ALBUM_URL_REWRITE_WARN_NO_SELECTION: Önce en az bir resim seçmelisiniz
+
+ALBUM_URL_REWRITE_APPLY_GLOBAL_RULES: Genel URL yeniden yazma kurallarını uygula
+ALBUM_URL_REWRITE_GLOBAL_RULES_COUNT: Genel kurallar
+ALBUM_URL_REWRITE_TEMP_RULE_TIPS: İsteğe bağlı. Geçici kuralı atlamak için boş bırakın. Geçici kural, genel kurallardan daha yüksek önceliklidir.
+ALBUM_URL_REWRITE_TEMP_RULE_REQUIRED: Geçici kural için Eşleşme ve Değiştirme gerekli
+ALBUM_URL_REWRITE_NO_RULES_TO_APPLY: Etkin genel kural yok ve geçici kural girilmedi
+ALBUM_URL_REWRITE_SAVE_TEMP_RULE_PROMPT: Geçici kural genel URL yeniden yazma kurallarına kaydedilsin mi?
+ALBUM_URL_REWRITE_APPLY_AND_SAVE: Uygula ve Kaydet
+ALBUM_URL_REWRITE_APPLY_ONLY: Yalnızca Uygula
+ALBUM_URL_REWRITE_NO_CHANGES: Hiçbir URL değiştirilmedi
+ALBUM_URL_REWRITE_EMPTY_RESULT_WARN: Yeniden yazma sonucu boş; atlandı
+
+# tray-page
+
+WAIT_TO_UPLOAD: Yüklenmeyi Bekliyor
+ALREADY_UPLOAD: Yüklendi
+
+# upload-page
+
+PICTURE_UPLOAD: Resim Yükleme
+DRAG_FILE_TO_HERE: Dosyayı buraya sürükleyin veya
+CLICK_TO_UPLOAD: yüklemek için tıklayın
+LINK_FORMAT: Bağlantı Biçimi
+CUSTOM: Özel
+CLIPBOARD_PICTURE: Pano
+TIPS_DRAG_VALID_PICTURE_OR_URL: Geçerli bir resim veya URL'yi buraya sürükleyin
+TIPS_INPUT_URL: URL Girin
+TIPS_HTTP_PREFIX: http:// veya https:// ile başlamalıdır. Birden fazla URL desteklenir (her satıra bir tane)
+TIPS_INPUT_VALID_URL: Geçerli bir URL girin
+
+# plugins
+
+PLUGIN_SEARCH_PLACEHOLDER: npm'de picgo eklentilerini arayın veya harika eklentiler listesini görmek için düğmeye tıklayın
+PLUGIN_SEARCH_EXACT_MATCH: Tam eklenti adı eşleşmesi
+PLUGIN_INSTALL: Kur
+PLUGIN_INSTALLING: Kuruluyor...
+PLUGIN_INSTALLED: Kurulu
+PLUGIN_DEPRECATED_BADGE: Kullanımdan Kaldırıldı
+PLUGIN_DEPRECATED_TITLE: Bu eklenti yazarı tarafından kullanımdan kaldırıldı
+PLUGIN_DOING_SOMETHING: İşleniyor...
+PLUGIN_LIST: Eklenti Listesi
+PLUGIN_IMPORT_LOCAL: Yerel Eklentileri İçe Aktar
+
+# tips
+
+TIPS_REMOVE_LINK: Bu işlem resmi albümden kaldıracak, devam edilsin mi?
+TIPS_WILL_REMOVE_CHOOSED_IMAGES: Bu işlem resmi albümden kaldıracak, devam edilsin mi?
+TIPS_MUST_CONTAINS_URL: $url veya $fileName veya $extName içermelidir
+TIPS_NETWORK_ERROR: Ağ Hatası
+TIPS_NEED_RELOAD: Uygulamanın Yeniden Yüklenmesi Gerekiyor
+TIPS_PLEASE_CHOOSE_LOG_LEVEL: Lütfen günlük düzeyini seçin
+TIPS_SET_SUCCEED: Başarıyla ayarlandı
+TIPS_PLUGIN_NOT_GUI_IMPLEMENT: Bu eklenti arayüz için optimize edilmemiş, devam edilsin mi?
+TIPS_CLICK_NOTIFICATION_TO_RELOAD: Uygulamayı yeniden yüklemek için bildirime tıklayın
+TIPS_GET_PLUGIN_LIST_FAILED: Eklenti listesi alınamadı
+
+# ---renderer i18n end---
+
+# plugins
+PLUGIN_INSTALL_SUCCEED: Eklenti kuruldu
+PLUGIN_INSTALL_FAILED: Eklenti kurulamadı
+PLUGIN_UNINSTALL_SUCCEED: Eklenti kaldırıldı
+PLUGIN_UNINSTALL_FAILED: Eklenti kaldırılamadı
+PLUGIN_UPDATE_SUCCEED: Eklenti güncellendi
+PLUGIN_UPDATE_FAILED: Eklenti güncellenemedi
+PLUGIN_IMPORT_SUCCEED: Eklenti içe aktarıldı
+PLUGIN_IMPORT_FAILED: Eklenti içe aktarılamadı
+ENABLE_PLUGIN: Eklentiyi Etkinleştir
+DISABLE_PLUGIN: Eklentiyi Devre Dışı Bırak
+UNINSTALL_PLUGIN: Eklentiyi Kaldır
+UPDATE_PLUGIN: Eklentiyi Güncelle
+
+# toolbox
+TOOLBOX: Araç Kutusu
+TOOLBOX_TITLE: PicGo çalışma sorunlarını giderin
+TOOLBOX_SUB_TITLE: Kullanım sorunlarını düzeltmek için aşağıdaki öğeleri hemen tarayın
+TOOLBOX_CHECK_CONFIG_FILE_BROKEN: Yapılandırma dosyasının bozuk olup olmadığını denetle
+TOOLBOX_CHECK_ALBUM_FILE_BROKEN: Albüm dosyasının bozuk olup olmadığını denetle
+TOOLBOX_CHECK_PROBLEM_WITH_CLIPBOARD_PIC_UPLOAD: Pano resmi yüklemesinde sorun olup olmadığını denetle
+TOOLBOX_CHECK_PROBLEM_WITH_PROXY: Proxy ayarlarının normal olup olmadığını denetle
+TOOLBOX_FIX_DONE_NEED_RELOAD: Onarım tamamlandı, geçerli olması için yeniden başlatmak gerekiyor, yeniden başlatılsın mı
+TOOLBOX_CANT_AUTO_FIX: Otomatik olarak onarılamadı, lütfen aşağıdaki sorunları kendiniz giderin
+TOOLBOX_START_SCAN: Taramayı başlat
+TOOLBOX_RE_SCAN: Yeniden tara
+TOOLBOX_START_FIX: Onarımı başlat
+TOOLBOX_SUCCESS_TIPS: Tebrikler, hiçbir sorun bulunamadı
+TOOLBOX_CHECK_CONFIG_FILE_PATH_TIPS: "Yapılandırma dosyasının yolu: ${path}"
+TOOLBOX_CHECK_CONFIG_FILE_BROKEN_TIPS: Yapılandırma dosyası bozuk
+TOOLBOX_CHECK_ALBUM_FILE_PATH_TIPS: "Albüm dosyasının yolu: ${path}"
+TOOLBOX_CHECK_ALBUM_FILE_BROKEN_TIPS: Albüm dosyası bozuk
+TOOLBOX_CHECK_PROXY_SUCCESS_TIPS: Proxy ayarları normal
+TOOLBOX_CHECK_PROXY_NO_PROXY_TIPS: Proxy ayarı yok
+TOOLBOX_CHECK_PROXY_PROXY_IS_NOT_CORRECT: Proxy ayarları hatalı
+TOOLBOX_CHECK_PROXY_PROXY_IS_NOT_WORKING: Proxy ayarları kullanılamıyor
+TOOLBOX_CHECK_CLIPBOARD_FILE_PATH_TIPS: "Pano resimleri için geçici klasör yolu: ${path}"
+TOOLBOX_CHECK_CLIPBOARD_FILE_PATH_NOT_EXIST_TIPS: "Pano resimleri için geçici klasör mevcut değil: ${path}"
+TOOLBOX_CHECK_CLIPBOARD_FILE_PATH_ERROR_TIPS: "Lütfen klasörü kendiniz oluşturun: ${path}"
+
+# tips
+TIPS_NOTICE: İpuçları
+TIPS_WARNING: Uyarı
+TIPS_ERROR: Hata
+TIPS_SKIPPED_INVALID_URLS: ${n} geçersiz URL atlandı, ayrıntılar için günlüklere bakın
+TIPS_TOO_MANY_URLS_CONFIRM: Aynı anda ${n} URL yüklemek üzeresiniz. Bu durum donmalara neden olabilir. Toplu olarak yüklemeniz önerilir. Devam edilsin mi?
+TIPS_NO_VALID_URLS: Geçerli URL bulunamadı
+TIPS_INSTALL_NODE_AND_RELOAD_PICGO: Devam etmek için lütfen Node.js'i kurun ve PicGo'yu yeniden başlatın
+TIPS_PLUGIN_REMOVE_ALBUM_ITEM: Eklenti albümünüzden bazı resimleri kaldırmaya çalışıyor, devam edilsin mi?
+TIPS_PLUGIN_OVERWRITE_ALBUM: Eklenti albümünüzün üzerine yazmaya çalışıyor, devam edilsin mi?
+TIPS_UPLOAD_NOT_PICTURES: Panodaki son öğe bir resim değil
+TIPS_PICGO_CONFIG_FILE_BROKEN_WITH_DEFAULT: PicGo yapılandırma dosyası bozuk, varsayılana geri yüklendi
+TIPS_PICGO_CONFIG_FILE_BROKEN_WITH_BACKUP: PicGo yapılandırma dosyası bozuk, yedekten geri yüklendi
+TIPS_PICGO_BACKUP_FILE_VERSION: "Yedek dosya sürümü: ${v}"
+TIPS_CUSTOM_CONFIG_FILE_PATH_ERROR: Özel yapılandırma dosyası ayrıştırılamadı, lütfen yol içeriğini kontrol edin
+TIPS_SHORTCUT_MODIFIED_SUCCEED: Kısayol başarıyla değiştirildi
+TIPS_SHORTCUT_MODIFIED_CONFLICT: Kısayol çakışması, lütfen sıfırlayın
+TIPS_CUSTOM_LINK_STYLE_MODIFIED_SUCCEED: Özel bağlantı biçimi başarıyla değiştirildi
+TIPS_FIND_NEW_VERSION: Yeni sürüm ${v} bulundu, birçok yeni özellik içeriyor, en son sürümü indirmek ister misiniz?
+TIPS_DELETE_UPLOADER_CONFIG: Bu yapılandırmayı silmek istediğinizden emin misiniz?
+TIPS_COPY_UPLOADER_CONFIG: Bu yapılandırmayı kopyalamak istediğinizden emin misiniz?
+TIPS_UPLOADER_CONFIG_NAME_EMPTY: Yapılandırma adı boş olamaz
+TIPS_UPLOADER_CONFIG_NOT_FOUND: Yapılandırma bulunamadı
+TIPS_UPLOADER_CONFIG_CANNOT_DELETE_LAST: Son yapılandırma silinemez
+
+# privacy
+PRIVACY: "Kullanmadan önce lütfen Gizlilik Politikası ${privacyUrl} ve Kullanım Koşulları ${termsUrl} belgelerini okuyup kabul edin."
+PRIVACY_TIPS: Yüklemek için lütfen gizlilik politikasını kabul edin
+QUIT: Çıkış
+ALBUM_ALL_PHOTOS: Tüm Fotoğraflar
+ALBUM_CONFIG_UNKNOWN: Sınıflandırılmamış
+ALBUM_COLLECTIONS: Koleksiyonlar
+ALBUM_TAGS: Etiketler
+ALBUM_MENU: Menü
+ALBUM_OPEN_INSPECTOR: Denetçiyi Aç
+ALBUM_INSPECTOR_TITLE: Albüm Denetçisi
+ALBUM_INSPECTOR_DESCRIPTION: Seçili resimleri inceleyin ve düzenleyin.
+ALBUM_CLEAR_SELECTION: Seçimi Temizle
+ALBUM_SELECTED_COUNT: ${count} seçili
+ALBUM_GRID_VIEW: Izgara Görünümü
+ALBUM_LIST_VIEW: Liste Görünümü
+ALBUM_PREVIEW: Tam Ekran Önizleme
+ALBUM_PREVIEW_EMPTY: Önizlenecek resim yok
+ALBUM_PREVIEW_PREV: Önceki
+ALBUM_PREVIEW_NEXT: Sonraki
+ALBUM_PREVIEW_CLOSE: Önizlemeyi kapat
+ALBUM_PREVIEW_COUNT: ${current} / ${total}
+ALBUM_QUICK_ACTIONS: Hızlı İşlemler
+ALBUM_EXPORT: İndir
+ALBUM_URL: URL
+ALBUM_BATCH_REWRITE: Toplu Yeniden Yazma
+ALBUM_COLLECTION: Koleksiyon
+ALBUM_ADD_TAG: Etiket ekle
+ALBUM_TAG_SUGGESTIONS: Öneriler
+ALBUM_COLUMN_NAME: Ad
+ALBUM_COLUMN_PROVIDER: Sağlayıcı
+ALBUM_COLUMN_SIZE: Boyut
+ALBUM_COLUMN_DATE: Tarih
+ALBUM_ADD: Ekle
+ALBUM_SOURCE_LOCAL: Yerel
+ALBUM_SOURCE_CLOUD: Bulut
+ALBUM_CLOUD_LOAD_FAILED: Bulut albümü yüklenemedi
+ALBUM_CLOUD_LOGIN_REQUIRED_TITLE: Giriş Gerekli
+ALBUM_CLOUD_LOGIN_REQUIRED_DESC: Bulut albümünü kullanmak için ücretli bir PicGo Cloud hesabıyla oturum açın
+ALBUM_CLOUD_LOGIN_BUTTON: Giriş Yap
+ALBUM_CLOUD_UPGRADE_TITLE: Plan Yükseltme Gerekli
+ALBUM_CLOUD_UPGRADE_DESC: Bulut albümü ücretli bir plan gerektirir
+ALBUM_CLOUD_UPGRADE_BUTTON: Planı Yükselt
+ALBUM_CLOUD_FEATURES_TITLE: Neden Bulut Albümü?
+ALBUM_CLOUD_FEATURE_SYNC: Yükleme geçmişinize tüm cihazlarınızdan erişin
+ALBUM_CLOUD_FEATURE_AUTO_IMPORT: Yeni yüklemelerin bilgilerini otomatik içe aktarın (açıkça etkinleştirmek gerekir)
+ALBUM_CLOUD_FEATURE_SECURE: Yerel geçmişi tek tıkla buluta aktarın
+ALBUM_CLOUD_IMPORT_GUIDE_TITLE: Yerel Kayıtları İçe Aktar
+ALBUM_CLOUD_IMPORT_GUIDE_DESC: Yerel yükleme geçmişinizi bulut albümüne aktarın. Yalnızca kayıtlar aktarılır, resim dosyalarının kendisi aktarılmaz.
+ALBUM_CLOUD_IMPORT_GUIDE_BUTTON: İçe Aktarmayı Başlat
+ALBUM_CLOUD_EMPTY_TITLE: Öğe Yok
+ALBUM_CLOUD_EMPTY_DESC: Bulut albümünüz boş. Başlamak için bir resim yükleyin.
+ALBUM_CLOUD_IMPORTING: Bulut albümüne aktarılıyor...
+ALBUM_CLOUD_IMPORT_SUCCESS: ${num} öğe bulut albümüne aktarıldı
+ALBUM_CLOUD_IMPORT_FAILED: Bulut albümüne aktarılamadı
+ALBUM_CLOUD_REFRESH: Yenile
+ALBUM_CLOUD_IMPORT_CONFIRM_TITLE: Otomatik İçe Aktarmayı Etkinleştir
+ALBUM_CLOUD_IMPORT_CONFIRM_DESC: Bu işlem otomatik içe aktarmayı etkinleştirir; böylece gelecekteki yüklemeler bulut albümünüze otomatik olarak kaydedilir. Mevcut tüm yerel kayıtlar da şimdi aktarılır.
+ALBUM_CLOUD_DELETE_FAILED: Bulut albümünden silinemedi
+ALBUM_INSPECTOR_DETAILS_TITLE: Ayrıntılar
+ALBUM_INSPECTOR_FILE_NAME: Dosya adı
+ALBUM_INSPECTOR_UPLOADER: Yükleyici
+ALBUM_INSPECTOR_CONTENT_TYPE: İçerik türü
+ALBUM_INSPECTOR_CREATED_AT: Oluşturulma
+ALBUM_INSPECTOR_UPDATED_AT: Güncellenme
+ALBUM_INSPECTOR_FILE_SIZE: Boyut
+ALBUM_CLOUD_IMPORT_STATUS_TITLE: Bulut Albümü
+ALBUM_CLOUD_IMPORTED: Buluta aktarıldı
+ALBUM_CLOUD_IMPORTED_TOOLTIP: Bu yerel bir işarettir. Kayıt buluttan silindiyse bu durum güncellenmez. Gerekirse yeniden içe aktarabilirsiniz.
+ALBUM_CLOUD_REIMPORT: Yeniden içe aktar
+ALBUM_CLOUD_NATIVE: PicGo Cloud ile yüklendi
+ALBUM_CLOUD_IMPORT_BUTTON: Bulut Albümüne Aktar
+ALBUM_CLOUD_IMPORT_BUTTON_COUNT: ${num} öğeyi Bulut Albümüne Aktar
+ALBUM_CLOUD_ALL_IMPORTED: Tümü bulut albümünde
+ALBUM_CLOUD_AUTO_IMPORT_REQUIRED_TITLE: Otomatik İçe Aktarmayı Etkinleştir
+ALBUM_CLOUD_AUTO_IMPORT_REQUIRED_DESC: Öğeleri bulut albümüne aktarmadan önce otomatik içe aktarmanın etkinleştirilmesi gerekir. Şimdi etkinleştirip devam edilsin mi?
+ALBUM_CLOUD_AUTO_IMPORT_ENABLE_AND_IMPORT: Etkinleştir ve Aktar
+ALBUM_CLOUD_IMPORT_SINGLE_SUCCESS: Bulut albümüne aktarıldı
+PICGO_CLOUD_AUTO_IMPORT_LABEL: Otomatik İçe Aktarma
+PICGO_CLOUD_AUTO_IMPORT_DESC: Diğer yükleyicilerin yükleme kayıtlarını bulut albümüne otomatik aktarır (PicGo Cloud kayıtları varsayılan olarak kaydedilir)
+SIDEBAR_PLUGINS: Eklentiler
+SIDEBAR_SYSTEM: Sistem
+SIDEBAR_NOTIFICATIONS: Bildirimler
+SIDEBAR_EXPAND: Genişletmek için Tıklayın
+SIDEBAR_COLLAPSE: Kenar Çubuğunu Daralt
+HISTORY_PANEL_TITLE: Geçmiş
+HISTORY_PANEL_FILTER_PLACEHOLDER: Filtrele...
+HISTORY_PANEL_TODAY: Bugün
+HISTORY_PANEL_YESTERDAY: Dün
+DASHBOARD_NO_VISIBLE_PROVIDERS: Görünür sağlayıcı yok
+DASHBOARD_NO_VISIBLE_PROVIDERS_DESCRIPTION: Tüm sağlayıcılar gizli. Sağlayıcı görünürlüğünü değiştirmek için ayarları açın.
+DASHBOARD_OPEN_SETTINGS: Ayarları Aç
+DASHBOARD_DROP_IMAGES_HERE: Dosyaları buraya bırakın
+DASHBOARD_OR: veya
+DASHBOARD_CLICK_TO_UPLOAD: Yüklemek için Tıklayın
+DASHBOARD_PASTE_FROM_CLIPBOARD: Panodan Yapıştır
+DASHBOARD_PASTE_FROM_URL: URL'den Yapıştır
+DASHBOARD_CLIPBOARD: Pano
+FIELD_IS_REQUIRED: ${field} gerekli
+CONFIG_RENAME: Yapılandırmayı Yeniden Adlandır
+SETTINGS_SECTION_GENERAL: Genel
+SETTINGS_SECTION_APPEARANCE: Görünüm
+SETTINGS_SECTION_UPLOAD_WORKFLOW: Yükleme Akışı
+SETTINGS_SECTION_NETWORK: Ağ
+SETTINGS_SECTION_ADVANCED: Gelişmiş
+SETTINGS_SECTION_ABOUT: Hakkında
+SETTINGS_NO_RESULTS_TITLE: Ayar bulunamadı
+SETTINGS_NO_RESULTS_DESCRIPTION: Başka bir anahtar sözcük deneyin veya arama kutusunu temizleyin.
+SETTINGS_OPEN_SHORTCUTS: Kısayollar
+SETTINGS_LINK_WEBSITE: Web Sitesi
+SETTINGS_LINK_GITHUB: GitHub
+SETTINGS_LINK_DOCS: Belgeler
+SETTINGS_LINK_PRIVACY: Gizlilik Politikası
+SETTINGS_LINK_TERMS: Kullanım Koşulları
+SETTINGS_APPEARANCE_MODE: Görünüm
+SETTINGS_APPEARANCE_MODE_LIGHT: Açık
+SETTINGS_APPEARANCE_MODE_DARK: Koyu
+SETTINGS_APPEARANCE_MODE_AUTO: Otomatik
+COMMON_FOR_EXAMPLE: "Ör.: ${value}"
+SETTINGS_SET_DEFAULT_CONFIG: Varsayılan olarak ayarla
+PROVIDER_DRAFT_CONFIG: Taslak
+PROVIDER_ACTIVE_UPLOADER_LABEL: Etkin
+PROVIDER_ACTIVE_UPLOADER_TOOLTIP: ${uploaderName} etkin yükleyici
+PROVIDER_DEFAULT_CONFIG_LABEL: Varsayılan
+PROVIDER_DEFAULT_CONFIG_TOOLTIP: ${uploaderName} etkin olduğunda kullanılır.
+PROVIDER_SIDEBAR_EMPTY: Yükleyici veya yapılandırma bulunamadı.
+PROVIDER_UPLOADER_ACTIONS: ${uploaderName} işlemleri
+PROVIDER_SIDEBAR_COLLAPSE: Daralt
+PROVIDER_SIDEBAR_EXPAND: Genişlet
+PROVIDER_CONFIG_ACTIONS: Yapılandırma işlemleri
+PROVIDER_CREATE_CONFIG: Yapılandırma oluştur
+PROVIDER_CREATE_CONFIG_DISABLED_EMPTY_SCHEMA: Bu yükleyicinin yapılandırma seçeneği yok, ek yapılandırma oluşturmaya gerek yok
+PROVIDER_INSTALL_MORE_UPLOADERS: Daha fazla yükleyici kur
+PROVIDER_NO_UPLOADER_SELECTED: Yükleyici seçilmedi.
+PROVIDER_NO_CONFIG_YET: Henüz yapılandırma yok
+PROVIDER_NO_CONFIG_DESCRIPTION: Şema tabanlı seçenekleri düzenlemeye başlamak için ${uploaderName} için yeni bir yapılandırma oluşturun.
+PROVIDER_CONFIGURATION: Yapılandırma
+PROVIDER_UPDATED_AT_LABEL: Güncellenme
+PROVIDER_DELETE_CONFIG_HINT: Bu yapılandırmayı kalıcı olarak kaldırır.
+UPLOADER_SWITCHER_SELECT_PROVIDER: Sağlayıcı seç
+UPLOADER_SWITCHER_CONFIG: Yapılandırma
+UPLOADER_SWITCHER_NO_CONFIG: Yapılandırma yok
+ALBUM_URL_REWRITE_DESCRIPTION: Seçili resimlerin URL'lerini toplu olarak yeniden yazın.
+ALBUM_URL_REWRITE_CHANGED: Değişti
+ALBUM_URL_REWRITE_UNCHANGED: Değişmedi
+TRAY_ALREADY_UPLOAD_EMPTY: Henüz yüklenmiş resim yok
+PLUGIN_EMPTY: Eklenti bulunamadı.
+PLUGIN_EMPTY_DESCRIPTION: Başlamak için npm'de arama yapıp eklenti kurun.
+PLUGIN_TRY_INSTALL: "${name} yine de kurulsun"
+PLUGIN_TRY_INSTALL_TIP: "Yeni yayımlanan eklentilerin npm aramasında görünmesi biraz zaman alabilir. ${name} npm'de varsa yine de kurulur."
+PLUGIN_DETAIL: Ayrıntı
+PLUGIN_NO_CONFIG_SCHEMA: Bu eklenti yapılandırma şeması sunmuyor.
+PLUGIN_NO_TRANSFORMER_SCHEMA: Bu eklenti dönüştürücü şeması sunmuyor.
+PLUGIN_NO_README: Bu eklenti için README mevcut değil.
+NO_OPTIONS_FOUND: Seçenek bulunamadı.
