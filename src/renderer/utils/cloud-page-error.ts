@@ -65,6 +65,8 @@ export function resolvePicGoCloudPageErrorMessage (t: TFunction, error: PicGoClo
       return t('PICGO_CLOUD_PAGE_ERROR_PUBLISHING_UNAVAILABLE')
     case IPicGoCloudPageErrorCode.UNSUPPORTED_SOURCE:
       return t('PICGO_CLOUD_PAGE_ERROR_UNSUPPORTED_SOURCE')
+    case IPicGoCloudPageErrorCode.UNSUPPORTED_OPERATION:
+      return t('PICGO_CLOUD_PAGE_ERROR_UNSUPPORTED_OPERATION')
     default:
       return error.message || t('PICGO_CLOUD_PAGE_ERROR_UNKNOWN')
   }

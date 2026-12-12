@@ -28,7 +28,6 @@ interface ISettingForm {
   startupMode: import('#/types/enum').IStartupMode
   picgoCloud?: {
     pageLocalCopy?: boolean
-    recentPages?: import('#/types/cloudPage').IPicGoCloudPageRecentFile[]
   }
 }
 

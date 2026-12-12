@@ -113,7 +113,7 @@ function InlineGroup ({ label, files }: { label: string, files: IPicGoCloudPageI
   )
 }
 
-export function CloudPageSaveDialog ({ hasSavedBefore }: { hasSavedBefore: boolean }) {
+export function CloudPageSaveDialog () {
   const { t } = useTranslation()
   const dialog = useCloudPageStore.use.dialog()
   const picBeds = useAppStore.use.picBeds()
@@ -170,6 +170,9 @@ export function CloudPageSaveDialog ({ hasSavedBefore }: { hasSavedBefore: boole
         <DialogHeader className="border-b px-6 pt-6 pb-4">
           <DialogTitle>{t('PICGO_CLOUD_PAGE_SAVE_TITLE', { name: getFileName(dialog.path) })}</DialogTitle>
           <DialogDescription className="break-all">{dialog.path}</DialogDescription>
+          {dialog.boundPage && !dialog.newPage
+            ? <p className="text-sm">{t('PICGO_CLOUD_PAGE_LINKED_TO', { title: dialog.boundPage.title })}</p>
+            : null}
         </DialogHeader>
 
         <ScrollArea className="min-h-0 flex-1">
@@ -332,7 +335,7 @@ export function CloudPageSaveDialog ({ hasSavedBefore }: { hasSavedBefore: boole
                   </div>
                 </div>
               )
-              : hasSavedBefore
+              : dialog.boundPage
                 ? (
                   <label className="flex items-center gap-2 text-sm">
                     <Checkbox

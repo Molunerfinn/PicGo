@@ -95,8 +95,7 @@ function createAppConfig (
       rules: []
     },
     picgoCloud: {
-      pageLocalCopy: true,
-      recentPages: []
+      pageLocalCopy: true
     }
   }
 
@@ -246,8 +245,7 @@ describe('renderer/store settings', () => {
       'settings.picgoCloud.pageLocalCopy': false
     })
     expect(useStore.getState().appConfig?.settings.picgoCloud).toEqual({
-      pageLocalCopy: false,
-      recentPages: []
+      pageLocalCopy: false
     })
   })
 

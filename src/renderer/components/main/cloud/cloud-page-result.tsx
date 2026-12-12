@@ -32,11 +32,12 @@ export function CloudPageResult () {
   const { t } = useTranslation()
   const lastResult = useCloudPageStore.use.lastResult()
   const busyPaths = useCloudPageStore.use.busyPaths()
+  const busyPageIds = useCloudPageStore.use.busyPageIds()
 
   if (!lastResult) return null
 
   const { page, save, path: filePath } = lastResult
-  const isBusy = Boolean(busyPaths[filePath])
+  const isBusy = Boolean(busyPaths[filePath] ?? busyPageIds[page.id])
   const editorUrl = getPageEditorUrl(page)
   const publicUrl = page.online ? page.publicUrl : null
 
@@ -85,7 +86,7 @@ export function CloudPageResult () {
                 size="sm"
                 variant="outline"
                 disabled={isBusy}
-                onClick={() => cloudPageStoreActions.openConfirm(CloudPageConfirmAction.WITHDRAW, filePath, page.title)}
+                onClick={() => cloudPageStoreActions.openFileConfirm(CloudPageConfirmAction.WITHDRAW, filePath, page)}
               >
                 <EyeOffIcon />
                 {t('PICGO_CLOUD_PAGE_WITHDRAW')}
@@ -97,7 +98,7 @@ export function CloudPageResult () {
               <Button
                 size="sm"
                 disabled={isBusy}
-                onClick={() => cloudPageStoreActions.openConfirm(CloudPageConfirmAction.PUBLISH, filePath, page.title)}
+                onClick={() => cloudPageStoreActions.openFileConfirm(CloudPageConfirmAction.PUBLISH, filePath, page)}
               >
                 <SendIcon />
                 {t('PICGO_CLOUD_PAGE_PUBLISH')}

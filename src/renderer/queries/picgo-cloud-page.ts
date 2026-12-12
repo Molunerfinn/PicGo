@@ -1,18 +1,18 @@
-import { useQuery } from '@tanstack/react-query'
-import type { IPicGoCloudPageAccess, IPicGoCloudPageStatusResult } from '#/types/cloudPage'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import {
+  PICGO_CLOUD_PAGE_LIST_LIMIT,
+  type IPicGoCloudPageAccess,
+  type IPicGoCloudPageListResult
+} from '#/types/cloudPage'
 import { cloudPageAdapter } from '@/adapters/cloud-page'
 import { PicGoCloudPageRequestError } from '@/utils/cloud-page-error'
-import {
-  PICGO_CLOUD_PAGE_ACCESS_STALE_TIME_MS,
-  PICGO_CLOUD_PAGE_STATUS_STALE_TIME_MS
-} from '@/utils/consts'
+import { PICGO_CLOUD_PAGE_ACCESS_STALE_TIME_MS } from '@/utils/consts'
 import { rendererQueryClient } from './query-client'
 
 export const PicGoCloudPageQueryKeys = {
-  all: ['picgo-cloud', 'page'] as const,
   access: (user: string) => ['picgo-cloud', 'page', 'access', user] as const,
-  statusAll: ['picgo-cloud', 'page', 'status'] as const,
-  status: (filePath: string) => ['picgo-cloud', 'page', 'status', filePath] as const
+  listAll: ['picgo-cloud', 'page', 'list'] as const,
+  list: (user: string) => ['picgo-cloud', 'page', 'list', user] as const
 }
 
 async function fetchPicGoCloudPageAccess (): Promise<IPicGoCloudPageAccess> {
@@ -23,8 +23,8 @@ async function fetchPicGoCloudPageAccess (): Promise<IPicGoCloudPageAccess> {
   return result.data
 }
 
-async function fetchPicGoCloudPageStatus (filePath: string): Promise<IPicGoCloudPageStatusResult> {
-  const result = await cloudPageAdapter.getStatus(filePath)
+async function fetchPicGoCloudPageList (offset: number): Promise<IPicGoCloudPageListResult> {
+  const result = await cloudPageAdapter.list({ limit: PICGO_CLOUD_PAGE_LIST_LIMIT, offset })
   if (!result.success) {
     throw new PicGoCloudPageRequestError(result.error, result.code)
   }
@@ -42,19 +42,17 @@ export function usePicGoCloudPageAccessQuery (user: string | null | undefined) {
   })
 }
 
-export function usePicGoCloudPageStatusQuery (filePath: string, enabled = true) {
-  return useQuery({
-    queryKey: PicGoCloudPageQueryKeys.status(filePath),
-    queryFn: async () => await fetchPicGoCloudPageStatus(filePath),
-    enabled,
-    retry: false,
-    staleTime: PICGO_CLOUD_PAGE_STATUS_STALE_TIME_MS,
-    refetchOnWindowFocus: false
+/** The account's pages in PicGo Cloud, one request per loaded batch. Nothing about the list is stored locally. */
+export function usePicGoCloudPageListQuery (user: string) {
+  return useInfiniteQuery({
+    queryKey: PicGoCloudPageQueryKeys.list(user),
+    queryFn: async ({ pageParam }) => await fetchPicGoCloudPageList(pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.offset + lastPage.items.length : undefined,
+    retry: false
   })
 }
 
-export async function invalidatePicGoCloudPageStatusQuery (filePath?: string) {
-  await rendererQueryClient.invalidateQueries({
-    queryKey: filePath ? PicGoCloudPageQueryKeys.status(filePath) : PicGoCloudPageQueryKeys.statusAll
-  })
+export async function invalidatePicGoCloudPageListQuery () {
+  await rendererQueryClient.invalidateQueries({ queryKey: PicGoCloudPageQueryKeys.listAll })
 }

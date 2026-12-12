@@ -3,22 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { CircleAlertIcon, TriangleAlertIcon } from 'lucide-react'
 import {
   IPicGoCloudPageStatus,
-  type IPicGoCloudPageInfo,
   type IPicGoCloudPageWarning
 } from '#/types/cloudPage'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
+import type { CloudPageStateFields } from './cloud-page-utils'
 
-export function CloudPageStatusBadges ({
-  page,
-  localChanged = null,
-  draftChanged = false
-}: {
-  page: IPicGoCloudPageInfo
-  localChanged?: boolean | null
-  draftChanged?: boolean
-}) {
+export function CloudPageStatusBadges ({ page }: { page: CloudPageStateFields }) {
   const { t } = useTranslation()
 
   const status = (() => {
@@ -39,12 +31,6 @@ export function CloudPageStatusBadges ({
       <Badge className={status.className}>{status.label}</Badge>
       {page.online && page.hasUnpublishedChanges
         ? <Badge variant="outline">{t('PICGO_CLOUD_PAGE_STATUS_UNPUBLISHED_CHANGES')}</Badge>
-        : null}
-      {localChanged === true
-        ? <Badge variant="outline">{t('PICGO_CLOUD_PAGE_STATUS_LOCAL_CHANGES')}</Badge>
-        : null}
-      {draftChanged
-        ? <Badge variant="outline">{t('PICGO_CLOUD_PAGE_STATUS_EDITED_IN_CLOUD')}</Badge>
         : null}
     </span>
   )

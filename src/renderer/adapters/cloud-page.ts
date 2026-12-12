@@ -1,13 +1,18 @@
 import type {
   IPicGoCloudPageAccess,
+  IPicGoCloudPageByIdResult,
   IPicGoCloudPageChooseFileKind,
+  IPicGoCloudPageListQuery,
+  IPicGoCloudPageListResult,
+  IPicGoCloudPagePublishByIdOptions,
   IPicGoCloudPagePublicationResult,
   IPicGoCloudPagePublishOptions,
   IPicGoCloudPageSaveOptions,
   IPicGoCloudPageSaveResult,
   IPicGoCloudPageScanOptions,
   IPicGoCloudPageScanResult,
-  IPicGoCloudPageStatusResult
+  IPicGoCloudPageStatusResult,
+  IPicGoCloudPageWithdrawByIdOptions
 } from '#/types/cloudPage'
 import { IRPCActionType } from '#/types/enum'
 import { clipboard } from '@/utils/bridge'
@@ -15,6 +20,16 @@ import { invokeRPC, openURL } from '@/utils/dataSender'
 import { PICGO_CLOUD_URL } from './cloud'
 
 export const PICGO_CLOUD_PAGES_URL = `${PICGO_CLOUD_URL}/pages`
+
+/** The page in the PicGo Cloud portal (the editor for Markdown pages). */
+export function getPicGoCloudPagePortalUrl (pageId: string) {
+  return `${PICGO_CLOUD_PAGES_URL}/${encodeURIComponent(pageId)}`
+}
+
+/** Owner-only preview of the page draft. */
+export function getPicGoCloudPagePreviewUrl (pageId: string) {
+  return `${getPicGoCloudPagePortalUrl(pageId)}/preview`
+}
 
 export const cloudPageAdapter = {
   async getAccess () {
@@ -38,8 +53,17 @@ export const cloudPageAdapter = {
   async withdraw (filePath: string) {
     return await invokeRPC<IPicGoCloudPagePublicationResult>(IRPCActionType.PICGO_CLOUD_PAGE_WITHDRAW, filePath)
   },
-  async removeRecent (filePath: string, userId: string) {
-    return await invokeRPC<boolean>(IRPCActionType.PICGO_CLOUD_PAGE_REMOVE_RECENT, filePath, userId)
+  async list (query: IPicGoCloudPageListQuery = {}) {
+    return await invokeRPC<IPicGoCloudPageListResult>(IRPCActionType.PICGO_CLOUD_PAGE_LIST, query)
+  },
+  async bind (filePath: string, pageId: string) {
+    return await invokeRPC<IPicGoCloudPageStatusResult>(IRPCActionType.PICGO_CLOUD_PAGE_BIND, filePath, pageId)
+  },
+  async publishById (pageId: string, options: IPicGoCloudPagePublishByIdOptions = {}) {
+    return await invokeRPC<IPicGoCloudPageByIdResult>(IRPCActionType.PICGO_CLOUD_PAGE_PUBLISH_BY_ID, pageId, options)
+  },
+  async withdrawById (pageId: string, options: IPicGoCloudPageWithdrawByIdOptions = {}) {
+    return await invokeRPC<IPicGoCloudPageByIdResult>(IRPCActionType.PICGO_CLOUD_PAGE_WITHDRAW_BY_ID, pageId, options)
   },
   async showInFolder (filePath: string) {
     return await invokeRPC<void>(IRPCActionType.SHOW_ITEM_IN_FOLDER, filePath)

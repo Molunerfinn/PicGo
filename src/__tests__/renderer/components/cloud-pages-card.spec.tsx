@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import type { IConfig } from 'picgo'
@@ -13,7 +13,8 @@ import {
   IPicGoCloudPageStatus,
   type IPicGoCloudPageInfo,
   type IPicGoCloudPageSaveResult,
-  type IPicGoCloudPageScanResult
+  type IPicGoCloudPageScanResult,
+  type IPicGoCloudPageSummary
 } from '#/types/cloudPage'
 
 vi.mock('react-i18next', () => ({
@@ -31,6 +32,8 @@ vi.mock('sonner', () => ({
 }))
 
 vi.mock('@/adapters/cloud-page', () => ({
+  getPicGoCloudPagePortalUrl: (id: string) => `https://cloud.picgo.app/pages/${id}`,
+  getPicGoCloudPagePreviewUrl: (id: string) => `https://cloud.picgo.app/pages/${id}/preview`,
   cloudPageAdapter: {
     getAccess: vi.fn(),
     chooseFile: vi.fn(),
@@ -39,7 +42,10 @@ vi.mock('@/adapters/cloud-page', () => ({
     getStatus: vi.fn(),
     publish: vi.fn(),
     withdraw: vi.fn(),
-    removeRecent: vi.fn(),
+    list: vi.fn(),
+    bind: vi.fn(),
+    publishById: vi.fn(),
+    withdrawById: vi.fn(),
     showInFolder: vi.fn(),
     copyText: vi.fn(),
     openURL: vi.fn(),
@@ -48,6 +54,7 @@ vi.mock('@/adapters/cloud-page', () => ({
 }))
 
 import { cloudPageAdapter } from '@/adapters/cloud-page'
+import { toast } from 'sonner'
 import { CloudPagesCard } from '@/components/main/cloud/cloud-pages-card'
 import { useAppStore } from '@/store'
 import {
@@ -56,6 +63,7 @@ import {
   useCloudPageStoreBase
 } from '@/store/cloud-page/store'
 import { normalizeAppConfig } from '@/store/utils'
+import { rendererQueryClient } from '@/queries/query-client'
 
 const MD_PATH = '/notes/post.md'
 const picBeds: IPicBedType[] = [{ type: 'github', name: 'GitHub', visible: true }]
@@ -107,10 +115,34 @@ const saveResult: IPicGoCloudPageSaveResult = {
   warnings: []
 }
 
-function setAppConfig (recentPages: unknown[] = []) {
+const cloudPage: IPicGoCloudPageSummary = {
+  id: 'page-1',
+  sourceType: IPicGoCloudPageSourceType.MARKDOWN,
+  title: 'Cloud page',
+  status: IPicGoCloudPageStatus.ONLINE,
+  online: true,
+  hasUnpublishedChanges: true,
+  draftVersion: 3,
+  publicationVersion: 1,
+  publicUrl: 'https://p.picgo.app/u/page-1',
+  updatedAt: '2026-12-12T08:00:00.000Z'
+}
+
+function mockAccess (canPublishById: boolean) {
+  vi.mocked(cloudPageAdapter.getAccess).mockResolvedValue({ success: true, data: { userId: 'user-1', pageAuthoringEnabled: true, canPublishById } })
+}
+
+function mockList (items: IPicGoCloudPageSummary[]) {
+  vi.mocked(cloudPageAdapter.list).mockResolvedValue({
+    success: true,
+    data: { items, total: items.length, hasMore: false, pageLimit: 10, limit: 20, offset: 0 }
+  })
+}
+
+function setAppConfig () {
   const config = {
     picBed: { uploader: 'github', current: 'github' },
-    settings: { picgoCloud: { recentPages } }
+    settings: { picgoCloud: { pageLocalCopy: true } }
   } as unknown as IConfig
   useAppStore.setState((state) => {
     state.appConfig = normalizeAppConfig(config, picBeds)
@@ -119,7 +151,9 @@ function setAppConfig (recentPages: unknown[] = []) {
 }
 
 function renderCard () {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
+  // The app provides `rendererQueryClient`; the Pages actions invalidate the list through it.
+  rendererQueryClient.clear()
+  const client = rendererQueryClient
   return render(
     <QueryClientProvider client={client}>
       <CloudPagesCard user="alice" />
@@ -134,18 +168,18 @@ describe('CloudPagesCard', () => {
       dialog: initialCloudPageDialogState,
       confirm: initialCloudPageConfirmState,
       busyPaths: {},
+      busyPageIds: {},
       lastResult: null
     })
     setAppConfig()
-    vi.mocked(cloudPageAdapter.getAccess).mockResolvedValue({ success: true, data: { userId: 'user-1', pageAuthoringEnabled: true } })
-    vi.mocked(cloudPageAdapter.getStatus).mockResolvedValue({
-      success: true,
-      data: { path: MD_PATH, page: createPage({ status: IPicGoCloudPageStatus.ONLINE, online: true, hasUnpublishedChanges: false }), draftChanged: false, localChanged: true, hasPendingOperation: false }
-    })
+    mockAccess(false)
+    mockList([])
+    // Files are not linked to a page unless a test says so.
+    vi.mocked(cloudPageAdapter.getStatus).mockResolvedValue({ success: false, error: 'not bound', code: IPicGoCloudPageErrorCode.NOT_BOUND })
   })
 
   it('stays hidden for accounts that cannot author pages', async () => {
-    vi.mocked(cloudPageAdapter.getAccess).mockResolvedValue({ success: true, data: { userId: 'user-1', pageAuthoringEnabled: false } })
+    vi.mocked(cloudPageAdapter.getAccess).mockResolvedValue({ success: true, data: { userId: 'user-1', pageAuthoringEnabled: false, canPublishById: true } })
 
     const { container } = renderCard()
 
@@ -162,20 +196,76 @@ describe('CloudPagesCard', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('lists the pages saved on this computer by the current account with their status', async () => {
-    setAppConfig([
-      { path: MD_PATH, userId: 'user-1', pageId: 'page-1', title: 'Hello', sourceType: 'markdown' },
-      { path: '/notes/someone-else.md', userId: 'user-2', pageId: 'page-9', title: 'Other account' }
-    ])
+  it('lists the pages from PicGo Cloud and hides publishing by id until PicGo-Core supports it', async () => {
+    mockList([cloudPage])
 
     renderCard()
 
-    expect(await screen.findByText('PICGO_CLOUD_PAGE_TITLE')).toBeInTheDocument()
-    expect(await screen.findByText('PICGO_CLOUD_PAGE_STATUS_ONLINE')).toBeInTheDocument()
-    expect(screen.getByText('PICGO_CLOUD_PAGE_STATUS_LOCAL_CHANGES')).toBeInTheDocument()
-    expect(screen.queryByText('Other account')).toBeNull()
-    expect(cloudPageAdapter.getStatus).toHaveBeenCalledTimes(1)
-    expect(cloudPageAdapter.getStatus).toHaveBeenCalledWith(MD_PATH)
+    expect(await screen.findByText('Cloud page')).toBeInTheDocument()
+    expect(screen.getByText('PICGO_CLOUD_PAGE_TYPE_MARKDOWN')).toBeInTheDocument()
+    expect(screen.getByText('PICGO_CLOUD_PAGE_STATUS_ONLINE')).toBeInTheDocument()
+    expect(screen.getByText('PICGO_CLOUD_PAGE_STATUS_UNPUBLISHED_CHANGES')).toBeInTheDocument()
+    expect(screen.getByText('PICGO_CLOUD_PAGE_UPDATED_AT')).toBeInTheDocument()
+    expect(screen.getByLabelText('PICGO_CLOUD_PAGE_COPY_PUBLIC_URL')).toBeInTheDocument()
+    expect(screen.queryByLabelText('PICGO_CLOUD_PAGE_PUBLISH')).toBeNull()
+    expect(screen.queryByLabelText('PICGO_CLOUD_PAGE_WITHDRAW')).toBeNull()
+    expect(cloudPageAdapter.list).toHaveBeenCalledTimes(1)
+    expect(cloudPageAdapter.getStatus).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByLabelText('PICGO_CLOUD_PAGE_PREVIEW'))
+    expect(cloudPageAdapter.openURL).toHaveBeenCalledWith('https://cloud.picgo.app/pages/page-1/preview')
+    fireEvent.click(screen.getByLabelText('PICGO_CLOUD_PAGE_OPEN_IN_CLOUD'))
+    expect(cloudPageAdapter.openURL).toHaveBeenCalledWith('https://cloud.picgo.app/pages/page-1')
+  })
+
+  it('publishes a listed page by id with the versions shown in the list', async () => {
+    mockAccess(true)
+    mockList([cloudPage])
+    vi.mocked(cloudPageAdapter.publishById).mockResolvedValue({
+      success: true,
+      data: { page: createPage({ status: IPicGoCloudPageStatus.ONLINE, online: true, hasUnpublishedChanges: false }), cacheWindowSeconds: 60 }
+    })
+
+    renderCard()
+    fireEvent.click(await screen.findByLabelText('PICGO_CLOUD_PAGE_PUBLISH'))
+    const dialog = await screen.findByRole('alertdialog')
+    fireEvent.click(within(dialog).getByText('PICGO_CLOUD_PAGE_PUBLISH'))
+
+    await waitFor(() => expect(cloudPageAdapter.publishById).toHaveBeenCalledWith('page-1', { expectedDraftVersion: 3, expectedPublicationVersion: 1 }))
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('PICGO_CLOUD_PAGE_PUBLISHED'))
+    await waitFor(() => expect(cloudPageAdapter.list).toHaveBeenCalledTimes(2))
+  })
+
+  it('updates a listed page from a local file: links it, then opens the save dialog', async () => {
+    mockList([cloudPage])
+    vi.mocked(cloudPageAdapter.chooseFile).mockResolvedValue({ success: true, data: MD_PATH })
+    vi.mocked(cloudPageAdapter.bind).mockResolvedValue({
+      success: true,
+      data: { path: MD_PATH, page: createPage({ title: 'Cloud page' }), draftChanged: false, localChanged: null, hasPendingOperation: false }
+    })
+    vi.mocked(cloudPageAdapter.scan).mockResolvedValue({ success: true, data: scanResult })
+
+    renderCard()
+    fireEvent.click(await screen.findByLabelText('PICGO_CLOUD_PAGE_UPDATE_FROM_FILE'))
+
+    await waitFor(() => expect(cloudPageAdapter.bind).toHaveBeenCalledWith(MD_PATH, 'page-1'))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('PICGO_CLOUD_PAGE_LINKED_TO')).toBeInTheDocument()
+    expect(within(dialog).getByLabelText('PICGO_CLOUD_PAGE_FIELD_TITLE')).toHaveValue('Cloud page')
+    expect(cloudPageAdapter.getStatus).not.toHaveBeenCalled()
+  })
+
+  it('refuses to update a Markdown page from an HTML file before linking anything', async () => {
+    mockList([cloudPage])
+    vi.mocked(cloudPageAdapter.chooseFile).mockResolvedValue({ success: true, data: '/site/index.html' })
+
+    renderCard()
+    fireEvent.click(await screen.findByLabelText('PICGO_CLOUD_PAGE_UPDATE_FROM_FILE'))
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('PICGO_CLOUD_PAGE_ERROR_SOURCE_TYPE_MISMATCH', expect.objectContaining({
+      action: expect.objectContaining({ label: 'PICGO_CLOUD_PAGE_SAVE_AS_NEW_PAGE' })
+    })))
+    expect(cloudPageAdapter.bind).not.toHaveBeenCalled()
   })
 
   it('confirms the files to upload, then recovers from a draft conflict by replacing the cloud draft', async () => {
@@ -269,7 +359,6 @@ describe('CloudPagesCard', () => {
   })
 
   it('refuses dropped files that are not Markdown or HTML', async () => {
-    const { toast } = await import('sonner')
     renderCard()
     const title = await screen.findByText('PICGO_CLOUD_PAGE_TITLE')
     const card = title.closest('section') as HTMLElement

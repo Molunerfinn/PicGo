@@ -8,6 +8,7 @@ import {
   type IPageInfo,
   type IPageInlineFile,
   type IPageScanWarning,
+  type IPageSummary,
   type IPageUploadProgress
 } from 'picgo'
 import picgo from '@core/picgo'
@@ -22,30 +23,30 @@ import {
   IPicGoCloudPageStatus,
   IPicGoCloudPageUploadStage,
   PICGO_CLOUD_PAGE_COVER_EXTENSIONS,
-  PICGO_CLOUD_PAGE_RECENT_CONFIG_KEY,
-  PICGO_CLOUD_PAGE_RECENT_LIMIT,
+  PICGO_CLOUD_PAGE_LIST_LIMIT,
   PICGO_CLOUD_PAGE_SOURCE_EXTENSIONS,
   type IPicGoCloudPageAccess,
+  type IPicGoCloudPageByIdResult,
   type IPicGoCloudPageFileOutcome,
   type IPicGoCloudPageInfo,
   type IPicGoCloudPageInlineFile,
+  type IPicGoCloudPageListQuery,
+  type IPicGoCloudPageListResult,
   type IPicGoCloudPagePublicationResult,
+  type IPicGoCloudPagePublishByIdOptions,
   type IPicGoCloudPagePublishOptions,
-  type IPicGoCloudPageRecentFile,
   type IPicGoCloudPageSaveOptions,
   type IPicGoCloudPageSaveResult,
   type IPicGoCloudPageScanOptions,
   type IPicGoCloudPageScanResult,
   type IPicGoCloudPageStatusResult,
+  type IPicGoCloudPageSummary,
   type IPicGoCloudPageUploadProgress,
-  type IPicGoCloudPageWarning
+  type IPicGoCloudPageWarning,
+  type IPicGoCloudPageWithdrawByIdOptions
 } from '#/types/cloudPage'
-import {
-  isPicGoCloudPageSourceFile,
-  normalizePicGoCloudPageRecentFiles
-} from '#/utils/cloudPage'
+import { isPicGoCloudPageSourceFile } from '#/utils/cloudPage'
 import { T } from '~/main/i18n'
-import { notifyAppConfigUpdated } from '~/main/utils/appConfigNotifier'
 import { RPCRouter } from '../router'
 import { fail, ok } from '../utils'
 
@@ -53,6 +54,35 @@ const cloudPageRouter = new RPCRouter()
 
 /** Files with a Pages operation in progress, so the same file is never saved or published twice at once. */
 const busyPaths = new Set<string>()
+
+/** Result of `publishPage` / `withdrawPage`; the fields the app reads. */
+interface IPageByIdOperationResult {
+  page: IPageInfo
+  cacheWindowSeconds?: number | null
+}
+
+/**
+ * Publishing and withdrawing by page id (`ctx.cloud.page.publishPage` / `withdrawPage`) arrive in a newer PicGo-Core
+ * than 3.3.0. Both are optional here and only used when the installed PicGo-Core has them.
+ */
+interface IPageByIdOperations {
+  publishPage?: (pageId: string, options?: IPicGoCloudPagePublishByIdOptions) => Promise<IPageByIdOperationResult>
+  withdrawPage?: (pageId: string, options?: IPicGoCloudPageWithdrawByIdOptions) => Promise<IPageByIdOperationResult>
+}
+
+const getPageByIdOperations = (): IPageByIdOperations => {
+  // `getAccess` keeps the type from being all-optional, so the current PageService still type-checks against it.
+  const operations: IPageByIdOperations & Pick<typeof picgo.cloud.page, 'getAccess'> = picgo.cloud.page
+  return operations
+}
+
+const canPublishById = (): boolean => {
+  const operations = getPageByIdOperations()
+  return typeof operations.publishPage === 'function' && typeof operations.withdrawPage === 'function'
+}
+
+/** Pages with a publish or withdraw by id in progress. */
+const busyPageIds = new Set<string>()
 
 const toEnumValue = <E extends string>(values: Record<string, E>, value: unknown, fallback: E): E => {
   return Object.values(values).find(item => item === value) ?? fallback
@@ -92,6 +122,31 @@ const toPageInfo = (page: IPageInfo): IPicGoCloudPageInfo => ({
   publicUrl: page.publicUrl ?? null,
   updatedAt: page.updatedAt ?? null
 })
+
+const toPageSummary = (page: IPageSummary): IPicGoCloudPageSummary => ({
+  id: page.id,
+  sourceType: toEnumValue(IPicGoCloudPageSourceType, page.sourceType, IPicGoCloudPageSourceType.MARKDOWN),
+  title: page.title,
+  status: toEnumValue(IPicGoCloudPageStatus, page.status, IPicGoCloudPageStatus.DRAFT),
+  online: page.online,
+  hasUnpublishedChanges: page.hasUnpublishedChanges,
+  draftVersion: page.draftVersion,
+  publicationVersion: page.publicationVersion,
+  publicUrl: page.publicUrl ?? null,
+  updatedAt: page.updatedAt ?? null
+})
+
+const toStatusResult = (status: Awaited<ReturnType<typeof picgo.cloud.page.getStatus>>): IPicGoCloudPageStatusResult => ({
+  path: status.markdownPath,
+  page: toPageInfo(status.page),
+  draftChanged: status.draftChanged,
+  localChanged: status.localChanged,
+  hasPendingOperation: status.pending !== null
+})
+
+const toPositiveInteger = (value: unknown, fallback: number): number => {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : fallback
+}
 
 const toFileOutcome = (file: IPageFileResult & { url?: string, reason?: string }): IPicGoCloudPageFileOutcome => ({
   path: file.path,
@@ -145,19 +200,34 @@ const withBusyPath = async <T>(filePath: string, run: () => Promise<IRPCResult<T
   }
 }
 
-const readRecentPages = (): IPicGoCloudPageRecentFile[] => {
-  return normalizePicGoCloudPageRecentFiles(picgo.getConfig<unknown>(PICGO_CLOUD_PAGE_RECENT_CONFIG_KEY))
-}
-
-const writeRecentPages = (list: IPicGoCloudPageRecentFile[]): void => {
-  picgo.saveConfig({ [PICGO_CLOUD_PAGE_RECENT_CONFIG_KEY]: list.slice(0, PICGO_CLOUD_PAGE_RECENT_LIMIT) })
-  notifyAppConfigUpdated()
-}
-
-/** Moves the saved file to the top of the "My pages on this computer" list. */
-const rememberRecentPage = (entry: IPicGoCloudPageRecentFile): void => {
-  const rest = readRecentPages().filter(item => !(item.path === entry.path && item.userId === entry.userId))
-  writeRecentPages([entry, ...rest])
+/** Runs a publish or withdraw by page id, unless PicGo-Core lacks it or the page is already busy. */
+const runByIdOperation = async (
+  pageId: unknown,
+  run: (operations: IPageByIdOperations) => Promise<IPageByIdOperationResult | null>,
+  label: string
+): Promise<IRPCResult<IPicGoCloudPageByIdResult>> => {
+  if (typeof pageId !== 'string' || pageId === '') {
+    return appFail(IPicGoCloudPageErrorCode.INVALID_PAGE_ID, T('PICGO_CLOUD_PAGE_ERROR_UNKNOWN'))
+  }
+  if (!canPublishById()) {
+    return appFail(IPicGoCloudPageErrorCode.UNSUPPORTED_OPERATION, T('PICGO_CLOUD_PAGE_ERROR_UNSUPPORTED_OPERATION'))
+  }
+  if (busyPageIds.has(pageId)) {
+    return appFail(IPicGoCloudPageErrorCode.BUSY, T('PICGO_CLOUD_PAGE_ERROR_BUSY'))
+  }
+  busyPageIds.add(pageId)
+  try {
+    const result = await run(getPageByIdOperations())
+    if (!result) {
+      return appFail(IPicGoCloudPageErrorCode.UNSUPPORTED_OPERATION, T('PICGO_CLOUD_PAGE_ERROR_UNSUPPORTED_OPERATION'))
+    }
+    logger.info(`[PicGo Cloud][page][${label}-by-id] ${pageId}`)
+    return ok({ page: toPageInfo(result.page), cacheWindowSeconds: result.cacheWindowSeconds ?? null })
+  } catch (e) {
+    return pageFail(e)
+  } finally {
+    busyPageIds.delete(pageId)
+  }
 }
 
 const getDialogWindow = (sender: Electron.WebContents): BrowserWindow | null => {
@@ -168,7 +238,11 @@ cloudPageRouter
   .add(IRPCActionType.PICGO_CLOUD_PAGE_GET_ACCESS, async () => {
     try {
       const access = await picgo.cloud.page.getAccess()
-      const result: IPicGoCloudPageAccess = { userId: access.userId, pageAuthoringEnabled: access.pageAuthoringEnabled }
+      const result: IPicGoCloudPageAccess = {
+        userId: access.userId,
+        pageAuthoringEnabled: access.pageAuthoringEnabled,
+        canPublishById: canPublishById()
+      }
       return ok(result)
     } catch (e) {
       return pageFail(e)
@@ -248,7 +322,6 @@ cloudPageRouter
       }
       picgo.on(IBuildInEvent.CLOUD_PAGE_UPLOAD_PROGRESS, onProgress)
       try {
-        const access = await picgo.cloud.page.getAccess()
         const title = options.title?.trim() ?? ''
         const cover = typeof options.cover === 'string' ? options.cover.trim() : options.cover
         const saved = await picgo.cloud.page.save(filePath, {
@@ -259,16 +332,6 @@ cloudPageRouter
           replaceCloudDraft: options.replaceCloudDraft === true
         })
         const page = toPageInfo(saved.page)
-        rememberRecentPage({
-          path: saved.markdownPath,
-          userId: access.userId,
-          pageId: page.id,
-          title: page.title,
-          sourceType: page.sourceType,
-          savedAt: new Date().toISOString(),
-          customTitle: title,
-          cover: typeof cover === 'string' ? cover : ''
-        })
         const result: IPicGoCloudPageSaveResult = {
           path: saved.markdownPath,
           page,
@@ -296,15 +359,7 @@ cloudPageRouter
     const filePath = requireSourceFile(rawPath)
     if (!filePath) return unsupportedSource()
     try {
-      const status = await picgo.cloud.page.getStatus(filePath)
-      const result: IPicGoCloudPageStatusResult = {
-        path: status.markdownPath,
-        page: toPageInfo(status.page),
-        draftChanged: status.draftChanged,
-        localChanged: status.localChanged,
-        hasPendingOperation: status.pending !== null
-      }
-      return ok(result)
+      return ok(toStatusResult(await picgo.cloud.page.getStatus(filePath)))
     } catch (e) {
       return pageFail(e)
     }
@@ -347,15 +402,58 @@ cloudPageRouter
       }
     })
   })
-  .add(IRPCActionType.PICGO_CLOUD_PAGE_REMOVE_RECENT, async (args) => {
+  .add(IRPCActionType.PICGO_CLOUD_PAGE_LIST, async (args) => {
     try {
-      const [filePath, userId] = args as [string, string]
-      // Only forgets the entry in the list; the file, its page and its binding are left as they are.
-      writeRecentPages(readRecentPages().filter(item => !(item.path === filePath && item.userId === userId)))
-      return ok(true)
+      const [query] = args as [IPicGoCloudPageListQuery | undefined]
+      const limit = toPositiveInteger(query?.limit, PICGO_CLOUD_PAGE_LIST_LIMIT)
+      const offset = toPositiveInteger(query?.offset, 0)
+      const list = await picgo.cloud.page.list({ limit, offset })
+      const result: IPicGoCloudPageListResult = {
+        items: list.items.map(toPageSummary),
+        total: list.total,
+        hasMore: list.hasMore,
+        pageLimit: list.pageLimit,
+        limit: list.limit,
+        offset: list.offset
+      }
+      return ok(result)
     } catch (e) {
-      return fail(e)
+      return pageFail(e)
     }
+  })
+  .add(IRPCActionType.PICGO_CLOUD_PAGE_BIND, async (args) => {
+    const [rawPath, pageId] = args as [unknown, unknown]
+    const filePath = requireSourceFile(rawPath)
+    if (!filePath) return unsupportedSource()
+    return await withBusyPath(filePath, async () => {
+      try {
+        // Links the local file to an existing cloud page; the next save of the file updates that page.
+        const status = await picgo.cloud.page.bind(filePath, typeof pageId === 'string' ? pageId : '')
+        logger.info(`[PicGo Cloud][page][bind] ${status.page.id}`)
+        return ok(toStatusResult(status))
+      } catch (e) {
+        return pageFail(e)
+      }
+    })
+  })
+  .add(IRPCActionType.PICGO_CLOUD_PAGE_PUBLISH_BY_ID, async (args) => {
+    const [pageId, options] = args as [string, IPicGoCloudPagePublishByIdOptions | undefined]
+    return await runByIdOperation(pageId, async (operations) => {
+      if (!operations.publishPage) return null
+      return await operations.publishPage(pageId, {
+        ...(options?.expectedDraftVersion === undefined ? {} : { expectedDraftVersion: options.expectedDraftVersion }),
+        ...(options?.expectedPublicationVersion === undefined ? {} : { expectedPublicationVersion: options.expectedPublicationVersion })
+      })
+    }, 'publish')
+  })
+  .add(IRPCActionType.PICGO_CLOUD_PAGE_WITHDRAW_BY_ID, async (args) => {
+    const [pageId, options] = args as [string, IPicGoCloudPageWithdrawByIdOptions | undefined]
+    return await runByIdOperation(pageId, async (operations) => {
+      if (!operations.withdrawPage) return null
+      return await operations.withdrawPage(pageId, {
+        ...(options?.expectedPublicationVersion === undefined ? {} : { expectedPublicationVersion: options.expectedPublicationVersion })
+      })
+    }, 'withdraw')
   })
 
 export {

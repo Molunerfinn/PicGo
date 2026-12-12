@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { LoaderCircleIcon } from 'lucide-react'
-import { IPicGoCloudPageErrorCode, type IPicGoCloudPageRecentFile } from '#/types/cloudPage'
-import { cloudPageAdapter } from '@/adapters/cloud-page'
+import { IPicGoCloudPageErrorCode } from '#/types/cloudPage'
+import { cloudPageAdapter, getPicGoCloudPagePortalUrl } from '@/adapters/cloud-page'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -13,7 +13,6 @@ import {
   AlertDialogTitle
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
-import { usePicGoCloudPageStatusQuery } from '@/queries/picgo-cloud-page'
 import {
   CloudPageConfirmAction,
   cloudPageStoreActions,
@@ -21,21 +20,21 @@ import {
 } from '@/store/cloud-page'
 import { resolvePicGoCloudPageErrorMessage } from '@/utils/cloud-page-error'
 import { CloudPageErrorAlert } from './cloud-page-shared'
-import { getPageEditorUrl } from './cloud-page-utils'
 
-export function CloudPageConfirmDialog ({ recentPages }: { recentPages: IPicGoCloudPageRecentFile[] }) {
+export function CloudPageConfirmDialog () {
   const { t } = useTranslation()
   const confirm = useCloudPageStore.use.confirm()
   const isPublish = confirm.action === CloudPageConfirmAction.PUBLISH
+  const isFileMode = confirm.path !== ''
   const error = confirm.error
-  const needsStatus = error?.code === IPicGoCloudPageErrorCode.DRAFT_CONFLICT
-  const { data: status } = usePicGoCloudPageStatusQuery(confirm.path, confirm.open && needsStatus)
-  const editorUrl = status ? getPageEditorUrl(status.page) : null
-  const entry = recentPages.find(item => item.path === confirm.path)
+  const isConflict = error?.code === IPicGoCloudPageErrorCode.DRAFT_CONFLICT
+    || error?.code === IPicGoCloudPageErrorCode.PUBLICATION_CONFLICT
+  // By page id the expected versions came from the list, which is refreshed after a conflict: start again from there.
+  const isStaleListConflict = !isFileMode && isConflict
 
   async function handleRun (ignoreLocalChanges = false) {
-    const result = await cloudPageStoreActions.runConfirm({ ignoreLocalChanges })
-    if (!result) return
+    const page = await cloudPageStoreActions.runConfirm({ ignoreLocalChanges })
+    if (!page) return
     if (isPublish) {
       toast.success(t('PICGO_CLOUD_PAGE_PUBLISHED'))
     } else {
@@ -46,15 +45,11 @@ export function CloudPageConfirmDialog ({ recentPages }: { recentPages: IPicGoCl
   async function handleOpenSaveDialog (replaceCloudDraft: boolean) {
     const filePath = confirm.path
     cloudPageStoreActions.closeConfirm()
-    await cloudPageStoreActions.openSaveDialog(filePath, {
-      title: entry?.customTitle,
-      cover: entry?.cover,
-      replaceCloudDraft
-    })
+    await cloudPageStoreActions.openSaveDialog(filePath, { replaceCloudDraft })
   }
 
   const retryable = error?.code === IPicGoCloudPageErrorCode.OPERATION_PENDING
-    || error?.code === IPicGoCloudPageErrorCode.PUBLICATION_CONFLICT
+    || (isFileMode && error?.code === IPicGoCloudPageErrorCode.PUBLICATION_CONFLICT)
     || error?.code === IPicGoCloudPageErrorCode.BUSY
     || error?.code === IPicGoCloudPageErrorCode.LOCKED
 
@@ -79,8 +74,10 @@ export function CloudPageConfirmDialog ({ recentPages }: { recentPages: IPicGoCl
 
         {error
           ? (
-            <CloudPageErrorAlert message={resolvePicGoCloudPageErrorMessage(t, error)}>
-              {error.code === IPicGoCloudPageErrorCode.LOCAL_CHANGED
+            <CloudPageErrorAlert
+              message={isStaleListConflict ? t('PICGO_CLOUD_PAGE_ERROR_PAGE_CHANGED') : resolvePicGoCloudPageErrorMessage(t, error)}
+            >
+              {isFileMode && error.code === IPicGoCloudPageErrorCode.LOCAL_CHANGED
                 ? (
                   <>
                     <Button size="sm" variant="outline" disabled={confirm.isRunning} onClick={async () => await handleOpenSaveDialog(false)}>
@@ -94,18 +91,16 @@ export function CloudPageConfirmDialog ({ recentPages }: { recentPages: IPicGoCl
                 : null}
               {error.code === IPicGoCloudPageErrorCode.DRAFT_CONFLICT
                 ? (
-                  <>
-                    {editorUrl
-                      ? (
-                        <Button size="sm" variant="outline" onClick={() => cloudPageAdapter.openURL(editorUrl)}>
-                          {t('PICGO_CLOUD_PAGE_EDIT_IN_CLOUD')}
-                        </Button>
-                      )
-                      : null}
-                    <Button size="sm" variant="outline" disabled={confirm.isRunning} onClick={async () => await handleOpenSaveDialog(true)}>
-                      {t('PICGO_CLOUD_PAGE_REPLACE_CLOUD_DRAFT')}
-                    </Button>
-                  </>
+                  <Button size="sm" variant="outline" onClick={() => cloudPageAdapter.openURL(getPicGoCloudPagePortalUrl(confirm.pageId))}>
+                    {t('PICGO_CLOUD_PAGE_OPEN_IN_CLOUD')}
+                  </Button>
+                )
+                : null}
+              {isFileMode && error.code === IPicGoCloudPageErrorCode.DRAFT_CONFLICT
+                ? (
+                  <Button size="sm" variant="outline" disabled={confirm.isRunning} onClick={async () => await handleOpenSaveDialog(true)}>
+                    {t('PICGO_CLOUD_PAGE_REPLACE_CLOUD_DRAFT')}
+                  </Button>
                 )
                 : null}
             </CloudPageErrorAlert>
@@ -116,7 +111,7 @@ export function CloudPageConfirmDialog ({ recentPages }: { recentPages: IPicGoCl
           <AlertDialogCancel disabled={confirm.isRunning}>{t('CANCEL')}</AlertDialogCancel>
           <Button
             variant={isPublish ? 'default' : 'destructive'}
-            disabled={confirm.isRunning}
+            disabled={confirm.isRunning || isStaleListConflict}
             onClick={async (event) => {
               event.preventDefault()
               await handleRun()

@@ -1,20 +1,19 @@
 import {
   IPicGoCloudPageErrorCode,
   IPicGoCloudPageFileStatus,
+  type IPicGoCloudPageByIdResult,
+  type IPicGoCloudPageInfo,
   type IPicGoCloudPagePublicationResult,
   type IPicGoCloudPagePublishOptions,
-  type IPicGoCloudPageRecentFile,
   type IPicGoCloudPageSaveResult,
   type IPicGoCloudPageScanResult,
+  type IPicGoCloudPageSummary,
   type IPicGoCloudPageUploadProgress
 } from '#/types/cloudPage'
+import { getPicGoCloudPageSourceType } from '#/utils/cloudPage'
 import { cloudPageAdapter } from '@/adapters/cloud-page'
-import { invalidatePicGoCloudPageStatusQuery } from '@/queries/picgo-cloud-page'
-import {
-  canReplaceCloudDraft,
-  canSaveAsNewPage,
-  type PicGoCloudPageErrorState
-} from '@/utils/cloud-page-error'
+import { invalidatePicGoCloudPageListQuery } from '@/queries/picgo-cloud-page'
+import type { PicGoCloudPageErrorState } from '@/utils/cloud-page-error'
 import {
   CloudPageBusyAction,
   CloudPageConfirmAction,
@@ -24,31 +23,29 @@ import {
 } from './store'
 
 export interface CloudPageSaveDialogPreset {
-  title?: string
-  cover?: string
   newPage?: boolean
   replaceCloudDraft?: boolean
   error?: PicGoCloudPageErrorState | null
+  /** The page the file was just linked to; when omitted the dialog looks the link up itself. */
+  boundPage?: IPicGoCloudPageInfo | null
 }
 
-export enum CloudPageSyncOutcome {
-  SAVED = 'saved',
-  /** New files need confirmation or the save needs a decision, so the save dialog was opened. */
+export enum CloudPageBindOutcome {
+  /** Linked; the save dialog is open. */
   DIALOG = 'dialog',
   FAILED = 'failed',
   BUSY = 'busy'
 }
 
-export type CloudPageSyncResult =
-  | { outcome: CloudPageSyncOutcome.SAVED, result: IPicGoCloudPageSaveResult }
-  | { outcome: CloudPageSyncOutcome.DIALOG }
-  | { outcome: CloudPageSyncOutcome.BUSY }
-  | { outcome: CloudPageSyncOutcome.FAILED, error: PicGoCloudPageErrorState }
+export type CloudPageBindResult =
+  | { outcome: CloudPageBindOutcome.DIALOG }
+  | { outcome: CloudPageBindOutcome.BUSY }
+  | { outcome: CloudPageBindOutcome.FAILED, error: PicGoCloudPageErrorState }
 
 /** Increases with every dialog scan, so an older scan that finishes late is ignored. */
 let scanSequence = 0
 
-function setBusy (filePath: string, action: CloudPageBusyAction | null) {
+function setBusyPath (filePath: string, action: CloudPageBusyAction | null) {
   useCloudPageStore.setState((state) => {
     if (action) {
       state.busyPaths[filePath] = action
@@ -58,16 +55,30 @@ function setBusy (filePath: string, action: CloudPageBusyAction | null) {
   })
 }
 
-function isBusy (filePath: string) {
+function setBusyPageId (pageId: string, action: CloudPageBusyAction | null) {
+  useCloudPageStore.setState((state) => {
+    if (action) {
+      state.busyPageIds[pageId] = action
+    } else {
+      delete state.busyPageIds[pageId]
+    }
+  })
+}
+
+function isBusyPath (filePath: string) {
   return Boolean(useCloudPageStore.getState().busyPaths[filePath])
+}
+
+function isBusyPageId (pageId: string) {
+  return Boolean(useCloudPageStore.getState().busyPageIds[pageId])
 }
 
 function getReadyFiles (scan: IPicGoCloudPageScanResult) {
   return scan.files.filter(file => file.status === IPicGoCloudPageFileStatus.READY)
 }
 
-async function refreshStatus (...filePaths: string[]) {
-  await Promise.all(Array.from(new Set(filePaths)).map(async filePath => await invalidatePicGoCloudPageStatusQuery(filePath)))
+async function refreshPageList () {
+  await invalidatePicGoCloudPageListQuery()
 }
 
 function rememberSaveResult (result: IPicGoCloudPageSaveResult) {
@@ -76,10 +87,26 @@ function rememberSaveResult (result: IPicGoCloudPageSaveResult) {
   })
 }
 
-function rememberPublicationResult (result: IPicGoCloudPagePublicationResult) {
+function rememberPublicationResult (filePath: string, result: IPicGoCloudPagePublicationResult | IPicGoCloudPageByIdResult) {
   useCloudPageStore.setState((state) => {
-    const previousSave = state.lastResult?.path === result.path ? state.lastResult.save : null
-    state.lastResult = { path: result.path, page: result.page, save: previousSave }
+    // Keep the save summary when the result is about the page of the last saved file.
+    if (state.lastResult && (state.lastResult.path === filePath || state.lastResult.page.id === result.page.id)) {
+      state.lastResult = { ...state.lastResult, page: result.page }
+      return
+    }
+    state.lastResult = filePath ? { path: filePath, page: result.page, save: null } : state.lastResult
+  })
+}
+
+/** Looks up the page an opened file is linked to, and prefills its title so a save keeps it. */
+async function loadDialogBinding (filePath: string) {
+  const status = await cloudPageAdapter.getStatus(filePath)
+  // Not linked (PAGE_NOT_BOUND) or not reachable: the save creates a new page or reports the problem itself.
+  if (!status.success) return
+  useCloudPageStore.setState((state) => {
+    if (!state.dialog.open || state.dialog.path !== filePath || state.dialog.boundPage) return
+    state.dialog.boundPage = status.data.page
+    if (state.dialog.title === '') state.dialog.title = status.data.page.title
   })
 }
 
@@ -92,14 +119,17 @@ export const cloudPageStoreActions = {
         ...initialCloudPageDialogState,
         open: true,
         path: filePath,
-        title: preset.title ?? '',
-        cover: preset.cover ?? '',
+        boundPage: preset.boundPage ?? null,
+        title: preset.boundPage?.title ?? '',
         newPage: preset.newPage ?? false,
         replaceCloudDraft: preset.replaceCloudDraft ?? false,
         saveError: preset.error ?? null
       }
     })
-    await cloudPageStoreActions.scanDialogFile()
+    await Promise.all([
+      cloudPageStoreActions.scanDialogFile(),
+      preset.boundPage === undefined ? loadDialogBinding(filePath) : Promise.resolve()
+    ])
   },
   /** Scans the dialog's file again, e.g. after the cover changed. Only the latest scan is applied. */
   async scanDialogFile () {
@@ -177,7 +207,7 @@ export const cloudPageStoreActions = {
   /** Saves the dialog's file with the approved files. Returns the result, or `null` when it failed or did not run. */
   async submitSaveDialog (): Promise<IPicGoCloudPageSaveResult | null> {
     const { dialog } = useCloudPageStore.getState()
-    if (!dialog.open || !dialog.scan || dialog.isSaving || dialog.isScanning || isBusy(dialog.path)) return null
+    if (!dialog.open || !dialog.scan || dialog.isSaving || dialog.isScanning || isBusyPath(dialog.path)) return null
 
     // The cover was edited after the last scan: show the updated file list for confirmation first.
     if (dialog.cover.trim() !== dialog.scannedCover) {
@@ -192,7 +222,7 @@ export const cloudPageStoreActions = {
       state.dialog.currentProgress = null
       state.dialog.saveError = null
     })
-    setBusy(filePath, CloudPageBusyAction.SAVE)
+    setBusyPath(filePath, CloudPageBusyAction.SAVE)
 
     const cover = dialog.cover.trim()
     const title = dialog.title.trim()
@@ -203,7 +233,7 @@ export const cloudPageStoreActions = {
       newPage: dialog.newPage,
       replaceCloudDraft: dialog.replaceCloudDraft
     })
-    setBusy(filePath, null)
+    setBusyPath(filePath, null)
 
     if (!response.success) {
       useCloudPageStore.setState((state) => {
@@ -211,9 +241,6 @@ export const cloudPageStoreActions = {
         state.dialog.currentProgress = null
         state.dialog.saveError = { code: response.code ?? null, message: response.error }
       })
-      if (response.code === IPicGoCloudPageErrorCode.PUBLICATION_CONFLICT || response.code === IPicGoCloudPageErrorCode.NOT_FOUND) {
-        await refreshStatus(filePath)
-      }
       return null
     }
 
@@ -221,56 +248,51 @@ export const cloudPageStoreActions = {
     useCloudPageStore.setState((state) => {
       state.dialog = initialCloudPageDialogState
     })
-    await refreshStatus(filePath, response.data.path)
+    await refreshPageList()
     return response.data
   },
   /**
-   * Saves a file from "My pages on this computer" again. Files that were never uploaded with the current uploader need
-   * the user's approval, and conflicts need a decision, so both open the save dialog instead.
+   * "Update from local file…": links the chosen file to an existing cloud page, then opens the normal save dialog so
+   * the user confirms the upload. A file of the other source type is refused before anything is linked.
    */
-  async syncRecentPage (entry: IPicGoCloudPageRecentFile): Promise<CloudPageSyncResult> {
-    if (isBusy(entry.path) || useCloudPageStore.getState().dialog.isSaving) return { outcome: CloudPageSyncOutcome.BUSY }
-
-    const preset: CloudPageSaveDialogPreset = { title: entry.customTitle, cover: entry.cover }
-    setBusy(entry.path, CloudPageBusyAction.SCAN)
-    const scanned = await cloudPageAdapter.scan(entry.path, entry.cover ? { cover: entry.cover } : {})
-    if (!scanned.success) {
-      setBusy(entry.path, null)
-      return { outcome: CloudPageSyncOutcome.FAILED, error: { code: scanned.code ?? null, message: scanned.error } }
+  async bindFileToPage (filePath: string, page: IPicGoCloudPageSummary): Promise<CloudPageBindResult> {
+    if (isBusyPageId(page.id) || isBusyPath(filePath) || useCloudPageStore.getState().dialog.isSaving) {
+      return { outcome: CloudPageBindOutcome.BUSY }
+    }
+    if (getPicGoCloudPageSourceType(filePath) !== page.sourceType) {
+      return { outcome: CloudPageBindOutcome.FAILED, error: { code: IPicGoCloudPageErrorCode.SOURCE_TYPE_MISMATCH, message: '' } }
     }
 
-    const readyFiles = getReadyFiles(scanned.data)
-    if (readyFiles.some(file => !file.cachedUrl)) {
-      setBusy(entry.path, null)
-      await cloudPageStoreActions.openSaveDialog(entry.path, preset)
-      return { outcome: CloudPageSyncOutcome.DIALOG }
+    setBusyPageId(page.id, CloudPageBusyAction.BIND)
+    const response = await cloudPageAdapter.bind(filePath, page.id)
+    setBusyPageId(page.id, null)
+
+    if (!response.success) {
+      return { outcome: CloudPageBindOutcome.FAILED, error: { code: response.code ?? null, message: response.error } }
     }
-
-    setBusy(entry.path, CloudPageBusyAction.SAVE)
-    const saved = await cloudPageAdapter.save(entry.path, {
-      approvedFiles: readyFiles.map(file => file.path),
-      ...(entry.cover ? { cover: entry.cover } : {}),
-      ...(entry.customTitle ? { title: entry.customTitle } : {})
-    })
-    setBusy(entry.path, null)
-
-    if (!saved.success) {
-      const error = { code: saved.code ?? null, message: saved.error }
-      if (canSaveAsNewPage(error.code) || canReplaceCloudDraft(error.code)) {
-        await cloudPageStoreActions.openSaveDialog(entry.path, { ...preset, error })
-        return { outcome: CloudPageSyncOutcome.DIALOG }
-      }
-      return { outcome: CloudPageSyncOutcome.FAILED, error }
-    }
-
-    rememberSaveResult(saved.data)
-    await refreshStatus(entry.path, saved.data.path)
-    return { outcome: CloudPageSyncOutcome.SAVED, result: saved.data }
+    await cloudPageStoreActions.openSaveDialog(filePath, { boundPage: response.data.page })
+    return { outcome: CloudPageBindOutcome.DIALOG }
   },
-  openConfirm (action: CloudPageConfirmAction, filePath: string, title: string) {
-    if (isBusy(filePath)) return
+  /** Publish or withdraw the last saved file (by its path). */
+  openFileConfirm (action: CloudPageConfirmAction, filePath: string, page: IPicGoCloudPageInfo) {
+    if (isBusyPath(filePath) || isBusyPageId(page.id)) return
     useCloudPageStore.setState((state) => {
-      state.confirm = { ...initialCloudPageConfirmState, open: true, action, path: filePath, title }
+      state.confirm = { ...initialCloudPageConfirmState, open: true, action, path: filePath, pageId: page.id, title: page.title }
+    })
+  },
+  /** Publish or withdraw a cloud page from the list (by its id). */
+  openPageConfirm (action: CloudPageConfirmAction, page: IPicGoCloudPageSummary) {
+    if (isBusyPageId(page.id)) return
+    useCloudPageStore.setState((state) => {
+      state.confirm = {
+        ...initialCloudPageConfirmState,
+        open: true,
+        action,
+        pageId: page.id,
+        title: page.title,
+        expectedDraftVersion: page.draftVersion,
+        expectedPublicationVersion: page.publicationVersion
+      }
     })
   },
   closeConfirm () {
@@ -279,51 +301,49 @@ export const cloudPageStoreActions = {
       state.confirm = initialCloudPageConfirmState
     })
   },
-  /** Runs the confirmed publish or withdraw. Returns the result, or `null` when it failed or did not run. */
-  async runConfirm (options: IPicGoCloudPagePublishOptions = {}): Promise<IPicGoCloudPagePublicationResult | null> {
+  /** Runs the confirmed publish or withdraw. Returns the new page state, or `null` when it failed or did not run. */
+  async runConfirm (options: IPicGoCloudPagePublishOptions = {}): Promise<IPicGoCloudPageInfo | null> {
     const { confirm } = useCloudPageStore.getState()
-    if (!confirm.open || confirm.isRunning || isBusy(confirm.path)) return null
+    if (!confirm.open || confirm.isRunning || isBusyPageId(confirm.pageId) || (confirm.path && isBusyPath(confirm.path))) return null
 
-    const filePath = confirm.path
     const isPublish = confirm.action === CloudPageConfirmAction.PUBLISH
+    const busyAction = isPublish ? CloudPageBusyAction.PUBLISH : CloudPageBusyAction.WITHDRAW
     useCloudPageStore.setState((state) => {
       state.confirm.isRunning = true
       state.confirm.error = null
     })
-    setBusy(filePath, isPublish ? CloudPageBusyAction.PUBLISH : CloudPageBusyAction.WITHDRAW)
+    setBusyPageId(confirm.pageId, busyAction)
+    if (confirm.path) setBusyPath(confirm.path, busyAction)
 
-    const response = isPublish
-      ? await cloudPageAdapter.publish(filePath, options)
-      : await cloudPageAdapter.withdraw(filePath)
-    setBusy(filePath, null)
+    const expectedPublicationVersion = confirm.expectedPublicationVersion ?? undefined
+    const response = confirm.path
+      ? isPublish
+        ? await cloudPageAdapter.publish(confirm.path, options)
+        : await cloudPageAdapter.withdraw(confirm.path)
+      : isPublish
+        ? await cloudPageAdapter.publishById(confirm.pageId, {
+          expectedDraftVersion: confirm.expectedDraftVersion ?? undefined,
+          expectedPublicationVersion
+        })
+        : await cloudPageAdapter.withdrawById(confirm.pageId, { expectedPublicationVersion })
+
+    setBusyPageId(confirm.pageId, null)
+    if (confirm.path) setBusyPath(confirm.path, null)
 
     if (!response.success) {
       useCloudPageStore.setState((state) => {
         state.confirm.isRunning = false
         state.confirm.error = { code: response.code ?? null, message: response.error }
       })
-      await refreshStatus(filePath)
+      await refreshPageList()
       return null
     }
 
-    rememberPublicationResult(response.data)
+    rememberPublicationResult(confirm.path, response.data)
     useCloudPageStore.setState((state) => {
       state.confirm = initialCloudPageConfirmState
     })
-    await refreshStatus(filePath, response.data.path)
-    return response.data
-  },
-  async removeRecentPage (entry: IPicGoCloudPageRecentFile) {
-    if (isBusy(entry.path)) return false
-    const response = await cloudPageAdapter.removeRecent(entry.path, entry.userId)
-    if (!response.success) {
-      throw new Error(response.error)
-    }
-    useCloudPageStore.setState((state) => {
-      if (state.lastResult?.path === entry.path) {
-        state.lastResult = null
-      }
-    })
-    return true
+    await refreshPageList()
+    return response.data.page
   }
 }

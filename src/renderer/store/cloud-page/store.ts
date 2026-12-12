@@ -13,6 +13,7 @@ import type { PicGoCloudPageErrorState } from '@/utils/cloud-page-error'
 export enum CloudPageBusyAction {
   SCAN = 'scan',
   SAVE = 'save',
+  BIND = 'bind',
   PUBLISH = 'publish',
   WITHDRAW = 'withdraw'
 }
@@ -26,6 +27,8 @@ export interface CloudPageSaveDialogState {
   open: boolean
   path: string
   scan: IPicGoCloudPageScanResult | null
+  /** The cloud page this file is linked to and a save updates; `null` for a file never saved as a page. */
+  boundPage: IPicGoCloudPageInfo | null
   /** Cover the current `scan` was made with. */
   scannedCover: string
   isScanning: boolean
@@ -46,8 +49,13 @@ export interface CloudPageSaveDialogState {
 export interface CloudPageConfirmState {
   open: boolean
   action: CloudPageConfirmAction
+  /** Local file of a path-based publish/withdraw (the last saved file); empty for one by page id. */
   path: string
+  pageId: string
   title: string
+  /** For a publish/withdraw by page id: the versions shown in the list, so a page changed meanwhile is refused. */
+  expectedDraftVersion: number | null
+  expectedPublicationVersion: number | null
   isRunning: boolean
   error: PicGoCloudPageErrorState | null
 }
@@ -64,6 +72,8 @@ export interface CloudPageStoreState {
   confirm: CloudPageConfirmState
   /** Running operation per file path, so actions cannot be triggered twice. */
   busyPaths: Record<string, CloudPageBusyAction>
+  /** Running operation per cloud page id. */
+  busyPageIds: Record<string, CloudPageBusyAction>
   lastResult: CloudPageLastResult | null
 }
 
@@ -71,6 +81,7 @@ export const initialCloudPageDialogState: CloudPageSaveDialogState = {
   open: false,
   path: '',
   scan: null,
+  boundPage: null,
   scannedCover: '',
   isScanning: false,
   scanError: null,
@@ -89,7 +100,10 @@ export const initialCloudPageConfirmState: CloudPageConfirmState = {
   open: false,
   action: CloudPageConfirmAction.PUBLISH,
   path: '',
+  pageId: '',
   title: '',
+  expectedDraftVersion: null,
+  expectedPublicationVersion: null,
   isRunning: false,
   error: null
 }
@@ -98,6 +112,7 @@ const initialCloudPageStoreState: CloudPageStoreState = {
   dialog: initialCloudPageDialogState,
   confirm: initialCloudPageConfirmState,
   busyPaths: {},
+  busyPageIds: {},
   lastResult: null
 }
 

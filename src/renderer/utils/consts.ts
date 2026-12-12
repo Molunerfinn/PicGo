@@ -25,6 +25,5 @@ export const PLUGIN_README_OPENABLE_PROTOCOLS: readonly string[] = ['http:', 'ht
 /** Language codes whose UI is written right-to-left; the document `dir` follows this list. */
 export const RTL_LANGUAGE_CODES: readonly string[] = ['ar', 'fa', 'he', 'ur']
 
-// PicGo Pages: how long the authoring access and a page's status stay fresh before they are fetched again.
+// PicGo Pages: how long the page authoring access stays fresh before it is fetched again.
 export const PICGO_CLOUD_PAGE_ACCESS_STALE_TIME_MS = 5 * 60 * 1000
-export const PICGO_CLOUD_PAGE_STATUS_STALE_TIME_MS = 30 * 1000

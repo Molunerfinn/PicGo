@@ -17,7 +17,7 @@ import { cloudPageStoreActions, useCloudPageStore } from '@/store/cloud-page'
 import { getFilePath } from '@/utils/common'
 import { CloudCardShell } from './cloud-card-shell'
 import { CloudPageConfirmDialog } from './cloud-page-confirm-dialog'
-import { CloudPageRecentList } from './cloud-page-recent-list'
+import { CloudPageList } from './cloud-page-list'
 import { CloudPageResult } from './cloud-page-result'
 import { CloudPageSaveDialog } from './cloud-page-save-dialog'
 
@@ -29,10 +29,10 @@ export function CloudPagesCard ({ user }: { user: string }) {
 
   if (!access?.pageAuthoringEnabled) return null
 
-  return <CloudPagesCardBody userId={access.userId} />
+  return <CloudPagesCardBody user={user} canPublishById={access.canPublishById} />
 }
 
-function CloudPagesCardBody ({ userId }: { userId: string }) {
+function CloudPagesCardBody ({ user, canPublishById }: { user: string, canPublishById: boolean }) {
   const { t } = useTranslation()
   const appConfig = useAppStore.use.appConfig()
   const dialog = useCloudPageStore.use.dialog()
@@ -40,9 +40,7 @@ function CloudPagesCardBody ({ userId }: { userId: string }) {
   const [isLocalCopyUpdating, setIsLocalCopyUpdating] = useState(false)
 
   const pageLocalCopy = appConfig?.settings.picgoCloud.pageLocalCopy ?? true
-  const recentPages = (appConfig?.settings.picgoCloud.recentPages ?? []).filter(entry => entry.userId === userId)
   const isDialogBusy = dialog.open && (dialog.isScanning || dialog.isSaving)
-  const hasSavedBefore = recentPages.some(entry => entry.path === dialog.path || entry.path === dialog.scan?.path)
 
   useIPCOn(IRPCActionType.PICGO_CLOUD_PAGE_UPLOAD_PROGRESS, cloudPageStoreActions.applyUploadProgress)
 
@@ -51,8 +49,7 @@ function CloudPagesCardBody ({ userId }: { userId: string }) {
       toast.error(t('PICGO_CLOUD_PAGE_ERROR_UNSUPPORTED_SOURCE'))
       return
     }
-    const entry = recentPages.find(item => item.path === filePath)
-    await cloudPageStoreActions.openSaveDialog(filePath, { title: entry?.customTitle, cover: entry?.cover })
+    await cloudPageStoreActions.openSaveDialog(filePath)
   }
 
   async function handleChooseFile () {
@@ -144,11 +141,11 @@ function CloudPagesCardBody ({ userId }: { userId: string }) {
 
         <Separator />
 
-        <CloudPageRecentList entries={recentPages} />
+        <CloudPageList user={user} canPublishById={canPublishById} />
       </CloudCardShell>
 
-      <CloudPageSaveDialog hasSavedBefore={hasSavedBefore} />
-      <CloudPageConfirmDialog recentPages={recentPages} />
+      <CloudPageSaveDialog />
+      <CloudPageConfirmDialog />
     </>
   )
 }

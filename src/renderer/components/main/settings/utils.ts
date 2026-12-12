@@ -1,7 +1,6 @@
 import type { ProviderUploaderSummary } from "@/components/main/providers/types"
 import type { ValueOf } from "@/types/utils"
 import { IPasteStyle, IStartupMode } from "~/universal/types/enum"
-import type { IPicGoCloudPageRecentFile } from "#/types/cloudPage"
 
 export const SettingsSectionIdValues = {
   General: "general",
@@ -81,8 +80,6 @@ export interface SettingsUrlRewriteConfig {
 export interface SettingsPicGoCloudConfig {
   // Write `<name>.picgo.md` / `<name>.picgo.html` with the uploaded links next to a file saved as a page.
   pageLocalCopy: boolean
-  // Files saved as pages on this computer, newest first. Written by the main process after each save.
-  recentPages: IPicGoCloudPageRecentFile[]
 }
 
 export interface SettingsConfigState {
@@ -358,7 +355,6 @@ export const defaultSettingsConfig: SettingsConfigState = {
   },
   picgoCloud: {
     pageLocalCopy: true,
-    recentPages: [],
   },
 }
 

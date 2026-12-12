@@ -121,8 +121,7 @@ function resetStores () {
           rules: []
         },
         picgoCloud: {
-          pageLocalCopy: true,
-          recentPages: []
+          pageLocalCopy: true
         }
       },
       picgoPlugins: {},

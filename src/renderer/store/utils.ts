@@ -22,7 +22,6 @@ import {
 } from '@/utils/consts'
 import { AlbumViewMode, type AlbumViewMode as AlbumViewModeType } from '@/components/main/album/utils'
 import { IPasteStyle, IStartupMode } from '~/universal/types/enum'
-import { normalizePicGoCloudPageRecentFiles } from '#/utils/cloudPage'
 
 function isRecord (value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -301,8 +300,7 @@ export function normalizeSettingsConfig (
       pageLocalCopy: normalizeBoolean(
         rawPicGoCloud.pageLocalCopy,
         defaultSettingsConfig.picgoCloud.pageLocalCopy
-      ),
-      recentPages: normalizePicGoCloudPageRecentFiles(rawPicGoCloud.recentPages)
+      )
     }
   }
 }

@@ -73,7 +73,9 @@ export enum IPicGoCloudPageErrorCode {
   /** App only: another Pages operation on the same file is still running. */
   BUSY = 'PAGE_BUSY',
   /** App only: the file is not a Markdown or HTML file. */
-  UNSUPPORTED_SOURCE = 'PAGE_UNSUPPORTED_SOURCE'
+  UNSUPPORTED_SOURCE = 'PAGE_UNSUPPORTED_SOURCE',
+  /** App only: the installed PicGo-Core cannot do this yet (e.g. publish by page id). */
+  UNSUPPORTED_OPERATION = 'PAGE_UNSUPPORTED_OPERATION'
 }
 
 /** Extensions (lower case, with the dot) of the files that can be saved as a page. */
@@ -82,15 +84,16 @@ export const PICGO_CLOUD_PAGE_SOURCE_EXTENSIONS: readonly string[] = ['.md', '.m
 /** Extensions (without the dot) offered by the cover picker. */
 export const PICGO_CLOUD_PAGE_COVER_EXTENSIONS: readonly string[] = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'svg']
 
-/** Maximum number of entries kept in `settings.picgoCloud.recentPages`. */
-export const PICGO_CLOUD_PAGE_RECENT_LIMIT = 20
+/** Pages fetched per request of the cloud page list. */
+export const PICGO_CLOUD_PAGE_LIST_LIMIT = 20
 
 export const PICGO_CLOUD_PAGE_LOCAL_COPY_CONFIG_KEY = 'settings.picgoCloud.pageLocalCopy'
-export const PICGO_CLOUD_PAGE_RECENT_CONFIG_KEY = 'settings.picgoCloud.recentPages'
 
 export interface IPicGoCloudPageAccess {
   userId: string
   pageAuthoringEnabled: boolean
+  /** The installed PicGo-Core can publish and withdraw a page by its id (`publishPage` / `withdrawPage`). */
+  canPublishById: boolean
 }
 
 export interface IPicGoCloudPageWarning {
@@ -147,6 +150,37 @@ export interface IPicGoCloudPageScanResult {
   coverUrl: string | null
   uploader: IPicGoCloudPageUploader
   warnings: IPicGoCloudPageWarning[]
+}
+
+/** A page as listed by `ctx.cloud.page.list()`. */
+export interface IPicGoCloudPageSummary {
+  id: string
+  sourceType: IPicGoCloudPageSourceType
+  title: string
+  status: IPicGoCloudPageStatus
+  online: boolean
+  /** The saved draft differs from the published version. */
+  hasUnpublishedChanges: boolean
+  draftVersion: number
+  publicationVersion: number
+  /** Public address, once published. */
+  publicUrl: string | null
+  updatedAt: string | null
+}
+
+export interface IPicGoCloudPageListQuery {
+  limit?: number
+  offset?: number
+}
+
+export interface IPicGoCloudPageListResult {
+  items: IPicGoCloudPageSummary[]
+  total: number
+  hasMore: boolean
+  /** Page count limit of the plan, when known. */
+  pageLimit: number | null
+  limit: number
+  offset: number
 }
 
 export interface IPicGoCloudPageInfo {
@@ -243,18 +277,19 @@ export interface IPicGoCloudPagePublishOptions {
   ignoreLocalChanges?: boolean
 }
 
-/** One entry of `settings.picgoCloud.recentPages`: a local file saved as a page on this computer. */
-export interface IPicGoCloudPageRecentFile {
-  path: string
-  /** PicGo Cloud account the file was saved with; pages are bound per account. */
-  userId: string
-  pageId: string
-  title: string
-  sourceType: IPicGoCloudPageSourceType
-  /** ISO time of the last save. */
-  savedAt: string
-  /** Title typed by the user, reused when syncing; empty to use the title from the file. */
-  customTitle: string
-  /** Cover (URL or local path) chosen by the user, reused when syncing; empty for none. */
-  cover: string
+export interface IPicGoCloudPagePublishByIdOptions {
+  /** Publish only if the cloud draft still has this version. */
+  expectedDraftVersion?: number
+  /** Publish only if the publication state still has this version. */
+  expectedPublicationVersion?: number
+}
+
+export interface IPicGoCloudPageWithdrawByIdOptions {
+  expectedPublicationVersion?: number
+}
+
+/** Result of publishing or withdrawing a page by its id. */
+export interface IPicGoCloudPageByIdResult {
+  page: IPicGoCloudPageInfo
+  cacheWindowSeconds: number | null
 }
