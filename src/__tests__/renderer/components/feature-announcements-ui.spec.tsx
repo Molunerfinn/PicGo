@@ -41,9 +41,7 @@ vi.mock('@/adapters/cloud', () => ({
 }))
 
 vi.mock('@/adapters/cloud-page', () => ({
-  cloudPageAdapter: {
-    getAccess: vi.fn()
-  }
+  cloudPageAdapter: {}
 }))
 
 vi.mock('@/adapters/announcements', () => ({
@@ -55,7 +53,6 @@ vi.mock('@/adapters/announcements', () => ({
 
 import { announcementsAdapter } from '@/adapters/announcements'
 import { cloudAdapter } from '@/adapters/cloud'
-import { cloudPageAdapter } from '@/adapters/cloud-page'
 import { CloudLoginFeaturesCard } from '@/components/main/cloud/cloud-login-features-card'
 import { PicGoAppSidebar } from '@/components/main/layout/picgo-app-sidebar'
 import { SidebarProvider } from '@/components/ui/sidebar'
@@ -140,43 +137,22 @@ describe('PicGo Pages sidebar red dot & logged-out Pages intro', () => {
     expect(container.querySelector('[data-slot="announcement-dot"]')).toBeNull()
   })
 
-  it('shows the red dot for logged-in users WITH Pages access and hides it WITHOUT access (Option A)', async () => {
+  it('shows the red dot for logged-in users on any plan', async () => {
     vi.mocked(cloudAdapter.getUserInfo).mockResolvedValue({
       success: true,
       data: { user: 'alice', plan: UserPlanLevel.Free }
     })
-    vi.mocked(cloudPageAdapter.getAccess).mockResolvedValue({
-      success: true,
-      data: { userId: 'u-1', pageAuthoringEnabled: true }
-    })
 
-    const { container, unmount } = renderSidebar(true)
+    const { container } = renderSidebar(true)
     await waitFor(() => {
       expect(container.querySelector('[data-slot="announcement-dot"]')).not.toBeNull()
     })
-    unmount()
-
-    rendererQueryClient.clear()
-    vi.mocked(cloudPageAdapter.getAccess).mockResolvedValue({
-      success: true,
-      data: { userId: 'u-2', pageAuthoringEnabled: false }
-    })
-
-    const { container: noAccessContainer } = renderSidebar(true)
-    await waitFor(() => {
-      expect(cloudPageAdapter.getAccess).toHaveBeenCalledTimes(2)
-    })
-    expect(noAccessContainer.querySelector('[data-slot="announcement-dot"]')).toBeNull()
   })
 
   it('hides the red dot once dismissed or superseded', async () => {
     vi.mocked(cloudAdapter.getUserInfo).mockResolvedValue({
       success: true,
       data: { user: 'alice', plan: UserPlanLevel.Pro }
-    })
-    vi.mocked(cloudPageAdapter.getAccess).mockResolvedValue({
-      success: true,
-      data: { userId: 'u-1', pageAuthoringEnabled: true }
     })
     hydrateAnnouncementState({
       ...createDefaultPicGoLocalState(),
@@ -191,7 +167,7 @@ describe('PicGo Pages sidebar red dot & logged-out Pages intro', () => {
 
     const { container } = renderSidebar(true)
     await waitFor(() => {
-      expect(cloudPageAdapter.getAccess).toHaveBeenCalled()
+      expect(cloudAdapter.getUserInfo).toHaveBeenCalled()
     })
     expect(container.querySelector('[data-slot="announcement-dot"]')).toBeNull()
   })

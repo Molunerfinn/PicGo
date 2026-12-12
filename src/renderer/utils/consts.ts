@@ -26,7 +26,6 @@ export const PLUGIN_README_OPENABLE_PROTOCOLS: readonly string[] = ['http:', 'ht
 export const RTL_LANGUAGE_CODES: readonly string[] = ['ar', 'fa', 'he', 'ur']
 
 // PicGo Pages: how long the page authoring access stays fresh before it is fetched again.
-export const PICGO_CLOUD_PAGE_ACCESS_STALE_TIME_MS = 5 * 60 * 1000
 
 // Feature announcements & onboarding timings
 export const ANNOUNCEMENT_SCROLL_SETTLE_DELAY_MS = 120

@@ -20,11 +20,6 @@ export enum AnnouncementNavTarget {
   SETTINGS = 'settings'
 }
 
-export enum AnnouncementCapability {
-  CLOUD_PAGES_AUTHORING = 'cloud.pagesAuthoring',
-  CLOUD_PAID_PLAN = 'cloud.paidPlan'
-}
-
 export enum AnnouncementDismissalRule {
   /** Dot clears on first visit to target route; badge & coachmark clear on explicit dismiss or interaction. */
   DOT_ON_VISIT_BADGE_ON_DISMISS = 'dot_on_visit_badge_on_dismiss',
@@ -112,8 +107,6 @@ export interface IAnnouncementStageBehavior {
   showNewBadge: boolean
   /** Show a non-blocking coachmark popover anchored to `targetSectionId`. */
   showCoachmark: boolean
-  /** Optional capability required specifically in this stage (deferred when absent). */
-  requiresCapability?: AnnouncementCapability
 }
 
 export interface IFeatureAnnouncement {

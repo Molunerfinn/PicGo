@@ -731,7 +731,6 @@ PICGO_CLOUD_PAGE_ANNOUNCEMENT_TOOLTIP: "新機能：Markdown や HTML を Web �
 PICGO_CLOUD_PAGE_COACHMARK_TITLE: "PicGo Pages が登場"
 PICGO_CLOUD_PAGE_COACHMARK_DESC: "ローカルの Markdown または HTML ファイルをここにドロップすると、ローカル画像を自動アップロードして共有可能な Web リンクを作成します。"
 PICGO_CLOUD_PAGE_ARRIVAL_SR_ANNOUNCEMENT: "新機能：PicGo Pages。Markdown または HTML ファイルをドロップして Web ページとして公開できます。"
-PICGO_CLOUD_PAGE_ROLLOUT_TOAST: "PicGo Pages は段階的に提供中です。このアカウントではまだ有効になっていません。"
 PICGO_CLOUD_LOGIN_EYEBROW: "PicGo 認証"
 PICGO_CLOUD_LOGIN_FEATURES_HEADING: "画像・設定・ページをひとつのクラウドに"
 PICGO_CLOUD_LOGIN_FEATURES_SUBTITLE: "500 MB の無料ストレージから始めて、必要に応じていつでもアップグレード。"

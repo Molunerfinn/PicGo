@@ -1,7 +1,6 @@
 import semver from 'semver'
 import {
   AnnouncementAudience,
-  AnnouncementCapability,
   AnnouncementDismissalRule,
   AnnouncementStage,
   type IAnnouncementStageBehavior,
@@ -10,12 +9,9 @@ import {
   type ISupersededAnnouncementUpdate
 } from '#/types/appState'
 
-export type AnnouncementCapabilities = Partial<Record<AnnouncementCapability, boolean | undefined>>
-
 export interface AnnouncementEvaluationContext {
   appVersion: string
   isLoggedIn: boolean
-  capabilities: AnnouncementCapabilities
 }
 
 export interface ActiveAnnouncementState {
@@ -177,11 +173,6 @@ export function selectActiveAnnouncement (
 
   const stage = getAnnouncementStageBehavior(newest, context.isLoggedIn)
   if (!stage) return null
-
-  // Option A: if the current stage requires a capability (e.g. Pages authoring), defer silently until true.
-  if (stage.requiresCapability && context.capabilities[stage.requiresCapability] !== true) {
-    return null
-  }
 
   const stageKey = context.isLoggedIn ? AnnouncementStage.LOGGED_IN : AnnouncementStage.LOGGED_OUT
   const hasSeenStage = Boolean(entry?.stagesSeen?.[stageKey])

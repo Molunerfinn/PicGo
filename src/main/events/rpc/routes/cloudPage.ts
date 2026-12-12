@@ -29,7 +29,6 @@ import {
   PICGO_CLOUD_PAGE_LIST_LIMIT,
   PICGO_CLOUD_PAGE_SEARCH_MAX_LENGTH,
   PICGO_CLOUD_PAGE_SOURCE_EXTENSIONS,
-  type IPicGoCloudPageAccess,
   type IPicGoCloudPageByIdResult,
   type IPicGoCloudPageFileOutcome,
   type IPicGoCloudPageInfo,
@@ -207,18 +206,6 @@ const getDialogWindow = (sender: Electron.WebContents): BrowserWindow | null => 
 }
 
 cloudPageRouter
-  .add(IRPCActionType.PICGO_CLOUD_PAGE_GET_ACCESS, async () => {
-    try {
-      const access = await picgo.cloud.page.getAccess()
-      const result: IPicGoCloudPageAccess = {
-        userId: access.userId,
-        pageAuthoringEnabled: access.pageAuthoringEnabled
-      }
-      return ok(result)
-    } catch (e) {
-      return pageFail(e)
-    }
-  })
   .add(IRPCActionType.PICGO_CLOUD_PAGE_CHOOSE_FILE, async (args, event) => {
     try {
       const [kind] = args as [IPicGoCloudPageChooseFileKind | undefined]

@@ -52,7 +52,6 @@ vi.mock('@/adapters/cloud-page', () => ({
   getPicGoCloudPagePortalUrl: (id: string) => `https://cloud.picgo.app/pages/${id}`,
   getPicGoCloudPagePreviewUrl: (id: string) => `https://cloud.picgo.app/pages/${id}/preview`,
   cloudPageAdapter: {
-    getAccess: vi.fn(),
     chooseFile: vi.fn().mockResolvedValue({ success: true, data: null, error: '' }),
     list: vi.fn().mockResolvedValue({
       success: true,
@@ -72,10 +71,8 @@ vi.mock('@/adapters/announcements', () => ({
 
 import { announcementsAdapter } from '@/adapters/announcements'
 import { cloudAdapter } from '@/adapters/cloud'
-import { cloudPageAdapter } from '@/adapters/cloud-page'
 import { CloudPagesCard } from '@/components/main/cloud/cloud-pages-card'
 import { PicGoCloudQueryKeys } from '@/queries/picgo-cloud'
-import { PicGoCloudPageQueryKeys } from '@/queries/picgo-cloud-page'
 import { rendererQueryClient } from '@/queries/query-client'
 import { useAnnouncementStoreBase, useCloudStoreBase } from '@/store'
 import {
@@ -114,10 +111,6 @@ function seedLoggedInQueries () {
     user: 'alice',
     plan: UserPlanLevel.Pro
   })
-  rendererQueryClient.setQueryData(PicGoCloudPageQueryKeys.access('alice'), {
-    userId: 'u-1',
-    pageAuthoringEnabled: true
-  })
 }
 
 function hydrateState (localState: IPicGoLocalState) {
@@ -154,10 +147,6 @@ describe('CloudPagesCard onboarding scroll, highlight, and coachmark', () => {
     vi.mocked(cloudAdapter.getUserInfo).mockResolvedValue({
       success: true,
       data: { user: 'alice', plan: UserPlanLevel.Pro }
-    })
-    vi.mocked(cloudPageAdapter.getAccess).mockResolvedValue({
-      success: true,
-      data: { userId: 'u-1', pageAuthoringEnabled: true }
     })
     vi.mocked(announcementsAdapter.patchAnnouncementState).mockImplementation(async () => ({
       success: true,

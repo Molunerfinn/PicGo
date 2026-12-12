@@ -1,9 +1,6 @@
 import { useEffect } from 'react'
 import pkg from 'root/package.json'
-import {
-  AnnouncementCapability,
-  type AnnouncementNavTarget
-} from '#/types/appState'
+import type { AnnouncementNavTarget } from '#/types/appState'
 import { FEATURE_ANNOUNCEMENTS } from '#/announcements/registry'
 import {
   findSupersededAnnouncementUpdates,
@@ -11,15 +8,13 @@ import {
   type ActiveAnnouncementState
 } from '#/announcements/evaluate'
 import { usePicGoCloudUserInfo } from '@/queries/picgo-cloud'
-import { usePicGoCloudPageAccessQuery } from '@/queries/picgo-cloud-page'
 import { announcementStoreActions, useAnnouncementStore } from '@/store'
 
 export function useActiveAnnouncement (): ActiveAnnouncementState | null {
   const localState = useAnnouncementStore.use.localState()
   const hasHydrated = useAnnouncementStore.use.hasHydrated()
-  const { userInfo, isPaid, isFetched: isUserInfoFetched } = usePicGoCloudUserInfo()
+  const { userInfo, isFetched: isUserInfoFetched } = usePicGoCloudUserInfo()
   const cloudUser = userInfo?.user ?? null
-  const { data: pageAccess } = usePicGoCloudPageAccessQuery(cloudUser)
 
   const appVersion = pkg.version
   const isAuthResolved = isUserInfoFetched || userInfo !== undefined
@@ -45,11 +40,7 @@ export function useActiveAnnouncement (): ActiveAnnouncementState | null {
 
   return selectActiveAnnouncement(FEATURE_ANNOUNCEMENTS, localState, {
     appVersion,
-    isLoggedIn,
-    capabilities: {
-      [AnnouncementCapability.CLOUD_PAGES_AUTHORING]: pageAccess?.pageAuthoringEnabled,
-      [AnnouncementCapability.CLOUD_PAID_PLAN]: isPaid
-    }
+    isLoggedIn
   })
 }
 

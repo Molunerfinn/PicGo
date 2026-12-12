@@ -19,7 +19,6 @@ import { useAnnouncementById } from '@/hooks/use-feature-announcements'
 import { useIPCOn } from '@/hooks/useIPC'
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion'
 import { cn } from '@/lib/utils'
-import { usePicGoCloudPageAccessQuery } from '@/queries/picgo-cloud-page'
 import { announcementStoreActions, settingsStoreActions, useAppStore, useCloudStore } from '@/store'
 import { cloudPageStoreActions, useCloudPageStore } from '@/store/cloud-page'
 import { getFilePath } from '@/utils/common'
@@ -38,23 +37,9 @@ import { CloudPageSaveDialog } from './cloud-page-save-dialog'
 const MANUAL_SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '])
 
 /**
- * PicGo Pages: save a local Markdown or HTML file as a PicGo Cloud page. Shown only to accounts that can author pages.
+ * PicGo Pages: save a local Markdown or HTML file as a PicGo Cloud page.
  */
 export function CloudPagesCard ({
-  user,
-  scrollContainerRef
-}: {
-  user: string
-  scrollContainerRef?: RefObject<HTMLDivElement | null>
-}) {
-  const { data: access } = usePicGoCloudPageAccessQuery(user)
-
-  if (!access?.pageAuthoringEnabled) return null
-
-  return <CloudPagesCardBody user={user} scrollContainerRef={scrollContainerRef} />
-}
-
-function CloudPagesCardBody ({
   user,
   scrollContainerRef
 }: {

@@ -731,7 +731,6 @@ PICGO_CLOUD_PAGE_ANNOUNCEMENT_TOOLTIP: "New: Publish Markdown & HTML as web page
 PICGO_CLOUD_PAGE_COACHMARK_TITLE: "Meet PicGo Pages"
 PICGO_CLOUD_PAGE_COACHMARK_DESC: "Drop a local Markdown or HTML file here — PicGo uploads its local images automatically and gives you a shareable web link."
 PICGO_CLOUD_PAGE_ARRIVAL_SR_ANNOUNCEMENT: "New feature: PicGo Pages. Drop a Markdown or HTML file to publish it as a web page."
-PICGO_CLOUD_PAGE_ROLLOUT_TOAST: "PicGo Pages is rolling out gradually and isn't enabled for this account yet."
 PICGO_CLOUD_LOGIN_EYEBROW: "PicGo Auth"
 PICGO_CLOUD_LOGIN_FEATURES_HEADING: "One cloud for images, configs & pages"
 PICGO_CLOUD_LOGIN_FEATURES_SUBTITLE: "Start free with 500 MB storage and upgrade anytime as you grow."

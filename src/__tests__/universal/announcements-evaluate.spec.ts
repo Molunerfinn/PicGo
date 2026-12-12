@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   AnnouncementAudience,
-  AnnouncementCapability,
   AnnouncementDismissalReason,
   AnnouncementDismissalRule,
   AnnouncementNavTarget,
@@ -60,8 +59,7 @@ describe('feature announcements registry & evaluation', () => {
     const state = createDefaultPicGoLocalState()
     const active = selectActiveAnnouncement(FEATURE_ANNOUNCEMENTS, state, {
       appVersion: '3.0.5',
-      isLoggedIn: false,
-      capabilities: {}
+      isLoggedIn: false
     })
 
     expect(active).not.toBeNull()
@@ -87,51 +85,19 @@ describe('feature announcements registry & evaluation', () => {
 
     const loggedOutActive = selectActiveAnnouncement(FEATURE_ANNOUNCEMENTS, state, {
       appVersion: '3.0.5',
-      isLoggedIn: false,
-      capabilities: {}
+      isLoggedIn: false
     })
     expect(loggedOutActive?.showDot).toBe(false)
     expect(loggedOutActive?.showNewBadge).toBe(true)
 
     const loggedInActive = selectActiveAnnouncement(FEATURE_ANNOUNCEMENTS, state, {
       appVersion: '3.0.5',
-      isLoggedIn: true,
-      capabilities: {
-        [AnnouncementCapability.CLOUD_PAGES_AUTHORING]: true
-      }
+      isLoggedIn: true
     })
     expect(loggedInActive?.stageKey).toBe(AnnouncementStage.LOGGED_IN)
     expect(loggedInActive?.showDot).toBe(true)
     expect(loggedInActive?.shouldScroll).toBe(true)
     expect(loggedInActive?.showCoachmark).toBe(true)
-  })
-
-  it('defers logged-in Pages announcement while account lacks authoring access (Option A)', () => {
-    const state = createDefaultPicGoLocalState()
-
-    expect(selectActiveAnnouncement(FEATURE_ANNOUNCEMENTS, state, {
-      appVersion: '3.0.5',
-      isLoggedIn: true,
-      capabilities: {
-        [AnnouncementCapability.CLOUD_PAGES_AUTHORING]: false
-      }
-    })).toBeNull()
-
-    expect(selectActiveAnnouncement(FEATURE_ANNOUNCEMENTS, state, {
-      appVersion: '3.0.5',
-      isLoggedIn: true,
-      capabilities: {}
-    })).toBeNull()
-
-    const unlocked = selectActiveAnnouncement(FEATURE_ANNOUNCEMENTS, state, {
-      appVersion: '3.0.5',
-      isLoggedIn: true,
-      capabilities: {
-        [AnnouncementCapability.CLOUD_PAGES_AUTHORING]: true
-      }
-    })
-    expect(unlocked?.showDot).toBe(true)
-    expect(unlocked?.shouldScroll).toBe(true)
   })
 
   it('retires logged-in New badge on second visit after seen or explicit dismissal', () => {
@@ -148,8 +114,7 @@ describe('feature announcements registry & evaluation', () => {
 
     const firstReturn = selectActiveAnnouncement(FEATURE_ANNOUNCEMENTS, seenOnce, {
       appVersion: '3.0.5',
-      isLoggedIn: true,
-      capabilities: { [AnnouncementCapability.CLOUD_PAGES_AUTHORING]: true }
+      isLoggedIn: true
     })
     expect(firstReturn?.showDot).toBe(false)
     expect(firstReturn?.shouldScroll).toBe(false)
@@ -159,8 +124,7 @@ describe('feature announcements registry & evaluation', () => {
     seenOnce.announcements[PICGO_PAGES_ANNOUNCEMENT_ID].visitCountAfterSeen = 1
     const secondReturn = selectActiveAnnouncement(FEATURE_ANNOUNCEMENTS, seenOnce, {
       appVersion: '3.0.5',
-      isLoggedIn: true,
-      capabilities: { [AnnouncementCapability.CLOUD_PAGES_AUTHORING]: true }
+      isLoggedIn: true
     })
     expect(secondReturn?.showNewBadge).toBe(false)
 
@@ -168,8 +132,7 @@ describe('feature announcements registry & evaluation', () => {
     seenOnce.announcements[PICGO_PAGES_ANNOUNCEMENT_ID].dismissalReason = AnnouncementDismissalReason.EXPLICIT_DISMISS
     expect(selectActiveAnnouncement(FEATURE_ANNOUNCEMENTS, seenOnce, {
       appVersion: '3.0.5',
-      isLoggedIn: true,
-      capabilities: { [AnnouncementCapability.CLOUD_PAGES_AUTHORING]: true }
+      isLoggedIn: true
     })).toBeNull()
   })
 
@@ -189,8 +152,7 @@ describe('feature announcements registry & evaluation', () => {
     })).toEqual([])
     expect(selectActiveAnnouncement(registry, state, {
       appVersion: '3.0.5',
-      isLoggedIn: false,
-      capabilities: {}
+      isLoggedIn: false
     })?.announcement.id).toBe(PICGO_PAGES_ANNOUNCEMENT_ID)
 
     // After upgrading to 3.2.0, only `future-feature-v1` is shown and `picgo-pages-v1` is superseded.
@@ -204,8 +166,7 @@ describe('feature announcements registry & evaluation', () => {
 
     const activeOn320 = selectActiveAnnouncement(registry, state, {
       appVersion: '3.2.0',
-      isLoggedIn: false,
-      capabilities: {}
+      isLoggedIn: false
     })
     expect(activeOn320?.announcement.id).toBe('future-feature-v1')
 
@@ -222,8 +183,7 @@ describe('feature announcements registry & evaluation', () => {
     }
     expect(selectActiveAnnouncement(registry, afterDismissNewer, {
       appVersion: '3.2.0',
-      isLoggedIn: false,
-      capabilities: {}
+      isLoggedIn: false
     })).toBeNull()
   })
 
@@ -253,8 +213,7 @@ describe('feature announcements registry & evaluation', () => {
 
     const active = selectActiveAnnouncement(registry, state, {
       appVersion: '3.1.0',
-      isLoggedIn: false,
-      capabilities: {}
+      isLoggedIn: false
     })
     expect(active?.announcement.id).toBe('same-ver-high')
 

@@ -87,11 +87,6 @@ export const PICGO_CLOUD_PAGE_LIST_LIMIT = 20
 
 export const PICGO_CLOUD_PAGE_LOCAL_COPY_CONFIG_KEY = 'settings.picgoCloud.pageLocalCopy'
 
-export interface IPicGoCloudPageAccess {
-  userId: string
-  pageAuthoringEnabled: boolean
-}
-
 export interface IPicGoCloudPageWarning {
   code: string
   message: string

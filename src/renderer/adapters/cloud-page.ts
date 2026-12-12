@@ -1,5 +1,4 @@
 import type {
-  IPicGoCloudPageAccess,
   IPicGoCloudPageByIdResult,
   IPicGoCloudPageChooseFileKind,
   IPicGoCloudPageListQuery,
@@ -32,9 +31,6 @@ export function getPicGoCloudPagePreviewUrl (pageId: string) {
 }
 
 export const cloudPageAdapter = {
-  async getAccess () {
-    return await invokeRPC<IPicGoCloudPageAccess>(IRPCActionType.PICGO_CLOUD_PAGE_GET_ACCESS)
-  },
   async chooseFile (kind: IPicGoCloudPageChooseFileKind) {
     return await invokeRPC<string | null>(IRPCActionType.PICGO_CLOUD_PAGE_CHOOSE_FILE, kind)
   },

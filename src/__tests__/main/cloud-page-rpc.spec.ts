@@ -32,7 +32,6 @@ const saveConfigMock = vi.fn((patch: Record<string, unknown>) => {
 })
 
 const pageMock: {
-  getAccess: ReturnType<typeof vi.fn>
   scan: ReturnType<typeof vi.fn>
   save: ReturnType<typeof vi.fn>
   getStatus: ReturnType<typeof vi.fn>
@@ -43,7 +42,6 @@ const pageMock: {
   publishPage: ReturnType<typeof vi.fn>
   withdrawPage: ReturnType<typeof vi.fn>
 } = {
-  getAccess: vi.fn(),
   scan: vi.fn(),
   save: vi.fn(),
   getStatus: vi.fn(),
@@ -115,7 +113,6 @@ vi.mock('~/main/i18n', () => ({
 
 
 const MD_PATH = '/notes/post.md'
-const USER_ID = 'user-1'
 
 function createInvokeEvent () {
   const send = vi.fn()
@@ -179,14 +176,6 @@ describe('cloud page RPC', () => {
     vi.clearAllMocks()
     emitter.removeAllListeners()
     Object.keys(configValues).forEach(key => delete configValues[key])
-    pageMock.getAccess.mockResolvedValue({ userId: USER_ID, pageAuthoringEnabled: true })
-  })
-
-  it('reports the page authoring access', async () => {
-    expect(await invoke(IRPCActionType.PICGO_CLOUD_PAGE_GET_ACCESS, [])).toEqual({
-      success: true,
-      data: { userId: USER_ID, pageAuthoringEnabled: true }
-    })
   })
 
   it('maps the scan result into plain objects', async () => {

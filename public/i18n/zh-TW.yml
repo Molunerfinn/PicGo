@@ -731,7 +731,6 @@ PICGO_CLOUD_PAGE_ANNOUNCEMENT_TOOLTIP: "新功能：將 Markdown 或 HTML 發布
 PICGO_CLOUD_PAGE_COACHMARK_TITLE: "全新推出 PicGo Pages"
 PICGO_CLOUD_PAGE_COACHMARK_DESC: "把本機 Markdown 或 HTML 檔案拖到這裡，PicGo 會自動上傳其中的本機圖片並產生可分享的網頁連結。"
 PICGO_CLOUD_PAGE_ARRIVAL_SR_ANNOUNCEMENT: "新功能：PicGo Pages。拖入 Markdown 或 HTML 檔案即可發布為網頁。"
-PICGO_CLOUD_PAGE_ROLLOUT_TOAST: "PicGo Pages 正在逐步開放，目前帳號尚未獲得體驗資格。"
 PICGO_CLOUD_LOGIN_EYEBROW: "PicGo 驗證"
 PICGO_CLOUD_LOGIN_FEATURES_HEADING: "圖片、設定與網頁，一站式雲端託管"
 PICGO_CLOUD_LOGIN_FEATURES_SUBTITLE: "免費版自帶 500 MB 儲存空間，隨需隨時升級。"

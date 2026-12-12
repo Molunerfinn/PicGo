@@ -35,7 +35,6 @@ vi.mock('@/adapters/cloud-page', () => ({
   getPicGoCloudPagePortalUrl: (id: string) => `https://cloud.picgo.app/pages/${id}`,
   getPicGoCloudPagePreviewUrl: (id: string) => `https://cloud.picgo.app/pages/${id}/preview`,
   cloudPageAdapter: {
-    getAccess: vi.fn(),
     chooseFile: vi.fn(),
     scan: vi.fn(),
     save: vi.fn(),
@@ -128,10 +127,6 @@ const cloudPage: IPicGoCloudPageSummary = {
   updatedAt: '2026-12-12T08:00:00.000Z'
 }
 
-function mockAccess () {
-  vi.mocked(cloudPageAdapter.getAccess).mockResolvedValue({ success: true, data: { userId: 'user-1', pageAuthoringEnabled: true } })
-}
-
 function mockList (items: IPicGoCloudPageSummary[]) {
   vi.mocked(cloudPageAdapter.list).mockResolvedValue({
     success: true,
@@ -172,28 +167,9 @@ describe('CloudPagesCard', () => {
       lastResult: null
     })
     setAppConfig()
-    mockAccess()
     mockList([])
     // Files are not linked to a page unless a test says so.
     vi.mocked(cloudPageAdapter.getStatus).mockResolvedValue({ success: false, error: 'not bound', code: IPicGoCloudPageErrorCode.NOT_BOUND })
-  })
-
-  it('stays hidden for accounts that cannot author pages', async () => {
-    vi.mocked(cloudPageAdapter.getAccess).mockResolvedValue({ success: true, data: { userId: 'user-1', pageAuthoringEnabled: false } })
-
-    const { container } = renderCard()
-
-    await waitFor(() => expect(cloudPageAdapter.getAccess).toHaveBeenCalled())
-    expect(container).toBeEmptyDOMElement()
-  })
-
-  it('stays hidden when access cannot be checked', async () => {
-    vi.mocked(cloudPageAdapter.getAccess).mockResolvedValue({ success: false, error: 'network', code: IPicGoCloudPageErrorCode.REQUEST_FAILED })
-
-    const { container } = renderCard()
-
-    await waitFor(() => expect(cloudPageAdapter.getAccess).toHaveBeenCalled())
-    expect(container).toBeEmptyDOMElement()
   })
 
   it('lists the pages from PicGo Cloud with their actions', async () => {

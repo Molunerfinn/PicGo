@@ -1,6 +1,5 @@
 import {
   AnnouncementAudience,
-  AnnouncementCapability,
   AnnouncementDismissalRule,
   AnnouncementNavTarget,
   type IFeatureAnnouncement
@@ -37,8 +36,7 @@ export const FEATURE_ANNOUNCEMENTS: readonly IFeatureAnnouncement[] = [
         autoScroll: true,
         highlightTarget: true,
         showNewBadge: true,
-        showCoachmark: true,
-        requiresCapability: AnnouncementCapability.CLOUD_PAGES_AUTHORING
+        showCoachmark: true
       }
     },
     copyKeys: {
