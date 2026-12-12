@@ -134,8 +134,8 @@ importers:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       picgo:
-        specifier: ^3.3.3
-        version: 3.3.3
+        specifier: ^3.3.4
+        version: 3.3.4
       prismjs:
         specifier: ^1.30.0
         version: 1.30.0
@@ -5753,8 +5753,8 @@ packages:
   pend@1.2.0:
     resolution: {integrity: sha512-F3asv42UuXchdzt+xXqfW1OGlVBe+mxa2mqI0pg5yAHZPvFmY3Y6drSf/GQ1A86WgWEN9Kzh/WrgKa6iGcHXLg==}
 
-  picgo@3.3.3:
-    resolution: {integrity: sha512-AOTM0lXOLVo6FADF2DxTHiwAbYzdX6Xsb+8qcDwanhKEwIG1JbegjHBeuSDu8qjifP96jsmgqQ2J5k5JhnYPdQ==}
+  picgo@3.3.4:
+    resolution: {integrity: sha512-4DH2QrBv+kD7tMIiB56/Ex4Y0hfNFic4TdwRysYToVJtxk7+NMYYqgWXRbPYEVW/m3c5P8MgLJGKphiMk3Atyg==}
     engines: {node: '>= 20.19.0'}
     hasBin: true
 
@@ -13444,7 +13444,7 @@ snapshots:
 
   pend@1.2.0: {}
 
-  picgo@3.3.3:
+  picgo@3.3.4:
     dependencies:
       '@hono/node-server': 1.19.9(hono@4.12.3)
       '@picgo/i18n': 1.0.0
