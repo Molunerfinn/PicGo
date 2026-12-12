@@ -1,10 +1,10 @@
 import type { WebContents } from 'electron'
 import windowManager from 'apis/app/window/windowManager'
-import { IPasteStyle, IRPCActionType, IWindowList } from '#/types/enum'
+import { IRPCActionType, IWindowList } from '#/types/enum'
 import uploader from '.'
-import pasteTemplate from '~/main/utils/pasteTemplate'
+import { uploadNotifier } from './uploadNotifier'
 import { AlbumDB } from '~/main/apis/core/datastore'
-import { handleCopyUrl, handleUrlEncodeWithSetting, showNotification } from '~/main/utils/common'
+import { handleUrlEncodeWithSetting, showNotification } from '~/main/utils/common'
 import { T } from '~/main/i18n/index'
 import logger from '@core/picgo/logger'
 import picgo from '@core/picgo'
@@ -20,20 +20,12 @@ const handleClipboardUploading = async (options?: UploadOptions, webContents?: W
   return await uploader.upload({ webContents: uploadWebContents, options })
 }
 
-export const uploadClipboardFilesWithInfo = async (options?: UploadOptions, webContents?: WebContents): Promise<ImgInfo[]> => {
+export const uploadClipboardFilesWithInfo = async (options?: UploadOptions, webContents?: WebContents): Promise<ImgInfo[]> => await uploadNotifier.runBatch(async () => {
   logger.info('upload clipboard file')
   const img = await handleClipboardUploading(options, webContents)
   if (img !== false) {
     if (img.length > 0) {
-      const pasteStyle = picgo.getConfig<IPasteStyle>('settings.pasteStyle') || 'markdown'
-      handleCopyUrl(pasteTemplate(pasteStyle, img[0], picgo.getConfig<string>('settings.customLink')))
-      setTimeout(() => {
-        showNotification({
-          title: T('UPLOAD_SUCCEED'),
-          body: img[0].imgUrl!
-          // icon: img[0].imgUrl
-        })
-      }, 100)
+      uploadNotifier.reportSuccess([img[0]])
       await AlbumDB.getInstance().insert(img[0])
       // trayWindow just be created in mac/windows, not in linux
       const trayWindow = windowManager.get(IWindowList.TRAY_WINDOW)
@@ -58,31 +50,22 @@ export const uploadClipboardFilesWithInfo = async (options?: UploadOptions, webC
   } else {
     return []
   }
-}
+})
 
 export const uploadClipboardFiles = async (options?: UploadOptions, webContents?: WebContents): Promise<string> => {
   const img = await uploadClipboardFilesWithInfo(options, webContents)
   return img[0]?.imgUrl ? handleUrlEncodeWithSetting(img[0].imgUrl) : ''
 }
 
-export const uploadSelectedFilesWithInfo = async (webContents: WebContents, files: IFileWithPath[], options?: UploadOptions): Promise<ImgInfo[]> => {
+export const uploadSelectedFilesWithInfo = async (webContents: WebContents, files: IFileWithPath[], options?: UploadOptions): Promise<ImgInfo[]> => await uploadNotifier.runBatch(async () => {
   const input = files.map(item => item.path)
   const imgs = await uploader.upload({ input, webContents, options })
   if (imgs !== false) {
-    const pasteStyle = picgo.getConfig<IPasteStyle>('settings.pasteStyle') || 'markdown'
-    const pasteText: string[] = []
-    for (let i = 0; i < imgs.length; i++) {
-      pasteText.push(pasteTemplate(pasteStyle, imgs[i], picgo.getConfig<string>('settings.customLink')))
-      setTimeout(() => {
-        showNotification({
-          title: T('UPLOAD_SUCCEED'),
-          body: imgs[i].imgUrl!
-          // icon: files[i].path
-        })
-      }, i * 100)
-      await AlbumDB.getInstance().insert(imgs[i])
+    // One notification and one clipboard write for all files, when the batch ends.
+    uploadNotifier.reportSuccess(imgs)
+    for (const img of imgs) {
+      await AlbumDB.getInstance().insert(img)
     }
-    handleCopyUrl(pasteText.join('\n'))
     // trayWindow just be created in mac/windows, not in linux
     const trayWindow = windowManager.get(IWindowList.TRAY_WINDOW)
     if (trayWindow && !trayWindow.webContents.isDestroyed()) {
@@ -98,7 +81,7 @@ export const uploadSelectedFilesWithInfo = async (webContents: WebContents, file
   } else {
     return []
   }
-}
+})
 
 export const uploadSelectedFiles = async (webContents: WebContents, files: IFileWithPath[], options?: UploadOptions): Promise<string[]> => {
   const imgs = await uploadSelectedFilesWithInfo(webContents, files, options)

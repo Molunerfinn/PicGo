@@ -59,6 +59,21 @@ const pageMock: {
 const guiUploadMock = vi.fn()
 const guiApiMock = { upload: guiUploadMock }
 
+// The uploads of one page save form one notifier batch: one notification and one clipboard write per save.
+const batchState = { depth: 0 }
+const runBatchMock = vi.fn(async <T>(run: () => Promise<T>): Promise<T> => {
+  batchState.depth += 1
+  try {
+    return await run()
+  } finally {
+    batchState.depth -= 1
+  }
+})
+
+vi.mock('apis/app/uploader/uploadNotifier', () => ({
+  uploadNotifier: { runBatch: runBatchMock }
+}))
+
 vi.mock('apis/gui', () => ({
   default: {
     getInstance: () => guiApiMock
@@ -291,6 +306,7 @@ describe('cloud page RPC', () => {
     // A cancelled rename or failed upload resolves with no result; PicGo-Core then reports that file as failed.
     guiUploadMock.mockResolvedValueOnce([])
     pageMock.save.mockImplementation(async (_path: string, options: { guiApi: { upload: (inputs: string[]) => Promise<unknown[]> } }) => {
+      expect(batchState.depth).toBe(1)
       const first = await options.guiApi.upload(['/notes/a.png'])
       const second = await options.guiApi.upload(['/notes/b.png'])
       expect(first).toHaveLength(1)
@@ -300,6 +316,7 @@ describe('cloud page RPC', () => {
 
     const result = await invoke(IRPCActionType.PICGO_CLOUD_PAGE_SAVE, [MD_PATH, { approvedFiles: ['/notes/a.png', '/notes/b.png'] }])
 
+    expect(runBatchMock).toHaveBeenCalledTimes(1)
     expect(guiUploadMock).toHaveBeenNthCalledWith(1, ['/notes/a.png'])
     expect(guiUploadMock).toHaveBeenNthCalledWith(2, ['/notes/b.png'])
     expect(result).toMatchObject({ success: true, data: { failed: [{ displayPath: './b.png', reason: 'network error' }] } })

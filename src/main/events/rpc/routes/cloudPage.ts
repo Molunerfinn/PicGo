@@ -14,6 +14,7 @@ import {
 } from 'picgo'
 import picgo from '@core/picgo'
 import GuiApi from 'apis/gui'
+import { uploadNotifier } from 'apis/app/uploader/uploadNotifier'
 import logger from '@core/picgo/logger'
 import { IRPCActionType } from '~/universal/types/enum'
 import {
@@ -293,7 +294,8 @@ cloudPageRouter
       try {
         const title = options.title?.trim() ?? ''
         const cover = typeof options.cover === 'string' ? options.cover.trim() : options.cover
-        const saved = await picgo.cloud.page.save(filePath, {
+        // One notification and one clipboard write for all assets of this save (each asset is its own GUI upload).
+        const saved = await uploadNotifier.runBatch(async () => await picgo.cloud.page.save(filePath, {
           approvedFiles: Array.isArray(options.approvedFiles) ? options.approvedFiles : [],
           ...(cover === undefined || cover === '' ? {} : { cover }),
           ...(title ? { title } : {}),
@@ -301,7 +303,7 @@ cloudPageRouter
           replaceCloudDraft: options.replaceCloudDraft === true,
           // Upload each asset as a normal GUI upload (rename, album, clipboard, notifications), like plugins do.
           guiApi: GuiApi.getInstance()
-        })
+        }))
         const page = toPageInfo(saved.page)
         const result: IPicGoCloudPageSaveResult = {
           path: saved.markdownPath,

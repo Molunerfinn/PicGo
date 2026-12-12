@@ -6,6 +6,10 @@ OPEN_UPDATE_HELPER: Open Update Helper
 PRIVACY_TERMS_AGREEMENT: Privacy & Terms Agreement
 RELOAD_APP: Reload App
 UPLOAD_FAILED: Upload Failed
+UPLOAD_SUCCEED_COUNT: "Uploaded ${n} files"
+UPLOAD_PARTIALLY_FAILED: "Some files failed to upload"
+UPLOAD_PARTIALLY_FAILED_BODY: "${succeeded} uploaded, ${failed} failed"
+UPLOAD_FAILED_COUNT: "${n} files failed to upload"
 UPLOAD_SUCCEED: Upload Succeed
 UPLOAD_PROGRESS: Upload Progress
 OPERATION_FAILED: Operation Failed

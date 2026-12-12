@@ -6,6 +6,10 @@ OPEN_UPDATE_HELPER: 업데이트 도우미 열기
 PRIVACY_TERMS_AGREEMENT: 개인정보 처리방침 및 이용약관 동의
 RELOAD_APP: 앱 새로고침
 UPLOAD_FAILED: 업로드 실패
+UPLOAD_SUCCEED_COUNT: "파일 ${n}개를 업로드했습니다"
+UPLOAD_PARTIALLY_FAILED: "일부 파일 업로드에 실패했습니다"
+UPLOAD_PARTIALLY_FAILED_BODY: "성공 ${succeeded}개, 실패 ${failed}개"
+UPLOAD_FAILED_COUNT: "파일 ${n}개 업로드에 실패했습니다"
 UPLOAD_SUCCEED: 업로드 성공
 UPLOAD_PROGRESS: 업로드 진행률
 OPERATION_FAILED: 작업 실패

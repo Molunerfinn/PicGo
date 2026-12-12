@@ -4,6 +4,7 @@ import {
 } from 'electron'
 import logger from '@core/picgo/logger'
 import GuiApi from '../../gui'
+import { uploadNotifier } from 'apis/app/uploader/uploadNotifier'
 import { TOGGLE_SHORTKEY_MODIFIED_MODE } from '#/events/constants'
 import shortKeyService from './shortKeyService'
 import picgo from '@core/picgo'
@@ -150,7 +151,8 @@ class ShortKeyHandler {
       const handler = shortKeyService.getShortKeyHandler(command)
       if (handler) {
         logger.info(`get plugin shortKey handler for command: [${command}]`)
-        return handler(picgo, GuiApi.getInstance())
+        // Uploads the plugin makes through guiApi share one notification and one clipboard write.
+        return uploadNotifier.runBatch(async () => await handler(picgo, GuiApi.getInstance()))
       }
     } else {
       logger.warn(`can not find command: [${command}]`)

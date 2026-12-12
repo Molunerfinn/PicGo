@@ -6,6 +6,10 @@ OPEN_UPDATE_HELPER: アップデートヘルパーを開く
 PRIVACY_TERMS_AGREEMENT: プライバシーポリシーと利用規約への同意
 RELOAD_APP: アプリを再読み込み
 UPLOAD_FAILED: アップロード失敗
+UPLOAD_SUCCEED_COUNT: "${n} 件のファイルをアップロードしました"
+UPLOAD_PARTIALLY_FAILED: "一部のファイルのアップロードに失敗しました"
+UPLOAD_PARTIALLY_FAILED_BODY: "成功 ${succeeded} 件、失敗 ${failed} 件"
+UPLOAD_FAILED_COUNT: "${n} 件のファイルのアップロードに失敗しました"
 UPLOAD_SUCCEED: アップロード成功
 UPLOAD_PROGRESS: アップロード進行状況
 OPERATION_FAILED: 操作失敗
