@@ -67,6 +67,9 @@ function resetStores () {
         shortKey: {},
         urlRewrite: {
           rules: []
+        },
+        picgoCloud: {
+          pageLocalCopy: true
         }
       },
       picgoPlugins: {},

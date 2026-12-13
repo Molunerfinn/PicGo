@@ -8,6 +8,8 @@ import {
 import { privacyManager } from '~/main/utils/privacyManager'
 import pkg from 'root/package.json'
 import GuiApi from 'apis/gui'
+import { uploadNotifier } from 'apis/app/uploader/uploadNotifier'
+import logger from '@core/picgo/logger'
 import { PICGO_CONFIG_PLUGIN, PICGO_PLUGIN_MENU_ACTION, SHOW_MAIN_PAGE_DONATION, SHOW_MAIN_PAGE_QRCODE } from '~/universal/events/constants'
 import { PicGo as PicGoCore } from 'picgo'
 import { T } from '~/main/i18n'
@@ -208,7 +210,10 @@ const buildPluginPageMenu = (plugin: IPicGoPlugin) => {
             const menu: GuiMenuItem[] = picgoPlugin.guiMenu(picgo)
             menu.forEach(item => {
               if (item.label === i.label) {
-                item.handle(picgo, GuiApi.getInstance())
+                // Uploads the plugin makes through guiApi share one notification and one clipboard write.
+                uploadNotifier.runBatch(async () => await item.handle(picgo, GuiApi.getInstance())).catch((error: unknown) => {
+                  logger.error(error)
+                })
               }
             })
           }

@@ -5,6 +5,7 @@ import {
   uploadClipboardFilesWithInfo,
   uploadSelectedFilesWithInfo
 } from 'apis/app/uploader/apis'
+import { uploadNotifier } from 'apis/app/uploader/uploadNotifier'
 import { getFormImageFolderPath } from 'apis/core/datastore/dbChecker'
 import type { IInternalServerManager, IServerUploadAdapter } from 'picgo/dist/types/internal'
 
@@ -49,7 +50,9 @@ class Server {
         const win = windowManager.getAvailableWindow()
         return await uploadSelectedFilesWithInfo(win.webContents, paths.map(item => ({ path: item })), options)
       },
-      getTempDir: getFormImageFolderPath
+      getTempDir: getFormImageFolderPath,
+      // A page saved through the server uploads its media one file at a time: report them as one action.
+      runBatch: async (run) => await uploadNotifier.runBatch(run)
     }
     server.setUploadAdapter(uploadAdapter)
     this.hasInstalledUploadAdapter = true

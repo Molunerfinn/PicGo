@@ -24,6 +24,10 @@ systemRouter
     const [filePath] = args as IOpenFileArgs
     shell.openPath(filePath)
   })
+  .add(IRPCActionType.SHOW_ITEM_IN_FOLDER, async (args) => {
+    const [filePath] = args as IShowItemInFolderArgs
+    shell.showItemInFolder(filePath)
+  })
   .add(IRPCActionType.COPY_TEXT, async (args) => {
     const [text] = args as ICopyTextArgs
     return clipboard.writeText(text)

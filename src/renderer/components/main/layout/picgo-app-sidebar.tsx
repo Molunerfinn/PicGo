@@ -23,6 +23,8 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Sidebar } from "@/components/ui/sidebar"
 import { useSidebar } from "@/components/ui/sidebar-context"
 import { cn } from "@/lib/utils"
+import { AnnouncementNavTarget } from "#/types/appState"
+import { useNavAnnouncement } from "@/hooks/use-feature-announcements"
 import { usePicGoCloudUserInfo } from "@/queries/picgo-cloud"
 import { usePicGoCloudBillingQuery } from "@/queries/picgo-cloud-billing"
 import { resolvePlanLabel } from "@/utils/plan"
@@ -44,6 +46,7 @@ export function PicGoAppSidebar({
   const { state, setOpen } = useSidebar()
   const { userInfo: cloudUserInfo, isPaid: cloudIsPaid } = usePicGoCloudUserInfo()
   const { data: cloudBilling } = usePicGoCloudBillingQuery()
+  const cloudAnnouncement = useNavAnnouncement(AnnouncementNavTarget.CLOUD)
   const cloudPhase = cloudBilling?.lifecycle?.phase
   const cloudNeedsRenew =
     cloudPhase === "grace" ||
@@ -149,6 +152,10 @@ export function PicGoAppSidebar({
                 active={isCloudActive}
                 onClick={() => navigate({ to: "/main/cloud" })}
                 collapsed={collapsed}
+                showDot={cloudAnnouncement.showDot}
+                dotSrLabel={t("FEATURE_ANNOUNCEMENT_NAV_SR_HINT")}
+                tooltipBadge={cloudAnnouncement.showDot ? t("FEATURE_ANNOUNCEMENT_BADGE_NEW") : undefined}
+                tooltipDescription={cloudAnnouncement.tooltipKey ? t(cloudAnnouncement.tooltipKey) : undefined}
                 trailing={
                   showCloudCrown
                     ? <CrownIcon className="size-4 text-amber-500" />

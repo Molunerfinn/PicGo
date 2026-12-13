@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { appActions, albumStoreActions } from '@/store'
+import { appActions, albumStoreActions, announcementStoreActions } from '@/store'
 
 export function RendererStoreHydrator () {
   useEffect(() => {
@@ -7,7 +7,8 @@ export function RendererStoreHydrator () {
       try {
         await Promise.all([
           appActions.ensureHydrated(),
-          albumStoreActions.ensureHydrated()
+          albumStoreActions.ensureHydrated(),
+          announcementStoreActions.ensureHydrated()
         ])
       } catch (error) {
         console.error(error)

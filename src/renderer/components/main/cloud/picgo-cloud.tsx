@@ -1,9 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  CircleAlertIcon,
-  LoaderCircleIcon
-} from 'lucide-react'
+import { CircleAlertIcon } from 'lucide-react'
 import {
   IPicGoCloudConfigSyncSessionStatus,
   IPicGoCloudEncryptionMethod,
@@ -49,6 +46,7 @@ import { CloudConflictDialog } from './cloud-conflict-dialog'
 import { CloudAccountSummary } from './cloud-account-summary'
 import { CloudAutoImportCard } from './cloud-auto-import-card'
 import { CloudConfigSyncCard } from './cloud-config-sync-card'
+import { CloudPagesCard } from './cloud-pages-card'
 import { LifecycleBanner } from './lifecycle-banner'
 import { CloudFreePlanBanner } from './cloud-free-plan-banner'
 import { CloudLoginFeaturesCard } from './cloud-login-features-card'
@@ -91,6 +89,7 @@ export function PicGoCloud () {
     error: userInfoError
   } = usePicGoCloudUserInfo()
   const { data: billing } = usePicGoCloudBillingQuery()
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null)
   const billingPhase = billing?.lifecycle?.phase
   const loginStatus = useAppStore.use.picgoCloud().loginStatus
   const loginError = useAppStore.use.picgoCloud().loginError
@@ -295,34 +294,39 @@ export function PicGoCloud () {
 
   return (
     <>
-      <AppMainCard>
-        <MainCardHeader
-          leading={
-            <div className="space-y-1">
-              <div className="text-base font-semibold">{t('PICGO_CLOUD_TITLE')}</div>
-              <div className="text-muted-foreground text-sm">
-                {t('PICGO_CLOUD_DESCRIPTION')}
-              </div>
-            </div>
-          }
-        />
-
-        <div className="flex min-h-0 flex-1 items-start justify-center overflow-auto px-6 pt-6 pb-8">
-          <div className={cn(
-            'flex w-full max-w-5xl shrink-0 flex-col gap-4'
-          )}>
-            {errorMessage ? (
-              <div className="border-destructive/30 bg-destructive/5 text-destructive flex items-start gap-3 rounded-lg border px-4 py-3 text-sm">
-                <CircleAlertIcon className="mt-0.5 size-4 shrink-0" />
-                <div>
-                  <div className="font-medium">{t('PICGO_CLOUD_ERROR_TITLE')}</div>
-                  <div>{errorMessage}</div>
+      {userInfo
+        ? (
+          <AppMainCard>
+            <MainCardHeader
+              leading={
+                <div className="space-y-1">
+                  <div className="text-base font-semibold">{t('PICGO_CLOUD_TITLE')}</div>
+                  <div className="text-muted-foreground text-sm">
+                    {t('PICGO_CLOUD_DESCRIPTION')}
+                  </div>
                 </div>
-              </div>
-            ) : null}
+              }
+            />
 
-            {userInfo ? (
-              <>
+            <div
+              ref={scrollContainerRef}
+              className="flex min-h-0 flex-1 items-start justify-center overflow-auto px-6 pt-6 pb-8"
+            >
+              <div className={cn(
+                'flex w-full max-w-5xl shrink-0 flex-col gap-4'
+              )}>
+                {errorMessage
+                  ? (
+                    <div className="border-destructive/30 bg-destructive/5 text-destructive flex items-start gap-3 rounded-lg border px-4 py-3 text-sm">
+                      <CircleAlertIcon className="mt-0.5 size-4 shrink-0" />
+                      <div>
+                        <div className="font-medium">{t('PICGO_CLOUD_ERROR_TITLE')}</div>
+                        <div>{errorMessage}</div>
+                      </div>
+                    </div>
+                  )
+                  : null}
+
                 <CloudAccountSummary
                   userInfo={userInfo}
                   isPaidUser={isPaidUser}
@@ -330,9 +334,11 @@ export function PicGoCloud () {
                   onLogout={handleLogout}
                 />
 
-                {!isPaidUser ? (
-                  <CloudFreePlanBanner onViewPlans={handleViewPlans} />
-                ) : null}
+                {!isPaidUser
+                  ? (
+                    <CloudFreePlanBanner onViewPlans={handleViewPlans} />
+                  )
+                  : null}
 
                 <LifecycleBanner variant="inline" />
 
@@ -356,42 +362,34 @@ export function PicGoCloud () {
                   isPaidUser={isPaidUser}
                   onCheckedChange={handleAutoImportChange}
                 />
-              </>
-            ) : (
-              <>
-                {isUserInfoLoading ? (
-                  <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                    <LoaderCircleIcon className="size-4 animate-spin" />
-                    {t('PICGO_CLOUD_LOADING')}
-                  </div>
-                ) : null}
 
-                {isLoginInProgress ? (
-                  <div className="text-muted-foreground text-sm">
-                    {t('PICGO_CLOUD_LOGIN_IN_PROGRESS')}
-                  </div>
-                ) : null}
+                {userInfo.user
+                  ? <CloudPagesCard user={userInfo.user} scrollContainerRef={scrollContainerRef} />
+                  : null}
+              </div>
+            </div>
+          </AppMainCard>
+        )
+        : (
+          <div className="mx-auto grid min-h-0 w-full max-w-5xl min-w-0 flex-1 overflow-auto lg:grid-cols-[1fr_1.08fr] lg:overflow-hidden">
+            <CloudLoginHeroCard
+              isLoginInProgress={isLoginInProgress}
+              isUserInfoLoading={isUserInfoLoading}
+              errorMessage={errorMessage}
+              hasAgreedToTermsAndPrivacy={hasAgreedToTermsAndPrivacy}
+              onLogin={handleLogin}
+              onCancelLogin={handleDisposeLoginFlow}
+              onAgreementChange={(checked) => {
+                appActions.setPicGoCloudHasAgreedToTermsAndPrivacy(checked)
+              }}
+              onOpenTerms={() => cloudAdapter.openTerms()}
+              onOpenPrivacy={() => cloudAdapter.openPrivacy()}
+              onOpenPricing={handleViewPlans}
+            />
 
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <CloudLoginHeroCard
-                    isLoginInProgress={isLoginInProgress}
-                    hasAgreedToTermsAndPrivacy={hasAgreedToTermsAndPrivacy}
-                    onLogin={handleLogin}
-                    onCancelLogin={handleDisposeLoginFlow}
-                    onAgreementChange={(checked) => {
-                      appActions.setPicGoCloudHasAgreedToTermsAndPrivacy(checked)
-                    }}
-                    onOpenTerms={() => cloudAdapter.openTerms()}
-                    onOpenPrivacy={() => cloudAdapter.openPrivacy()}
-                  />
-
-                  <CloudLoginFeaturesCard />
-                </div>
-              </>
-            )}
+            <CloudLoginFeaturesCard />
           </div>
-        </div>
-      </AppMainCard>
+        )}
 
       <CloudConflictDialog
         onAbort={handleAbortSync}

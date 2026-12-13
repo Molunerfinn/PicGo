@@ -216,6 +216,7 @@ export function normalizeSettingsConfig (
 ): SettingsConfigState {
   const rawSettings = isRecord(config?.settings) ? config.settings : {}
   const rawServer = isRecord(rawSettings.server) ? rawSettings.server : {}
+  const rawPicGoCloud = isRecord(rawSettings.picgoCloud) ? rawSettings.picgoCloud : {}
 
   return {
     appearance: isSettingsAppearance(rawSettings.appearance)
@@ -293,7 +294,14 @@ export function normalizeSettingsConfig (
       ? rawSettings.startupMode
       : defaultSettingsConfig.startupMode,
     shortKey: normalizeSettingsShortKey(rawSettings.shortKey),
-    urlRewrite: normalizeSettingsUrlRewrite(rawSettings.urlRewrite)
+    urlRewrite: normalizeSettingsUrlRewrite(rawSettings.urlRewrite),
+    // Only the fields the renderer edits; `token` and `encryptionMethod` stay main-process only and are never re-saved from here.
+    picgoCloud: {
+      pageLocalCopy: normalizeBoolean(
+        rawPicGoCloud.pageLocalCopy,
+        defaultSettingsConfig.picgoCloud.pageLocalCopy
+      )
+    }
   }
 }
 

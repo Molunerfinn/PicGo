@@ -92,6 +92,9 @@ function createAppConfig (): AppConfig {
       },
       urlRewrite: {
         rules: []
+      },
+      picgoCloud: {
+        pageLocalCopy: true
       }
     },
     picgoPlugins: {},

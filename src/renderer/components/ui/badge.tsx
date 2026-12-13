@@ -15,6 +15,8 @@ const badgeVariants = cva(
         outline: "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
         ghost: "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
+        accent: "border-primary/25 bg-primary/12 text-(--app-announcement-badge-fg) dark:border-primary/35 dark:bg-primary/20",
+        dot: "size-2 min-w-0 shrink-0 rounded-full border-0 p-0 bg-(--app-announcement-dot)",
       },
     },
     defaultVariants: {

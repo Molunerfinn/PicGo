@@ -265,14 +265,14 @@ describe('main uploader API helpers', () => {
       `paste:${IPasteStyle.MARKDOWN}:${images[0].imgUrl}:$url`,
       `paste:${IPasteStyle.MARKDOWN}:${images[1].imgUrl}:$url`
     ].join('\n'))
+    // One summary notification and one clipboard write for the whole upload.
+    expect(mocks.handleCopyUrlMock).toHaveBeenCalledTimes(1)
+    expect(mocks.showNotificationMock).toHaveBeenCalledTimes(1)
     expect(mocks.showNotificationMock).toHaveBeenCalledWith({
       title: 't:UPLOAD_SUCCEED',
-      body: images[0].imgUrl
+      body: 't:UPLOAD_SUCCEED_COUNT'
     })
-    expect(mocks.showNotificationMock).toHaveBeenCalledWith({
-      title: 't:UPLOAD_SUCCEED',
-      body: images[1].imgUrl
-    })
+    expect(mocks.TMock).toHaveBeenCalledWith('UPLOAD_SUCCEED_COUNT', { n: 2 })
     expect(mocks.albumInsertMock).toHaveBeenNthCalledWith(1, images[0])
     expect(mocks.albumInsertMock).toHaveBeenNthCalledWith(2, images[1])
     expect(trayWindow.webContents.send).toHaveBeenCalledWith(IRPCActionType.UPLOAD_COMPLETED, images)

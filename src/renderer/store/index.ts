@@ -28,6 +28,11 @@ export {
   useCloudStoreBase
 } from './cloud/store'
 export { cloudStoreActions } from './cloud/actions'
+export {
+  useAnnouncementStore,
+  useAnnouncementStoreBase
+} from './announcements/store'
+export { announcementStoreActions } from './announcements/actions'
 export type {
   AppStoreState,
   PicGoCloudLoginStatus,

@@ -45,6 +45,8 @@
     --app-sidebar-item-hover-bg: color-mix(in oklab, var(--sidebar-primary) 10%, transparent);
     --app-sidebar-item-active-bg: color-mix(in oklab, var(--sidebar-primary) 12%, transparent);
     --app-sidebar-item-active-color: var(--sidebar-primary);
+    --app-announcement-dot: var(--destructive);
+    --app-announcement-badge-fg: oklch(0.47 0.13 245);
     --app-sidebar-width: 16rem;
     --app-sidebar-width-icon: 4.8rem;
     --app-panel-bg: rgba(255, 255, 255, 0.65);
@@ -135,6 +137,8 @@
     --app-sidebar-item-hover-bg: color-mix(in oklab, var(--sidebar-primary) 20%, transparent);
     --app-sidebar-item-active-bg: color-mix(in oklab, var(--sidebar-primary) 24%, transparent);
     --app-sidebar-item-active-color: var(--sidebar-primary);
+    --app-announcement-dot: var(--destructive);
+    --app-announcement-badge-fg: oklch(0.82 0.10 240);
     --app-panel-bg: oklch(0.205 0 0 / 0.6);
     --app-panel-border: oklch(1 0 0 / 0.1);
     --app-provider-sidebar-item-hover-bg: var(--app-sidebar-item-hover-bg);
@@ -282,6 +286,84 @@
 
   .caret-blink {
     animation: caret-blink 0.9s step-end infinite;
+  }
+
+  @keyframes announcement-dot-enter {
+    0% {
+      transform: scale(0.4);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes announcement-dot-ripple {
+    0% {
+      transform: scale(1);
+      opacity: 0.65;
+    }
+    100% {
+      transform: scale(2.2);
+      opacity: 0;
+    }
+  }
+
+  @keyframes announcement-row-glow {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 0%, transparent);
+    }
+    30% {
+      box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 18%, transparent);
+    }
+    65% {
+      box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 14%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 0%, transparent);
+    }
+  }
+
+  .announcement-dot-enter {
+    animation: announcement-dot-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .announcement-dot-ripple {
+    animation: announcement-dot-ripple 1400ms cubic-bezier(0.16, 1, 0.3, 1) 150ms 2 both;
+  }
+
+  .announcement-row-glow {
+    animation: announcement-row-glow 900ms ease-out 1;
+  }
+
+  @keyframes cloud-features-scroll {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-50%);
+    }
+  }
+
+  .cloud-features-marquee {
+    animation: cloud-features-scroll 38s linear infinite;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .announcement-dot-enter,
+    .announcement-dot-ripple,
+    .announcement-row-glow,
+    .cloud-features-marquee {
+      animation: none !important;
+    }
+    .cloud-features-marquee {
+      transform: none !important;
+    }
+    .announcement-dot-ripple {
+      display: none;
+    }
   }
 }
 
