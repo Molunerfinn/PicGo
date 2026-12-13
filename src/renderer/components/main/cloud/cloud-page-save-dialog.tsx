@@ -175,7 +175,8 @@ export function CloudPageSaveDialog () {
             : null}
         </DialogHeader>
 
-        <ScrollArea className="min-h-0 flex-1">
+        {/* The dialog only has a max height, so the viewport's `h-full` can't resolve; a flex column lets it shrink to the space left and scroll. */}
+        <ScrollArea className="flex min-h-0 flex-1 flex-col">
           <div className="space-y-5 px-6 py-5">
             <div className="space-y-3">
               <FieldRow label={t('PICGO_CLOUD_PAGE_FIELD_TITLE')} htmlFor="picgo-cloud-page-title">

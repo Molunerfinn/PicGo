@@ -322,6 +322,29 @@ describe('CloudPagesCard', () => {
     expect(screen.getByText('PICGO_CLOUD_PAGE_STATUS_DRAFT')).toBeInTheDocument()
   })
 
+  it('keeps the header and footer fixed and scrolls the form, file list, warnings and errors', async () => {
+    vi.mocked(cloudPageAdapter.chooseFile).mockResolvedValue({ success: true, data: MD_PATH })
+    vi.mocked(cloudPageAdapter.scan).mockResolvedValue({ success: true, data: scanResult })
+    vi.mocked(cloudPageAdapter.save).mockResolvedValue({ success: false, error: 'conflict', code: IPicGoCloudPageErrorCode.DRAFT_CONFLICT })
+
+    renderCard()
+    fireEvent.click(await screen.findByText('PICGO_CLOUD_PAGE_CHOOSE_FILE'))
+
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveClass('flex', 'flex-col', 'max-h-[calc(100vh-4rem)]')
+    await within(dialog).findByText('./new.png')
+    fireEvent.click(within(dialog).getByText('PICGO_CLOUD_PAGE_SAVE_CONFIRM'))
+    await within(dialog).findByText('PICGO_CLOUD_PAGE_ERROR_DRAFT_CONFLICT')
+
+    // The dialog only has a max height, so the scroll area must be a shrinkable flex column for its viewport to scroll.
+    const body = within(dialog).getByText('./new.png').closest('[data-slot="scroll-area"]')
+    expect(body).toHaveClass('flex', 'min-h-0', 'flex-1', 'flex-col')
+    expect(body).toContainElement(within(dialog).getByText('post.md:7'))
+    expect(body).toContainElement(within(dialog).getByText('PICGO_CLOUD_PAGE_ERROR_DRAFT_CONFLICT'))
+    expect(body).not.toContainElement(within(dialog).getByText('CANCEL'))
+    expect(body).not.toContainElement(within(dialog).getByText('PICGO_CLOUD_PAGE_SAVE_CONFIRM'))
+  })
+
   it('saves as a new page when the file was saved to a page of the other type', async () => {
     vi.mocked(cloudPageAdapter.chooseFile).mockResolvedValue({ success: true, data: MD_PATH })
     vi.mocked(cloudPageAdapter.scan).mockResolvedValue({ success: true, data: scanResult })
