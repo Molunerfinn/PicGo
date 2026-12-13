@@ -1,3 +1,22 @@
+# :tada: 3.1.0 (2026-12-13)
+
+
+### :sparkles: Features
+
+* **cloud:** save local Markdown and HTML files as PicGo Pages ([#1476](https://github.com/Molunerfinn/PicGo/issues/1476)) ([145f72e](https://github.com/Molunerfinn/PicGo/commit/145f72e))
+
+
+### :package: Chore
+
+* remove leftover Vue dependencies and config ([#1477](https://github.com/Molunerfinn/PicGo/issues/1477)) ([d0f21b7](https://github.com/Molunerfinn/PicGo/commit/d0f21b7))
+
+
+### :pencil: Documentation
+
+* link the official website and download page in the README ([0a1a8d0](https://github.com/Molunerfinn/PicGo/commit/0a1a8d0))
+
+
+
 ## :tada: 3.0.5 (2026-12-05)
 
 
