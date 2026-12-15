@@ -25,8 +25,11 @@ export const uploadClipboardFilesWithInfo = async (options?: UploadOptions, webC
   const img = await handleClipboardUploading(options, webContents)
   if (img !== false) {
     if (img.length > 0) {
-      uploadNotifier.reportSuccess([img[0]])
-      await AlbumDB.getInstance().insert(img[0])
+      // The built-in clipboard can hold several files: report and store every uploaded item, not just the first.
+      uploadNotifier.reportSuccess(img)
+      for (const item of img) {
+        await AlbumDB.getInstance().insert(item)
+      }
       // trayWindow just be created in mac/windows, not in linux
       const trayWindow = windowManager.get(IWindowList.TRAY_WINDOW)
       if (trayWindow && !trayWindow.webContents.isDestroyed()) {

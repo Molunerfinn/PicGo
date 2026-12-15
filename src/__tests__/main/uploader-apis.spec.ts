@@ -231,6 +231,32 @@ describe('main uploader API helpers', () => {
     expect(mocks.albumInsertMock).toHaveBeenCalledWith(image)
   })
 
+  it('records and copies every file of a multi-file builtin clipboard upload', async () => {
+    const images: ImgInfo[] = [
+      { imgUrl: 'https://raw.example/clip-a.png', fileName: 'clip-a.png', extname: '.png' },
+      { imgUrl: 'https://raw.example/clip-b.png', fileName: 'clip-b.png', extname: '.png' },
+      { imgUrl: 'https://raw.example/clip-c.png', fileName: 'clip-c.png', extname: '.png' }
+    ]
+    mocks.configValues['settings.useBuiltinClipboard'] = true
+    mocks.uploadWithBuildInClipboardMock.mockResolvedValue(images)
+
+    const result = await uploadClipboardFilesWithInfo()
+    vi.runOnlyPendingTimers()
+
+    expect(result).toEqual(images)
+    expect(mocks.uploadMock).not.toHaveBeenCalled()
+    expect(mocks.albumInsertMock).toHaveBeenCalledTimes(3)
+    images.forEach((image, index) => {
+      expect(mocks.albumInsertMock).toHaveBeenNthCalledWith(index + 1, image)
+    })
+    // One clipboard write with all three links, joined by a newline.
+    expect(mocks.handleCopyUrlMock).toHaveBeenCalledTimes(1)
+    expect(mocks.handleCopyUrlMock).toHaveBeenCalledWith(
+      images.map(image => `paste:${IPasteStyle.MARKDOWN}:${image.imgUrl}:$url`).join('\n')
+    )
+    expect(trayWindow.webContents.send).toHaveBeenCalledWith(IRPCActionType.UPLOAD_COMPLETED, images)
+  })
+
   it('preserves selected-file upload side effects and returns raw image info for server adapters', async () => {
     const webContents = createWebContents()
     const files: IFileWithPath[] = [{ path: '/tmp/a.png' }, { path: '/tmp/b.png' }]
