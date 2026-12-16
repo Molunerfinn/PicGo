@@ -2,6 +2,7 @@ import {
   BrowserWindow
 } from 'electron'
 import windowList from './windowList'
+import { applyWindowSecurity } from './windowSecurity'
 import { IWindowList } from '#/types/enum'
 
 class WindowManager implements IWindowManager {
@@ -15,6 +16,8 @@ class WindowManager implements IWindowManager {
       }
       const window = new BrowserWindow(windowConfig.options())
       const id = window.id
+      // Before any page loads: the window must never leave PicGo's own pages.
+      applyWindowSecurity(window.webContents)
       if (windowConfig.multiple) {
         this.windowMap.set(`${name}_${window.id}`, window)
         this.windowIdMap.set(window.id, `${name}_${window.id}`)

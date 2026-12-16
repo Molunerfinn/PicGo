@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next"
 
 import { Skeleton } from "@/components/ui/skeleton"
 import { openURL } from "@/utils/dataSender"
+import { sanitizeUntrustedHtml } from "@/utils/untrusted-html"
 import { usePluginStore } from "@/store"
 import {
   pluginDeprecationStatus,
@@ -87,7 +88,7 @@ function renderSanitizedMarkdown(markdown: string, baseUrls: PluginReadmeBaseUrl
   DOMPurify.addHook("uponSanitizeAttribute", rewriteHook)
 
   try {
-    return DOMPurify.sanitize(html)
+    return sanitizeUntrustedHtml(html)
   } finally {
     DOMPurify.removeHook("uponSanitizeAttribute", rewriteHook)
   }
@@ -190,6 +191,11 @@ export function PluginDetailReadmeTabContent({
   }, [readmeState?.content, readmeState?.status])
 
   const handleReadmeLinkClick = (event: MouseEvent<HTMLElement>) => {
+    // `auxclick` also fires for the right button, which opens the context menu instead.
+    if (event.type === "auxclick" && event.button !== 1) {
+      return
+    }
+
     const target = event.target
 
     if (!(target instanceof Element)) {
@@ -282,6 +288,7 @@ export function PluginDetailReadmeTabContent({
           dir="auto"
           className="app-plugin-readme [&_code]:[direction:ltr] [&_code]:[unicode-bidi:isolate] prose prose-sm max-w-none prose-a:no-underline prose-a:transition-colors hover:prose-a:text-(--app-plugin-tab-active-color) hover:prose-a:underline prose-code:rounded-md prose-code:bg-(--app-plugin-readme-inline-code-bg) prose-code:px-1 prose-code:py-0.5 prose-code:before:content-none prose-code:after:content-none prose-pre:rounded-lg prose-pre:border prose-pre:border-(--app-plugin-readme-pre-border) prose-pre:bg-(--app-plugin-readme-pre-bg) prose-blockquote:text-muted-foreground prose-img:rounded-lg prose-table:table prose-table:w-full prose-table:border-collapse prose-table:text-sm prose-thead:border-b prose-tr:border-b prose-th:border prose-th:border-border prose-th:bg-muted/40 prose-th:px-3 prose-th:py-2 prose-th:font-semibold prose-td:border prose-td:border-border prose-td:px-3 prose-td:py-2 [&_pre]:overflow-x-auto"
           onClick={handleReadmeLinkClick}
+          onAuxClick={handleReadmeLinkClick}
           dangerouslySetInnerHTML={{
             __html: renderSanitizedMarkdown(readmeState.content, readmeBaseUrls),
           }}

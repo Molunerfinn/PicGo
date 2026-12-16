@@ -141,6 +141,44 @@ describe('PluginDetailReadmeTabContent relative URLs', () => {
     expect(openURLMock).not.toHaveBeenCalled()
   })
 
+  it('opens a middle-clicked web link in the browser instead of a new window', () => {
+    const openURLMock = vi.mocked(openURL)
+    openURLMock.mockClear()
+    const { findLink } = renderReadme(createSelectedItem(), createReadmeState())
+    const link = findLink('Site')!
+
+    const middleClick = new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 1 })
+    link.dispatchEvent(middleClick)
+    expect(middleClick.defaultPrevented).toBe(true)
+    expect(openURLMock).toHaveBeenCalledWith('https://example.com/')
+
+    openURLMock.mockClear()
+    const rightClick = new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 2 })
+    link.dispatchEvent(rightClick)
+    expect(rightClick.defaultPrevented).toBe(false)
+    expect(openURLMock).not.toHaveBeenCalled()
+  })
+
+  it('strips forms, form controls, styles and link targets from the README', () => {
+    const { article } = renderReadme(createSelectedItem(), createReadmeState({
+      content: [
+        '<form action="https://evil.example/"><input type="text" name="q"><button type="submit">Go</button><textarea></textarea><select><option>1</option></select></form>',
+        '<button formaction="https://evil.example/">Click</button>',
+        '<style>body { display: none }</style><meta http-equiv="refresh" content="0;url=https://evil.example/"><base href="https://evil.example/"><link rel="stylesheet" href="https://evil.example/x.css">',
+        '<a href="https://example.com/" target="_blank">Popup</a>',
+        '',
+        '- [x] done'
+      ].join('\n')
+    }))
+
+    for (const selector of ['form', 'button', 'textarea', 'select', 'style', 'meta', 'base', 'link', '[action]', '[formaction]', '[target]']) {
+      expect(article.querySelector(selector)).toBeNull()
+    }
+    expect(article.querySelector('a[href="https://example.com/"]')?.textContent).toBe('Popup')
+    // GFM task list checkboxes stay; without a form they cannot submit anything.
+    expect(article.querySelector('input[type="checkbox"]')).not.toBeNull()
+  })
+
   it('removes its DOMPurify hook after rendering', () => {
     renderReadme(createSelectedItem({ hasInstall: true }), createReadmeState({ localBaseUrl }))
 

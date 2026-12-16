@@ -1,4 +1,5 @@
-import { app, ipcMain, type IpcMainEvent, type WebContents } from 'electron'
+import { app, type IpcMainEvent, type WebContents } from 'electron'
+import { trustedIpcMain } from '~/main/utils/ipcSecurity'
 import { deviceIdManager } from './deviceId'
 import { REGISTER_DEVICE_ID, TALKING_DATA_EVENT } from '~/universal/events/constants'
 import type { IImgInfo } from 'picgo'
@@ -28,7 +29,7 @@ class DataReportManager {
   }
 
   private handleRegisterDeviceID () {
-    ipcMain.once(REGISTER_DEVICE_ID, (_evt: IpcMainEvent) => {
+    trustedIpcMain.once(REGISTER_DEVICE_ID, (_evt: IpcMainEvent) => {
       this.hasRegisterDeviceID = true
       console.log('Device ID registered')
     })

@@ -3,9 +3,10 @@ import GuiApi from 'apis/gui'
 import {
   shell,
   IpcMainEvent,
-  ipcMain,
   clipboard
 } from 'electron'
+import { trustedIpcMain } from '~/main/utils/ipcSecurity'
+import { resolvePathInside } from '~/main/utils/pathSecurity'
 import fs from 'fs-extra'
 import { IPasteStyle, IPicGoHelperType, IRPCActionType, IWindowList } from '#/types/enum'
 import picgo from '@core/picgo'
@@ -129,7 +130,7 @@ const getPluginList = (): IPicGoPlugin[] => {
 }
 
 const handleGetPluginList = () => {
-  ipcMain.on('getPluginList', (event: IpcMainEvent) => {
+  trustedIpcMain.on('getPluginList', (event: IpcMainEvent) => {
     try {
       const list = simpleClone(getPluginList())
       // here can just send JS Object not function
@@ -147,7 +148,7 @@ const handleGetPluginList = () => {
 }
 
 const handleGetPicBedConfig = () => {
-  ipcMain.on(GET_PICBED_CONFIG, (event: IpcMainEvent, type: string) => {
+  trustedIpcMain.on(GET_PICBED_CONFIG, (event: IpcMainEvent, type: string) => {
     const name = picgo.helper.uploader.get(type)?.name || type
     if (picgo.helper.uploader.get(type)?.config) {
       const _config = picgo.helper.uploader.get(type)!.config!(picgo)
@@ -160,7 +161,7 @@ const handleGetPicBedConfig = () => {
 }
 
 const handleRemoveFiles = () => {
-  ipcMain.on('removeFiles', (event: IpcMainEvent, files: ImgInfo[]) => {
+  trustedIpcMain.on('removeFiles', (event: IpcMainEvent, files: ImgInfo[]) => {
     setTimeout(() => {
       picgo.emit('remove', files, GuiApi.getInstance())
     }, 500)
@@ -168,7 +169,7 @@ const handleRemoveFiles = () => {
 }
 
 const handlePicGoSaveConfig = () => {
-  ipcMain.handle(PICGO_SAVE_CONFIG, (_event, data: IObj) => {
+  trustedIpcMain.handle(PICGO_SAVE_CONFIG, (_event, data: IObj) => {
     picgo.saveConfig(data)
     notifyAppConfigUpdated()
     return true
@@ -176,50 +177,50 @@ const handlePicGoSaveConfig = () => {
 }
 
 const handlePicGoGetConfig = () => {
-  ipcMain.on(PICGO_GET_CONFIG, (event: IpcMainEvent, key: string | undefined, callbackId: string) => {
+  trustedIpcMain.on(PICGO_GET_CONFIG, (event: IpcMainEvent, key: string | undefined, callbackId: string) => {
     const result = picgo.getConfig(key)
     event.sender.send(PICGO_GET_CONFIG, result, callbackId)
   })
 }
 
 const handlePicGoAlbumDB = () => {
-  ipcMain.on(PICGO_GET_DB, async (event: IpcMainEvent, filter: IFilter, callbackId: string) => {
+  trustedIpcMain.on(PICGO_GET_DB, async (event: IpcMainEvent, filter: IFilter, callbackId: string) => {
     const dbStore = AlbumDB.getInstance()
     const res = await dbStore.get(filter)
     event.sender.send(PICGO_GET_DB, res, callbackId)
   })
 
-  ipcMain.on(PICGO_INSERT_DB, async (event: IpcMainEvent, value: IObject, callbackId: string) => {
+  trustedIpcMain.on(PICGO_INSERT_DB, async (event: IpcMainEvent, value: IObject, callbackId: string) => {
     const dbStore = AlbumDB.getInstance()
     const res = await dbStore.insert(value)
     event.sender.send(PICGO_INSERT_DB, res, callbackId)
   })
 
-  ipcMain.on(PICGO_INSERT_MANY_DB, async (event: IpcMainEvent, value: IObject[], callbackId: string) => {
+  trustedIpcMain.on(PICGO_INSERT_MANY_DB, async (event: IpcMainEvent, value: IObject[], callbackId: string) => {
     const dbStore = AlbumDB.getInstance()
     const res = await dbStore.insertMany(value)
     event.sender.send(PICGO_INSERT_MANY_DB, res, callbackId)
   })
 
-  ipcMain.on(PICGO_UPDATE_BY_ID_DB, async (event: IpcMainEvent, id: string, value: IObject[], callbackId: string) => {
+  trustedIpcMain.on(PICGO_UPDATE_BY_ID_DB, async (event: IpcMainEvent, id: string, value: IObject[], callbackId: string) => {
     const dbStore = AlbumDB.getInstance()
     const res = await dbStore.updateById(id, value)
     event.sender.send(PICGO_UPDATE_BY_ID_DB, res, callbackId)
   })
 
-  ipcMain.on(PICGO_GET_BY_ID_DB, async (event: IpcMainEvent, id: string, callbackId: string) => {
+  trustedIpcMain.on(PICGO_GET_BY_ID_DB, async (event: IpcMainEvent, id: string, callbackId: string) => {
     const dbStore = AlbumDB.getInstance()
     const res = await dbStore.getById(id)
     event.sender.send(PICGO_GET_BY_ID_DB, res, callbackId)
   })
 
-  ipcMain.on(PICGO_REMOVE_BY_ID_DB, async (event: IpcMainEvent, id: string, callbackId: string) => {
+  trustedIpcMain.on(PICGO_REMOVE_BY_ID_DB, async (event: IpcMainEvent, id: string, callbackId: string) => {
     const dbStore = AlbumDB.getInstance()
     const res = await dbStore.removeById(id)
     event.sender.send(PICGO_REMOVE_BY_ID_DB, res, callbackId)
   })
 
-  ipcMain.handle(PASTE_TEXT, async (_, item: ImgInfo, copy = true) => {
+  trustedIpcMain.handle(PASTE_TEXT, async (_, item: ImgInfo, copy = true) => {
     const pasteStyle = picgo.getConfig<IPasteStyle>('settings.pasteStyle') || IPasteStyle.MARKDOWN
     const customLink = picgo.getConfig<string>('settings.customLink')
     const txt = pasteTemplate(pasteStyle, item, customLink)
@@ -231,14 +232,22 @@ const handlePicGoAlbumDB = () => {
 }
 
 const handleOpenFile = () => {
-  ipcMain.on(PICGO_OPEN_FILE, (event: IpcMainEvent, fileName: string) => {
-    const abFilePath = path.join(STORE_PATH, fileName)
-    shell.openPath(abFilePath)
+  trustedIpcMain.on(PICGO_OPEN_FILE, async (event: IpcMainEvent, fileName: unknown) => {
+    // Only files inside the PicGo folder (`data.json`, `picgo.log`), never a path climbing out of it.
+    const abFilePath = resolvePathInside(STORE_PATH, fileName)
+    if (!abFilePath) {
+      logger.warn(`[PICGO_OPEN_FILE] refused to open a path outside the PicGo folder: ${String(fileName)}`)
+      return
+    }
+    const error = await shell.openPath(abFilePath)
+    if (error) {
+      logger.warn(`[PICGO_OPEN_FILE] ${error}`)
+    }
   })
 }
 
 const handleOpenWindow = () => {
-  ipcMain.on(OPEN_WINDOW, (event: IpcMainEvent, windowName: IWindowList) => {
+  trustedIpcMain.on(OPEN_WINDOW, (event: IpcMainEvent, windowName: IWindowList) => {
     const window = windowManager.get(windowName)
     if (window) {
       window.show()
@@ -247,10 +256,10 @@ const handleOpenWindow = () => {
 }
 
 const handleI18n = () => {
-  ipcMain.on(GET_LANGUAGE_LIST, (event: IpcMainEvent) => {
+  trustedIpcMain.on(GET_LANGUAGE_LIST, (event: IpcMainEvent) => {
     event.sender.send(GET_LANGUAGE_LIST, i18nManager.languageList)
   })
-  ipcMain.on(SET_CURRENT_LANGUAGE, (event: IpcMainEvent, language: string) => {
+  trustedIpcMain.on(SET_CURRENT_LANGUAGE, (event: IpcMainEvent, language: string) => {
     i18nManager.setCurrentLanguage(language)
     const { lang, locales } = i18nManager.getCurrentLocales()
     picgo.i18n.setLanguage(lang)
@@ -266,7 +275,7 @@ const handleI18n = () => {
     }
     notifyAppConfigUpdated()
   })
-  ipcMain.on(GET_CURRENT_LANGUAGE, (event: IpcMainEvent) => {
+  trustedIpcMain.on(GET_CURRENT_LANGUAGE, (event: IpcMainEvent) => {
     const { lang, locales } = i18nManager.getCurrentLocales()
     event.sender.send(GET_CURRENT_LANGUAGE, lang, locales)
   })

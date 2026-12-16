@@ -18,6 +18,9 @@ let activePlugin: TestPlugin | undefined
 let picgoBaseDir = '/tmp/picgo-test'
 
 const getPluginMock = vi.fn((_fullName: string) => activePlugin)
+const installedPluginNames = new Set<string>([pluginFullName])
+const hasPluginMock = vi.fn((fullName: string) => installedPluginNames.has(fullName))
+const installMock = vi.fn()
 const getConfigMock = vi.fn((key: string) => configValues[key])
 const saveConfigMock = vi.fn()
 const uninstallMock = vi.fn()
@@ -32,10 +35,11 @@ vi.mock('@core/picgo', () => ({
     getConfig: getConfigMock,
     saveConfig: saveConfigMock,
     pluginLoader: {
-      getPlugin: getPluginMock
+      getPlugin: getPluginMock,
+      hasPlugin: hasPluginMock
     },
     pluginHandler: {
-      install: vi.fn(),
+      install: installMock,
       uninstall: uninstallMock,
       update: vi.fn()
     },
@@ -94,12 +98,12 @@ function createInvokeEvent (): IpcMainInvokeEvent {
   } as unknown as IpcMainInvokeEvent
 }
 
-async function invokePluginAction (action: IRPCActionType) {
+async function invokePluginAction (action: IRPCActionType, args: unknown[] = [pluginFullName]) {
   const { pluginsRouter } = await import('../../main/events/rpc/routes/plugins')
   const handler = pluginsRouter.routes().get(action)
 
   expect(handler).toBeDefined()
-  return handler?.([pluginFullName], createInvokeEvent())
+  return handler?.(args, createInvokeEvent())
 }
 
 describe('plugins RPC restore state', () => {
@@ -213,5 +217,58 @@ describe('plugins RPC installed README', () => {
         baseUrl: `${pathToFileURL(path.join(tempBaseDir, 'node_modules', pluginFullName)).href}/`
       }
     })
+  })
+
+  it.each([
+    ['a path climbing out of node_modules', '../../../../etc'],
+    ['an absolute path', '/etc'],
+    ['a plugin that is not installed', 'picgo-plugin-not-installed']
+  ])('returns nothing for %s', async (_label, fullName) => {
+    installedPluginNames.add('../../../../etc')
+    installedPluginNames.add('/etc')
+    await fs.outputFile(path.join(tempBaseDir, 'node_modules', 'picgo-plugin-not-installed', 'README.md'), 'secret')
+
+    try {
+      const result = await invokePluginAction(IRPCActionType.GET_INSTALLED_PLUGIN_README, [fullName])
+
+      expect(result).toEqual({ success: true, data: { content: '', baseUrl: '' } })
+    } finally {
+      installedPluginNames.delete('../../../../etc')
+      installedPluginNames.delete('/etc')
+    }
+  })
+})
+
+describe('plugins RPC install', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    installMock.mockResolvedValue({ success: true, body: ['picgo-plugin-x'] })
+  })
+
+  it.each([
+    'picgo-plugin-x',
+    '@scope/picgo-plugin-x'
+  ])('installs %s', async (fullName) => {
+    installMock.mockResolvedValue({ success: true, body: [fullName] })
+
+    const result = await invokePluginAction(IRPCActionType.INSTALL_PLUGIN, [fullName])
+
+    expect(installMock).toHaveBeenCalledWith([fullName])
+    expect(result).toEqual({ success: true, data: fullName })
+  })
+
+  it.each([
+    ['a CLI flag', '--registry=https://evil.example/'],
+    ['a git spec', 'picgo-plugin-x@git+https://evil.example/repo.git'],
+    ['a file spec', 'picgo-plugin-x@file:../../evil'],
+    ['a version spec', 'picgo-plugin-x@1.0.0'],
+    ['a URL', 'https://evil.example/picgo-plugin-x.tgz'],
+    ['a local folder', '/tmp/picgo-plugin-x'],
+    ['a non-string', { name: 'picgo-plugin-x' }]
+  ])('refuses %s without running npm', async (_label, fullName) => {
+    const result = await invokePluginAction(IRPCActionType.INSTALL_PLUGIN, [fullName])
+
+    expect(installMock).not.toHaveBeenCalled()
+    expect(result).toMatchObject({ success: false })
   })
 })

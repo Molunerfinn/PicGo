@@ -1,8 +1,8 @@
 import {
   dialog,
-  BrowserWindow,
-  ipcMain
+  BrowserWindow
 } from 'electron'
+import { trustedIpcMain } from '~/main/utils/ipcSecurity'
 import { AlbumDB } from 'apis/core/datastore'
 import { dbPathChecker, defaultConfigPath, getAlbumDBPath } from 'apis/core/datastore/dbChecker'
 import uploader from 'apis/app/uploader'
@@ -59,7 +59,7 @@ class GuiApi implements IGuiApi {
     await this.showSettingWindow()
     this.getWebContentsByWindowId(this.settingWindowId)?.send(SHOW_INPUT_BOX, options)
     return new Promise<string>((resolve) => {
-      ipcMain.once(SHOW_INPUT_BOX, (event, value: string) => {
+      trustedIpcMain.once(SHOW_INPUT_BOX, (event, value: string) => {
         resolve(value)
       })
     })
@@ -130,7 +130,7 @@ class GuiApi implements IGuiApi {
     await this.showSettingWindow()
     this.getWebContentsByWindowId(this.settingWindowId)?.send(IRPCActionType.OPEN_CONFIG_DIALOG, options)
     return new Promise<T | false>((resolve) => {
-      ipcMain.once(IRPCActionType.OPEN_CONFIG_DIALOG, (event, value: T | false) => {
+      trustedIpcMain.once(IRPCActionType.OPEN_CONFIG_DIALOG, (event, value: T | false) => {
         resolve(value)
       })
     })
