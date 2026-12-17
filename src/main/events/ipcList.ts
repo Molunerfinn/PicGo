@@ -54,8 +54,13 @@ export default {
       // macOS use builtin clipboard is OK
       const img = await uploader.uploadWithBuildInClipboard({ webContents })
       if (img !== false) {
-        uploadNotifier.reportSuccess([img[0]])
-        await AlbumDB.getInstance().insert(img[0])
+        if (img.length > 0) {
+          // The built-in clipboard can hold several files: report and store every uploaded item, not just the first.
+          uploadNotifier.reportSuccess(img)
+          for (const item of img) {
+            await AlbumDB.getInstance().insert(item)
+          }
+        }
         if (!webContents.isDestroyed()) webContents.send('clipboardFiles', [])
         const settingsContents = windowManager.get(IWindowList.SETTING_WINDOW)?.webContents
         if (settingsContents && !settingsContents.isDestroyed()) {
