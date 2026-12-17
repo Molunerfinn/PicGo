@@ -65,6 +65,7 @@ export function SettingsSectionGeneral({
               <SelectItem value="ko">한국어</SelectItem>
               <SelectItem value="ja">日本語</SelectItem>
               <SelectItem value="ar">العربية</SelectItem>
+              <SelectItem value="tr">Türkçe</SelectItem>
             </SelectContent>
           </Select>
         }
