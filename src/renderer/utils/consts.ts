@@ -16,8 +16,6 @@ export const PICGO_CLOUD_IMAGE_UNAVAILABLE_SVG_FILENAME = 'cloud-image-account-f
 export const PREVIEW_UNAVAILABLE_SVG_FILENAME = 'cloud-image-unavailable.svg'
 /** Package name prefix shared by every PicGo plugin on npm */
 export const PICGO_PLUGIN_NAME_PREFIX = 'picgo-plugin-'
-/** Longest package name the npm registry accepts */
-export const NPM_PACKAGE_NAME_MAX_LENGTH = 214
 /** jsDelivr npm root; plugin files live under `<this><fullName>[@<version>]/` */
 export const PLUGIN_CDN_NPM_BASE_URL = 'https://cdn.jsdelivr.net/npm/'
 /** Protocols a clicked link in a plugin README may open in the system browser / mail client */

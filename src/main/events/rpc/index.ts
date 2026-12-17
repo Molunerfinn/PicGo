@@ -1,4 +1,5 @@
-import { ipcMain, IpcMainEvent, IpcMainInvokeEvent } from 'electron'
+import { IpcMainEvent, IpcMainInvokeEvent } from 'electron'
+import { trustedIpcMain } from '~/main/utils/ipcSecurity'
 import { IRPCActionType } from '~/universal/types/enum'
 import { RPC_ACTIONS } from '#/events/constants'
 import { configRouter } from './routes/config'
@@ -53,8 +54,8 @@ class RPCServer implements IRPCServer {
   }
 
   start () {
-    ipcMain.on(RPC_ACTIONS, this.rpcEventHandler)
-    ipcMain.handle(RPC_ACTIONS, this.rpcInvokeHandler)
+    trustedIpcMain.on(RPC_ACTIONS, this.rpcEventHandler)
+    trustedIpcMain.handle(RPC_ACTIONS, this.rpcInvokeHandler)
   }
 
   use (routes: IRPCRoutes) {
@@ -64,8 +65,8 @@ class RPCServer implements IRPCServer {
   }
 
   stop () {
-    ipcMain.off(RPC_ACTIONS, this.rpcEventHandler)
-    ipcMain.removeHandler(RPC_ACTIONS)
+    trustedIpcMain.removeListener(RPC_ACTIONS, this.rpcEventHandler)
+    trustedIpcMain.removeHandler(RPC_ACTIONS)
   }
 }
 

@@ -1,6 +1,7 @@
 import type { AppConfig } from "@/components/main/providers/types"
 import { normalizePluginConfigSchema } from "@/components/common/normalize-plugin-schema"
-import { NPM_PACKAGE_NAME_MAX_LENGTH, PICGO_PLUGIN_NAME_PREFIX } from "@/utils/consts"
+import { PICGO_PLUGIN_NAME_PREFIX } from "@/utils/consts"
+import { isValidPluginPackageName } from "#/utils/pluginPackageName"
 import {
   pluginDetailTab,
   pluginGearActionKind,
@@ -13,12 +14,6 @@ import {
 
 export const pluginDefaultLogoUrl =
   "https://pics.molunerfinn.com/doc/picgo-logo.png"
-
-// A strict subset of valid npm package names: lowercase URL-safe characters, each segment starting with a letter or digit, and an optional scope. The name is passed to `npm install`, so it must never be read as a CLI flag, a path, a URL, a git spec or a version range.
-const pluginPackageNamePattern =
-  /^(?:@[a-z0-9][a-z0-9._-]*\/)?picgo-plugin-[a-z0-9][a-z0-9._-]*$/
-// npm treats a spec ending in a tarball extension as a local file.
-const tarballSuffixPattern = /\.(?:tgz|tar|tar\.gz)$/
 
 /**
  * Derive the npm package a plugin search query most likely refers to, so users can install a plugin that npm search has not indexed yet. Returns null when the query does not map to a safe, valid plugin package name.
@@ -35,15 +30,7 @@ export function resolveTryInstallPluginName(query: string): string | null {
       ? trimmed
       : `${PICGO_PLUGIN_NAME_PREFIX}${trimmed}`
 
-  if (
-    candidate.length > NPM_PACKAGE_NAME_MAX_LENGTH ||
-    !pluginPackageNamePattern.test(candidate) ||
-    tarballSuffixPattern.test(candidate)
-  ) {
-    return null
-  }
-
-  return candidate
+  return isValidPluginPackageName(candidate) ? candidate : null
 }
 
 export function resolveErrorMessage(error: unknown, fallback: string) {

@@ -1,8 +1,8 @@
 import {
   BrowserWindow,
-  ipcMain,
   clipboard
 } from 'electron'
+import { trustedIpcMain } from '~/main/utils/ipcSecurity'
 import type { IpcMainEvent, WebContents } from 'electron'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import dayjs from 'dayjs'
@@ -53,8 +53,8 @@ const waitForRename = (
       windowManager.deleteById(windowId)
     }
     const cleanup = () => {
-      ipcMain.removeListener(GET_RENAME_FILE_NAME, handleReady)
-      ipcMain.removeListener(replyChannel, handleReply)
+      trustedIpcMain.removeListener(GET_RENAME_FILE_NAME, handleReady)
+      trustedIpcMain.removeListener(replyChannel, handleReply)
       window.removeListener('close', handleClose)
       context?.renameCleanups.delete(cancel)
     }
@@ -89,8 +89,8 @@ const waitForRename = (
       closeWindow()
     }
 
-    ipcMain.on(GET_RENAME_FILE_NAME, handleReady)
-    ipcMain.on(replyChannel, handleReply)
+    trustedIpcMain.on(GET_RENAME_FILE_NAME, handleReady)
+    trustedIpcMain.on(replyChannel, handleReply)
     window.on('close', handleClose)
     context?.renameCleanups.add(cancel)
   })

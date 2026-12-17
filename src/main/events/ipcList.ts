@@ -1,10 +1,10 @@
 import {
   app,
-  ipcMain,
   shell,
   IpcMainEvent,
   BrowserWindow
 } from 'electron'
+import { trustedIpcMain } from '~/main/utils/ipcSecurity'
 import windowManager from 'apis/app/window/windowManager'
 import { IRPCActionType, IWindowList } from '#/types/enum'
 import uploader from 'apis/app/uploader'
@@ -27,7 +27,6 @@ import {
   SHOW_MAIN_PAGE_MENU,
   SHOW_UPLOAD_PAGE_MENU,
   SHOW_PRIVACY_MESSAGE,
-  OPEN_USER_STORE_FILE,
   OPEN_URL,
   SHOW_PLUGIN_PAGE_MENU,
   SET_MINI_WINDOW_POS,
@@ -41,16 +40,15 @@ import {
 import picgoCoreIPC from './picgoCoreIPC'
 import { showNotification } from '~/main/utils/common'
 import { buildMainPageMenu, buildMiniPageMenu, buildPluginPageMenu, buildPicBedListMenu } from './remotes/menu'
-import path from 'path'
 import { T } from '~/main/i18n'
-import { STORE_PATH } from '~/main/utils/env'
+import { isSafeExternalUrl } from '#/utils/urlSecurity'
 import { privacyManager } from '~/main/utils/privacyManager'
 
 export default {
   listen () {
     picgoCoreIPC.listen()
     // from macOS tray
-    ipcMain.on('uploadClipboardFiles', async () => await uploadNotifier.runBatch(async () => {
+    trustedIpcMain.on('uploadClipboardFiles', async () => await uploadNotifier.runBatch(async () => {
       const trayWindow = windowManager.get(IWindowList.TRAY_WINDOW)!
       const webContents = trayWindow.webContents
       // macOS use builtin clipboard is OK
@@ -67,15 +65,15 @@ export default {
       if (!webContents.isDestroyed()) webContents.send(IRPCActionType.UPLOAD_COMPLETED)
     }))
 
-    ipcMain.on('uploadClipboardFilesFromUploadPage', async (evt: IpcMainEvent) => {
+    trustedIpcMain.on('uploadClipboardFilesFromUploadPage', async (evt: IpcMainEvent) => {
       await uploadClipboardFiles(undefined, evt.sender)
     })
 
-    ipcMain.on('uploadChoosedFiles', async (evt: IpcMainEvent, files: IFileWithPath[]) => {
+    trustedIpcMain.on('uploadChoosedFiles', async (evt: IpcMainEvent, files: IFileWithPath[]) => {
       return uploadSelectedFiles(evt.sender, files)
     })
 
-    ipcMain.on('updateShortKey', (evt: IpcMainEvent, item: IShortKeyConfig, oldKey: string, from: string) => {
+    trustedIpcMain.on('updateShortKey', (evt: IpcMainEvent, item: IShortKeyConfig, oldKey: string, from: string) => {
       const result = shortKeyHandler.updateShortKey(item, oldKey, from)
       evt.sender.send('updateShortKeyResponse', result)
       if (result) {
@@ -91,7 +89,7 @@ export default {
       }
     })
 
-    ipcMain.on('bindOrUnbindShortKey', (evt: IpcMainEvent, item: IShortKeyConfig, from: string) => {
+    trustedIpcMain.on('bindOrUnbindShortKey', (evt: IpcMainEvent, item: IShortKeyConfig, from: string) => {
       const result = shortKeyHandler.bindOrUnbindShortKey(item, from)
       if (result) {
         showNotification({
@@ -106,27 +104,27 @@ export default {
       }
     })
 
-    ipcMain.on('updateCustomLink', () => {
+    trustedIpcMain.on('updateCustomLink', () => {
       showNotification({
         title: T('OPERATION_SUCCEED'),
         body: T('TIPS_CUSTOM_LINK_STYLE_MODIFIED_SUCCEED')
       })
     })
 
-    ipcMain.on('autoStart', (evt: IpcMainEvent, val: boolean) => {
+    trustedIpcMain.on('autoStart', (evt: IpcMainEvent, val: boolean) => {
       app.setLoginItemSettings({
         openAtLogin: val
       })
     })
 
-    ipcMain.on('openSettingWindow', () => {
+    trustedIpcMain.on('openSettingWindow', () => {
       windowManager.get(IWindowList.SETTING_WINDOW)!.show()
       if (windowManager.has(IWindowList.MINI_WINDOW)) {
         windowManager.get(IWindowList.MINI_WINDOW)!.hide()
       }
     })
 
-    ipcMain.on('openMiniWindow', () => {
+    trustedIpcMain.on('openMiniWindow', () => {
       const miniWindow = windowManager.get(IWindowList.MINI_WINDOW)!
       const settingWindow = windowManager.get(IWindowList.SETTING_WINDOW)!
 
@@ -140,67 +138,67 @@ export default {
     })
 
     //  from mini window
-    ipcMain.on('syncPicBed', () => {
+    trustedIpcMain.on('syncPicBed', () => {
       if (windowManager.has(IWindowList.SETTING_WINDOW)) {
         windowManager.get(IWindowList.SETTING_WINDOW)!.webContents.send('syncPicBed')
       }
     })
 
-    ipcMain.on(GET_PICBEDS, (evt: IpcMainEvent) => {
+    trustedIpcMain.on(GET_PICBEDS, (evt: IpcMainEvent) => {
       const picBeds = getPicBeds()
       evt.sender.send(GET_PICBEDS, picBeds)
       evt.returnValue = picBeds
     })
 
-    ipcMain.on(TOGGLE_SHORTKEY_MODIFIED_MODE, (evt: IpcMainEvent, val: boolean) => {
+    trustedIpcMain.on(TOGGLE_SHORTKEY_MODIFIED_MODE, (evt: IpcMainEvent, val: boolean) => {
       bus.emit(TOGGLE_SHORTKEY_MODIFIED_MODE, val)
     })
 
-    ipcMain.on('updateServer', () => {
+    trustedIpcMain.on('updateServer', () => {
       server.restart()
     })
-    ipcMain.on(OPEN_DEVTOOLS, (event: IpcMainEvent) => {
+    trustedIpcMain.on(OPEN_DEVTOOLS, (event: IpcMainEvent) => {
       event.sender.openDevTools({
         mode: 'detach'
       })
     })
     // menu & window methods
-    ipcMain.on(SHOW_MINI_PAGE_MENU, () => {
+    trustedIpcMain.on(SHOW_MINI_PAGE_MENU, () => {
       const window = windowManager.get(IWindowList.MINI_WINDOW)!
       const menu = buildMiniPageMenu()
       menu.popup({
         window
       })
     })
-    ipcMain.on(SHOW_MAIN_PAGE_MENU, () => {
+    trustedIpcMain.on(SHOW_MAIN_PAGE_MENU, () => {
       const window = windowManager.get(IWindowList.SETTING_WINDOW)!
       const menu = buildMainPageMenu(window)
       menu.popup({
         window
       })
     })
-    ipcMain.on(SHOW_PRIVACY_MESSAGE, () => {
+    trustedIpcMain.on(SHOW_PRIVACY_MESSAGE, () => {
       privacyManager.show(false)
     })
-    ipcMain.on(SHOW_UPLOAD_PAGE_MENU, () => {
+    trustedIpcMain.on(SHOW_UPLOAD_PAGE_MENU, () => {
       const window = windowManager.get(IWindowList.SETTING_WINDOW)!
       const menu = buildPicBedListMenu()
       menu.popup({
         window
       })
     })
-    ipcMain.on(SHOW_PLUGIN_PAGE_MENU, (evt: IpcMainEvent, plugin: IPicGoPlugin) => {
+    trustedIpcMain.on(SHOW_PLUGIN_PAGE_MENU, (evt: IpcMainEvent, plugin: IPicGoPlugin) => {
       const window = windowManager.get(IWindowList.SETTING_WINDOW)!
       const menu = buildPluginPageMenu(plugin)
       menu.popup({
         window
       })
     })
-    ipcMain.on(MINIMIZE_WINDOW, () => {
+    trustedIpcMain.on(MINIMIZE_WINDOW, () => {
       const window = BrowserWindow.getFocusedWindow()
       window?.minimize()
     })
-    ipcMain.on(MAXIMIZE_WINDOW, () => {
+    trustedIpcMain.on(MAXIMIZE_WINDOW, () => {
       const window = BrowserWindow.getFocusedWindow()
       if (!window) return
       if (window.isMaximized()) {
@@ -212,7 +210,7 @@ export default {
         isMaximized: window.isMaximized()
       })
     })
-    ipcMain.on(CLOSE_WINDOW, () => {
+    trustedIpcMain.on(CLOSE_WINDOW, () => {
       const window = BrowserWindow.getFocusedWindow()
       if (process.platform === 'linux') {
         window?.hide()
@@ -220,19 +218,23 @@ export default {
         window?.close()
       }
     })
-    ipcMain.on(OPEN_USER_STORE_FILE, (evt: IpcMainEvent, filePath: string) => {
-      const abFilePath = path.join(STORE_PATH, filePath)
-      shell.openPath(abFilePath)
+    trustedIpcMain.on(OPEN_URL, async (evt: IpcMainEvent, url: unknown) => {
+      if (!isSafeExternalUrl(url)) {
+        logger.warn(`[OPEN_URL] refused to open a non-web URL: ${String(url)}`)
+        return
+      }
+      try {
+        await shell.openExternal(url)
+      } catch (e) {
+        logger.error(e as Error)
+      }
     })
-    ipcMain.on(OPEN_URL, (evt: IpcMainEvent, url: string) => {
-      shell.openExternal(url)
-    })
-    ipcMain.on(SET_MINI_WINDOW_POS, (evt: IpcMainEvent, pos: IMiniWindowPos) => {
+    trustedIpcMain.on(SET_MINI_WINDOW_POS, (evt: IpcMainEvent, pos: IMiniWindowPos) => {
       const window = BrowserWindow.getFocusedWindow()
       window?.setBounds(pos)
     })
 
-    ipcMain.on(LOG_INVALID_URL_LINES, (_evt: IpcMainEvent, lines: string[]) => {
+    trustedIpcMain.on(LOG_INVALID_URL_LINES, (_evt: IpcMainEvent, lines: string[]) => {
       if (!Array.isArray(lines) || !lines.length) return
       lines.forEach((line, index) => {
         logger.warn(`[Batch URL Upload] invalid url line #${index + 1}: ${line}`)

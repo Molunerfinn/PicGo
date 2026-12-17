@@ -15,6 +15,8 @@ import { IWindowList } from '#/types/enum'
 import { createSchemaOnlyUploaderContext } from '~/main/utils/schemaOnlyUploaderContext'
 import { PICGO_CLOUD_UPLOADER_TYPE } from '#/utils/static'
 import { getPluginPackageBaseUrl } from '~/main/utils/pluginPackageBaseUrl'
+import { resolvePathInside } from '~/main/utils/pathSecurity'
+import { isValidPluginPackageName } from '#/utils/pluginPackageName'
 
 const README_FILE_CANDIDATES = ['README.md', 'readme.md', 'Readme.md'] as const
 
@@ -48,11 +50,25 @@ function handleRestoreState (fullName: string) {
   }
 }
 
+/**
+ * The package folder of an installed plugin, or `null` when `fullName` is not an installed plugin or would point outside `node_modules`. Plugins imported from a local folder may have names npm would not accept, so this checks the loader's list instead of the npm name rules.
+ */
+function resolveInstalledPluginDir (fullName: unknown) {
+  if (typeof fullName !== 'string' || !picgo.pluginLoader.hasPlugin(fullName)) {
+    return null
+  }
+  return resolvePathInside(path.join(picgo.baseDir, 'node_modules'), fullName)
+}
+
 const pluginsRouter = new RPCRouter()
 
 pluginsRouter
   .add(IRPCActionType.INSTALL_PLUGIN, async (args) => {
-    const [fullName] = args as [string]
+    const [fullName] = args as [unknown]
+    // The name goes to `npm install`: only plain plugin package names, never a flag, path, URL, git spec or version range.
+    if (!isValidPluginPackageName(fullName)) {
+      return fail(new Error(`Invalid plugin package name: ${String(fullName)}`))
+    }
     const result = await picgo.pluginHandler.install([fullName])
 
     if (!result.success) {
@@ -171,12 +187,12 @@ pluginsRouter
   })
   .add(IRPCActionType.GET_INSTALLED_PLUGIN_README, async (args) => {
     try {
-      const [fullName] = args as [string]
-      if (typeof fullName !== 'string' || fullName.length === 0) {
+      const [fullName] = args as [unknown]
+      const pluginDir = resolveInstalledPluginDir(fullName)
+      if (!pluginDir) {
         return ok<IInstalledPluginReadme>({ content: '', baseUrl: '' })
       }
 
-      const pluginDir = path.join(picgo.baseDir, 'node_modules', fullName)
       // The renderer resolves relative image paths in the README against this folder.
       const baseUrl = getPluginPackageBaseUrl(pluginDir)
 

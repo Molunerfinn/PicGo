@@ -1,5 +1,4 @@
-import { useState } from "react"
-import DOMPurify from "dompurify"
+import { useState, type MouseEvent } from "react"
 import { ChevronDownIcon, EyeIcon, EyeOffIcon, HelpCircleIcon } from "lucide-react"
 import { marked } from "marked"
 import { useTranslation } from "react-i18next"
@@ -28,6 +27,9 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+import { resolveOpenableReadmeLink } from "@/components/main/plugins/readme-urls"
+import { openURL } from "@/utils/dataSender"
+import { sanitizeUntrustedHtml } from "@/utils/untrusted-html"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { normalizePluginChoices } from "@/components/main/providers/utils"
 import type { ProviderPluginConfig } from "@/components/main/providers/types"
@@ -61,7 +63,30 @@ interface PasswordFieldProps {
 function renderSanitizedTips(markdown: string) {
   const parsed = marked.parse(markdown)
   const html = typeof parsed === "string" ? parsed : markdown
-  return DOMPurify.sanitize(html)
+  return sanitizeUntrustedHtml(html)
+}
+
+/** Links in tips open in the browser (web and `mailto:` only), never inside the app window. */
+function handleTipsLinkClick(event: MouseEvent<HTMLElement>) {
+  // `auxclick` also fires for the right button, which opens the context menu instead.
+  if (event.type === "auxclick" && event.button !== 1) {
+    return
+  }
+
+  const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null
+
+  if (!anchor) {
+    return
+  }
+
+  event.preventDefault()
+  event.stopPropagation()
+
+  const openableUrl = resolveOpenableReadmeLink(anchor.getAttribute("href") ?? "")
+
+  if (openableUrl) {
+    openURL(openableUrl)
+  }
 }
 
 function CheckboxField({
@@ -254,6 +279,8 @@ export function SchemaFormFields({
                   <TooltipContent className="max-w-72 [&_a]:underline [&_a]:underline-offset-2">
                     <div
                       className="space-y-1 text-xs"
+                      onClick={handleTipsLinkClick}
+                      onAuxClick={handleTipsLinkClick}
                       dangerouslySetInnerHTML={{
                         __html: renderSanitizedTips(field.tips),
                       }}

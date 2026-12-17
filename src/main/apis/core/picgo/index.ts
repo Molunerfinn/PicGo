@@ -2,6 +2,7 @@ import { dbChecker, dbPathChecker } from 'apis/core/datastore/dbChecker'
 import { shell } from 'electron'
 import pkg from 'root/package.json'
 import { PicGo } from 'picgo'
+import { isSafeExternalUrl, WebUrlProtocols } from '#/utils/urlSecurity'
 
 const CONFIG_PATH = dbPathChecker()
 
@@ -16,8 +17,12 @@ picgo.saveConfig({
 global.PICGO_GUI_VERSION = pkg.version
 picgo.GUI_VERSION = global.PICGO_GUI_VERSION
 
-picgo.openUrl = (url: string) => {
-  return shell.openExternal(url)
+picgo.openUrl = async (url: string) => {
+  // Plugins and PicGo Cloud flows only open web pages; other schemes could open or run local files.
+  if (!isSafeExternalUrl(url, WebUrlProtocols)) {
+    throw new Error(`Refused to open a non-web URL: ${url}`)
+  }
+  await shell.openExternal(url)
 }
 
 // const originPicGoSaveConfig = picgo.saveConfig.bind(picgo)

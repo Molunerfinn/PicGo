@@ -33,7 +33,8 @@ vi.mock('~/main/i18n', () => ({
 
 vi.mock('~/main/utils/env', () => ({
   isDev: false,
-  buildRendererUrl: (route: string) => `picgo://renderer/#/${route}`
+  buildRendererUrl: (route: string) => `picgo://renderer/#/${route}`,
+  getRendererBaseUrl: () => 'picgo://renderer/'
 }))
 
 vi.mock('../../main/apis/app/window/windowState', () => ({

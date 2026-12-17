@@ -16,7 +16,8 @@ import { isLinux, isWindows } from '~/universal/utils/common'
 import { getStaticPath } from '#/utils/staticPath'
 import picgo from '@core/picgo'
 import { getMainWindowState, saveMainWindowState } from './windowState'
-import { isDev } from '~/main/utils/env'
+import { getRendererBaseUrl, isDev } from '~/main/utils/env'
+import { RENDERER_BASE_URL_ARG_PREFIX } from '#/utils/urlSecurity'
 // import { URLSearchParams } from 'url'
 
 const windowList = new Map<IWindowList, IWindowListItem>()
@@ -25,7 +26,9 @@ const defaultWebPreferences = {
   preload: path.join(__dirname, '../preload/index.js'),
   nodeIntegration: false,
   contextIsolation: true,
-  nodeIntegrationInWorker: false
+  nodeIntegrationInWorker: false,
+  // The preload script exposes the bridge only on this URL.
+  additionalArguments: [`${RENDERER_BASE_URL_ARG_PREFIX}${getRendererBaseUrl()}`]
 }
 
 const handleWindowParams = (windowURL: string) => {

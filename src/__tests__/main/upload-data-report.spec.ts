@@ -26,6 +26,12 @@ const mocks = vi.hoisted(() => ({
   ipcMainOnce: vi.fn()
 }))
 
+// The sender check has its own tests (ipc-security.spec.ts); here IPC goes straight to the mocked ipcMain.
+vi.mock('~/main/utils/ipcSecurity', async () => {
+  const { ipcMain } = await import('electron')
+  return { trustedIpcMain: ipcMain }
+})
+
 vi.mock('electron', () => ({
   app: {
     getVersion: mocks.appGetVersion

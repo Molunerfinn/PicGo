@@ -11,6 +11,7 @@ import windowManager from '../window/windowManager'
 import { showNotification } from '~/main/utils/common'
 import { isDev } from '~/universal/utils/common'
 import { STORE_PATH } from '~/main/utils/env'
+import { isSafeExternalUrl, WebUrlProtocols } from '#/utils/urlSecurity'
 
 // for test
 const REMOTE_NOTICE_URL = isDev ? 'http://localhost:8181/remote-notice.json' : 'https://release.picgo.app/remote-notice.yml'
@@ -23,16 +24,7 @@ const REMOTE_NOTICE_LOCAL_STORAGE_PATH = path.join(STORE_PATH, REMOTE_NOTICE_LOC
 // Only allow http/https links from remote notice actions, never a custom
 // OS-registered protocol scheme, since the remote notice document is not
 // cryptographically signed and openExternal can dispatch arbitrary URI
-// schemes to the OS.
-function isSafeExternalUrl (url: string): boolean {
-  try {
-    const parsed = new URL(url)
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
-  } catch {
-    return false
-  }
-}
-
+// schemes to the OS. Hence `isSafeExternalUrl(url, WebUrlProtocols)` below.
 class RemoteNoticeHandler {
   private remoteNotice: IRemoteNotice | null = null
   private remoteNoticeLocalCountStorage: IRemoteNoticeLocalCountStorage | null = null
@@ -131,7 +123,7 @@ class RemoteNoticeHandler {
               clickToCopy: !!action.data?.copyToClipboard,
               copyContent: action.data?.copyToClipboard || '',
               callback () {
-                if (action.data?.url && isSafeExternalUrl(action.data.url)) {
+                if (action.data?.url && isSafeExternalUrl(action.data.url, WebUrlProtocols)) {
                   shell.openExternal(action.data.url)
                 }
               }
@@ -139,7 +131,7 @@ class RemoteNoticeHandler {
             break
           case IRemoteNoticeActionType.OPEN_URL:
           // OPEN URL
-            if (action.data?.url && isSafeExternalUrl(action.data.url)) {
+            if (action.data?.url && isSafeExternalUrl(action.data.url, WebUrlProtocols)) {
               shell.openExternal(action.data.url)
             }
             break
@@ -148,7 +140,7 @@ class RemoteNoticeHandler {
             if (action.data?.copyToClipboard) {
               clipboard.writeText(action.data.copyToClipboard)
             }
-            if (action.data?.url && isSafeExternalUrl(action.data.url)) {
+            if (action.data?.url && isSafeExternalUrl(action.data.url, WebUrlProtocols)) {
               shell.openExternal(action.data.url)
             }
             break

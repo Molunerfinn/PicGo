@@ -6,6 +6,7 @@ import {
 } from 'electron'
 import { I18n } from '@picgo/i18n/dist/i18n'
 import { ObjectAdapter } from '@picgo/i18n/dist/adapters/object'
+import { getRendererBaseUrlFromArgv, isTrustedRendererUrl } from '#/utils/urlSecurity'
 
 type PreloadIpcListener = (...args: unknown[]) => void
 type ElectronIpcListener = (_event: Electron.IpcRendererEvent, ...args: unknown[]) => void
@@ -98,6 +99,11 @@ const bridgeApi = {
   }
 }
 
-contextBridge.exposeInMainWorld('bridgeApi', bridgeApi)
+// The preload script runs for every page this window loads. Only PicGo's own renderer gets the bridge, never another page the window was somehow sent to.
+if (isTrustedRendererUrl(window.location.href, getRendererBaseUrlFromArgv(process.argv), process.platform)) {
+  contextBridge.exposeInMainWorld('bridgeApi', bridgeApi)
+} else {
+  console.warn(`[preload] bridgeApi is not exposed to untrusted page: ${window.location.href}`)
+}
 
 export type BridgeApi = typeof bridgeApi
