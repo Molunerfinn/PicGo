@@ -587,6 +587,7 @@ PROVIDER_DEFAULT_CONFIG_LABEL: Default
 PROVIDER_DEFAULT_CONFIG_TOOLTIP: Used when ${uploaderName} is active.
 PROVIDER_SIDEBAR_EMPTY: No uploaders or configs found.
 PROVIDER_UPLOADER_ACTIONS: ${uploaderName} actions
+PROVIDER_OPEN_MANAGEMENT_PAGE: Open ${providerName} management page
 PROVIDER_SIDEBAR_COLLAPSE: Collapse
 PROVIDER_SIDEBAR_EXPAND: Expand
 PROVIDER_CONFIG_ACTIONS: Config actions
