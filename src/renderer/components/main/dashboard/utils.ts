@@ -9,6 +9,10 @@ import type {
   AppConfig,
   ProviderUploaderSummary,
 } from "../providers/types"
+import {
+  resolveManagementConfigValues,
+  resolveProviderManagementUrl,
+} from "../providers/management-url"
 
 const LINK_FORMAT_TO_PASTE_STYLE: Record<LinkFormat, IPasteStyle> = {
   [LINK_FORMAT.MARKDOWN]: IPasteStyle.MARKDOWN,
@@ -64,11 +68,16 @@ export function buildVisibleProviderOptions(
       .filter((provider) => provider.visible !== false)
       .map((provider) => {
         const summary = providerSummaryMap.get(provider.type)
+        const uploaderConfig = appConfig.uploader[provider.type]
 
         return {
           id: provider.type,
           name: summary?.name ?? provider.name,
           configs: buildProviderConfigs(appConfig, provider.type),
+          managementUrl: resolveProviderManagementUrl(
+            provider.type,
+            resolveManagementConfigValues(uploaderConfig?.configList, uploaderConfig?.defaultId)
+          ),
         }
       })
   }
@@ -79,6 +88,7 @@ export function buildVisibleProviderOptions(
       id: provider.id,
       name: provider.name,
       configs: [],
+      managementUrl: resolveProviderManagementUrl(provider.id),
     }))
 }
 
@@ -116,5 +126,6 @@ export function resolveCurrentSwitcherValue(
     providerName: activeProvider.name,
     configId: activeConfig.id,
     configName: activeConfig.name,
+    managementUrl: activeProvider.managementUrl,
   }
 }

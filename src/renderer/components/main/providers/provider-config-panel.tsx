@@ -17,6 +17,8 @@ import {
   ProviderDefaultConfigBadge,
 } from "./provider-status-badges"
 import { ProviderFormFields } from "./provider-form-fields"
+import { ProviderManagementLink } from "./provider-management-link"
+import { resolveProviderManagementUrl } from "./management-url"
 import type { ProviderDraftConfigItem } from "./types"
 import {
   formatConfigUpdatedAt,
@@ -86,6 +88,13 @@ export function ProviderConfigPanel({
   })
 
   const [isSaving, setIsSaving] = useState(false)
+
+  const managementUrl = selectedUploaderId
+    ? resolveProviderManagementUrl(selectedUploaderId, {
+      ...selectedConfig,
+      ...formValues,
+    })
+    : undefined
 
   useEffect(() => {
     if (!selectedUploaderId) return
@@ -200,6 +209,9 @@ export function ProviderConfigPanel({
               <span className="font-medium">
                 {uploader?.name ?? t("ALBUM_PROVIDERS")}
               </span>
+              {uploader ? (
+                <ProviderManagementLink url={managementUrl} providerName={uploader.name} />
+              ) : null}
               {uploader?.isDefaultUploader && (
                 <ProviderActiveUploaderBadge uploaderName={uploader.name} />
               )}

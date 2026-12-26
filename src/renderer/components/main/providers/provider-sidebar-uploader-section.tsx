@@ -28,6 +28,11 @@ import {
   ProviderActiveUploaderBadge,
   ProviderDefaultConfigBadge,
 } from "./provider-status-badges"
+import { ProviderManagementLink } from "./provider-management-link"
+import {
+  resolveManagementConfigValues,
+  resolveProviderManagementUrl,
+} from "./management-url"
 import type {
   ProviderDraftConfigItem,
   ProviderUploaderConfigItem,
@@ -207,6 +212,10 @@ export function ProviderSidebarUploaderSection({
   const { t } = useTranslation()
 
   const canDeletePersistedConfig = persistedConfigs.length > 1
+  const managementUrl = resolveProviderManagementUrl(
+    uploader.id,
+    resolveManagementConfigValues(persistedConfigs, defaultConfigId)
+  )
 
   return (
     <div className="rounded-lg">
@@ -244,6 +253,8 @@ export function ProviderSidebarUploaderSection({
             />
           ) : null}
         </button>
+
+        <ProviderManagementLink url={managementUrl} providerName={uploader.name} />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
