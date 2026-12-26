@@ -1,6 +1,20 @@
 import { IPasteStyle } from '#/types/enum'
 import { handleUrlEncodeWithSetting } from './common'
 
+const formatMarkdownDestination = (url: string) => {
+  // Angle-delimited destinations allow unmatched parentheses without changing the URL.
+  let depth = 0
+  for (const character of url) {
+    if (character === '(') {
+      depth++
+    } else if (character === ')') {
+      if (depth === 0) return `<${url}>`
+      depth--
+    }
+  }
+  return depth === 0 ? url : `<${url}>`
+}
+
 const formatCustomLink = (customLink: string, item: ImgInfo) => {
   const fileName = item.fileName!.replace(new RegExp(`\\${item.extname}$`), '')
   const url = item.url || item.imgUrl
@@ -25,7 +39,7 @@ export default (style: IPasteStyle, item: ImgInfo, customLink: string | undefine
   const url = handleUrlEncodeWithSetting(pasteUrl)
   const _customLink = customLink || '$url'
   const tpl = {
-    markdown: `![](${url})`,
+    markdown: `![](${formatMarkdownDestination(url)})`,
     HTML: `<img src="${url}"/>`,
     URL: url,
     UBB: `[IMG]${url}[/IMG]`,
