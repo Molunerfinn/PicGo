@@ -140,7 +140,7 @@ export function PicGoAlbum() {
   // const selectedTags = getSelectedTags(selectedImages)
 
   const isAllSelected =
-    displayImages.length > 0 && selectedIds.length === displayImages.length
+    displayImages.length > 0 && selectedImages.length === displayImages.length
 
   const [refreshNonce, setRefreshNonce] = useState(0)
 
