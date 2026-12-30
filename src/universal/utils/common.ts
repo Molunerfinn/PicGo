@@ -89,21 +89,13 @@ export const extractHttpUrlsFromText = (text: string): string[] => {
 
   return urls
 }
-export const isUrlEncode = (url: string): boolean => {
-  url = url || ''
-  try {
-    return url !== decodeURI(url)
-  } catch (e) {
-    // if some error caught, try to let it go
-    return false
-  }
-}
 
+/**
+ * Encode a URL for output. Escapes that are already in the URL stay as they are:
+ * uploaders return `icon%402x.png` for `icon@2x.png`, and encoding its `%` again breaks the link.
+ */
 export const handleUrlEncode = (url: string): string => {
-  if (!isUrlEncode(url)) {
-    url = encodeURI(url)
-  }
-  return url
+  return encodeURI(url).replace(/%25([0-9a-f]{2})/gi, '%$1')
 }
 
 /**
