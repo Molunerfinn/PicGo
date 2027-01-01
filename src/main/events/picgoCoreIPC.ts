@@ -116,7 +116,7 @@ const getPluginList = (): IPicGoPlugin[] => {
         },
         transformer: {
           name: transformerName,
-          config: handleConfigWithFunction(getConfig(uploaderName, IPicGoHelperType.transformer, picgo))
+          config: handleConfigWithFunction(getConfig(transformerName, IPicGoHelperType.transformer, picgo))
         }
       },
       enabled: picgo.getConfig(`picgoPlugins.${pluginList[i]}`),
