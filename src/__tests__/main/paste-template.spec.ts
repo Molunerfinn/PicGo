@@ -70,6 +70,26 @@ describe('pasteTemplate', () => {
     expect(pasteTemplate(IPasteStyle.CUSTOM, item, '$fileName $url')).toBe('photo) https://img.example/photo).png')
   })
 
+  it('replaces custom link placeholders in a single pass without expanding $ patterns', () => {
+    const item: ImgInfo = {
+      fileName: 'a$&b.png',
+      extname: '.png',
+      imgUrl: 'https://img.example/price$$100/$fileName.png'
+    }
+
+    expect(pasteTemplate(IPasteStyle.CUSTOM, item, '[$fileName]($url) $extName')).toBe(
+      '[a$&b](https://img.example/price$$100/$fileName.png) .png'
+    )
+  })
+
+  it('strips extname literally in custom links', () => {
+    const emptyExt: ImgInfo = { fileName: 'cost$', extname: '', imgUrl: 'https://img.example/cost$' }
+    const regexMetaExt: ImgInfo = { fileName: 'a.a+b', extname: '.a+b', imgUrl: 'https://img.example/a.a+b' }
+
+    expect(pasteTemplate(IPasteStyle.CUSTOM, emptyExt, '$fileName')).toBe('cost$')
+    expect(pasteTemplate(IPasteStyle.CUSTOM, regexMetaExt, '$fileName')).toBe('a')
+  })
+
   it('copies one Markdown image per line in upload order', () => {
     const items = ['z.png', 'photo).png', 'photo(.png', 'a.png'].map(image)
     uploadNotifier.reportSuccess(items)
