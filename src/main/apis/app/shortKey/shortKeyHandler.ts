@@ -180,9 +180,11 @@ class ShortKeyHandler {
   }
 
   unregisterPluginShortKey (pluginName: string) {
+    if (!pluginName) return
     const commands = picgo.getConfig<IShortKeyConfigs>('settings.shortKey') || {}
+    const commandPrefix = `${pluginName}:`
     const keyList = Object.keys(commands)
-      .filter(command => command.includes(pluginName))
+      .filter(command => command.startsWith(commandPrefix))
       .map(command => {
         return {
           command,
