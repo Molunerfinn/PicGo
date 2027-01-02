@@ -61,6 +61,18 @@ describe('pasteTemplate', () => {
     ])
   })
 
+  it.each([
+    [IPasteStyle.MARKDOWN, '![](https://img.example/icon%402x.png)'],
+    [IPasteStyle.HTML, '<img src="https://img.example/icon%402x.png"/>'],
+    [IPasteStyle.URL, 'https://img.example/icon%402x.png'],
+    [IPasteStyle.UBB, '[IMG]https://img.example/icon%402x.png[/IMG]'],
+    [IPasteStyle.CUSTOM, 'https://img.example/icon%402x.png']
+  ])('does not encode an already encoded URL again in %s output', (style, expected) => {
+    mocks.getConfig.mockImplementation(key => key === 'settings.encodeOutputURL' ? true : undefined)
+
+    expect(pasteTemplate(style, image('icon%402x.png'), undefined)).toBe(expected)
+  })
+
   it('keeps parentheses in URL, HTML, UBB, and custom output', () => {
     const item = image('photo).png')
 

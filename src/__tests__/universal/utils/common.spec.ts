@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { extractHttpUrlsFromText, parseNewlineSeparatedUrls } from '../../../universal/utils/common'
+import { extractHttpUrlsFromText, handleUrlEncode, parseNewlineSeparatedUrls } from '../../../universal/utils/common'
 
 describe('universal/utils/common', () => {
   describe('parseNewlineSeparatedUrls', () => {
@@ -88,6 +88,27 @@ describe('universal/utils/common', () => {
 
     it('returns empty array when no urls are present', () => {
       expect(extractHttpUrlsFromText('no urls here')).toEqual([])
+    })
+  })
+
+  describe('handleUrlEncode', () => {
+    it.each([
+      'https://a.example/icon%402x.png',
+      'https://a.example/C%23.png',
+      'https://a.example/a%26b%2Bc%2C1.png',
+      'https://a.example/img%2Fcat.png',
+      'https://a.example/%E7%8C%AB%20%402x.png',
+      'https://a.example/100%25.png',
+      'https://a.example/cat.png?Signature=zHx%2Befg%3D&Expires=1'
+    ])('keeps the escapes of %s', url => {
+      expect(handleUrlEncode(url)).toBe(url)
+    })
+
+    it('encodes only what is not encoded yet', () => {
+      expect(handleUrlEncode('https://a.example/my cat.png')).toBe('https://a.example/my%20cat.png')
+      expect(handleUrlEncode('https://a.example/猫.png')).toBe('https://a.example/%E7%8C%AB.png')
+      expect(handleUrlEncode('https://a.example/100%.png')).toBe('https://a.example/100%25.png')
+      expect(handleUrlEncode('https://a.example/a%2Fb c.png')).toBe('https://a.example/a%2Fb%20c.png')
     })
   })
 })
