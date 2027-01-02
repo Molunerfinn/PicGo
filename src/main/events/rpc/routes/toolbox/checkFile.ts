@@ -1,7 +1,7 @@
 import fs from 'fs-extra'
 import { IToolboxItemCheckStatus, IToolboxItemType } from '~/universal/types/enum'
 import { sendToolboxResWithType } from './utils'
-import { dbPathChecker, getAlbumDBPath } from '~/main/apis/core/datastore/dbChecker'
+import { dbPathChecker, getAlbumDBPath, parseConfigFile } from '~/main/apis/core/datastore/dbChecker'
 import { AlbumDB } from '~/main/apis/core/datastore'
 import path from 'path'
 import { T } from '~/main/i18n'
@@ -17,7 +17,7 @@ IToolboxItemType.IS_CONFIG_FILE_BROKEN | IToolboxItemType.IS_ALBUM_FILE_BROKEN
     const configFilePath = dbPathChecker()
     try {
       if (fs.existsSync(configFilePath)) {
-        await fs.readJSON(configFilePath)
+        parseConfigFile(await fs.readFile(configFilePath, 'utf8'))
         sendToolboxRes(event, {
           status: IToolboxItemCheckStatus.SUCCESS,
           msg: T('TOOLBOX_CHECK_CONFIG_FILE_PATH_TIPS', {
