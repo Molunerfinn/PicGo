@@ -1,6 +1,7 @@
 import fs from 'fs-extra'
 import writeFile from 'write-file-atomic'
 import path from 'path'
+import { parse } from 'comment-json'
 import { getLogger } from '@core/utils/localLogger'
 import dayjs from 'dayjs'
 import { T } from '~/main/i18n'
@@ -19,6 +20,18 @@ const errorMsg = {
 
 /** ensure notification list */
 if (!global.notificationList) global.notificationList = []
+
+/**
+ * Accept what `@picgo/store` accepts: comments, trailing commas and a BOM.
+ * JSON.parse goes first because comment-json rejects raw U+2028 / U+2029 in strings.
+ */
+function parseConfigFile (content: string): IStringKeyMap {
+  try {
+    return JSON.parse(content)
+  } catch {
+    return parse(content) as IStringKeyMap
+  }
+}
 
 function dbChecker () {
   if (process.type !== 'renderer') {
@@ -44,13 +57,13 @@ function dbChecker () {
     // config save bak
     try {
       configFile = fs.readFileSync(configFilePath, { encoding: 'utf-8' })
-      JSON.parse(configFile)
+      parseConfigFile(configFile)
     } catch (e) {
       fs.unlinkSync(configFilePath)
       if (fs.existsSync(configFileBackupPath)) {
         try {
           configFile = fs.readFileSync(configFileBackupPath, { encoding: 'utf-8' })
-          JSON.parse(configFile)
+          parseConfigFile(configFile)
           writeFile.sync(configFilePath, configFile, { encoding: 'utf-8' })
           const stats = fs.statSync(configFileBackupPath)
           optionsTpl.body = `${errorMsg.brokenButBackup}\n${T('TIPS_PICGO_BACKUP_FILE_VERSION', {
@@ -88,7 +101,7 @@ function dbPathChecker (): string {
   }
   try {
     const configString = fs.readFileSync(defaultConfigPath, { encoding: 'utf-8' })
-    const config = JSON.parse(configString)
+    const config = parseConfigFile(configString)
     const userConfigPath: string = config.configPath || ''
     if (userConfigPath) {
       if (fs.existsSync(userConfigPath) && userConfigPath.endsWith('.json')) {
@@ -141,6 +154,7 @@ function getFormImageFolderPath (): string {
 }
 
 export {
+  parseConfigFile,
   dbChecker,
   dbPathChecker,
   dbPathDir,

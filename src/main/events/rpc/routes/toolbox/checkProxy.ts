@@ -2,7 +2,7 @@ import fs from 'fs-extra'
 import { IToolboxItemCheckStatus, IToolboxItemType } from '~/universal/types/enum'
 import { sendToolboxResWithType } from './utils'
 import tunnel from 'tunnel'
-import { dbPathChecker } from '~/main/apis/core/datastore/dbChecker'
+import { dbPathChecker, parseConfigFile } from '~/main/apis/core/datastore/dbChecker'
 import { IConfig } from 'picgo'
 import axios, { AxiosRequestConfig } from 'axios'
 import { T } from '~/main/i18n'
@@ -35,7 +35,7 @@ export const checkProxyMap: IToolboxCheckerMap<
     if (fs.existsSync(configFilePath)) {
       let config: IConfig | undefined
       try {
-        config = await fs.readJSON(configFilePath) as IConfig
+        config = parseConfigFile(await fs.readFile(configFilePath, 'utf8')) as IConfig
       } catch (e) {
       }
       if (!config) {
