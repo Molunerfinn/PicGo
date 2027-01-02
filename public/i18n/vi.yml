@@ -1,0 +1,613 @@
+LANG_DISPLAY_LABEL: "Tiếng Việt"
+ABOUT: Giới thiệu
+OPEN_MAIN_WINDOW: Mở cửa sổ chính
+CHOOSE_DEFAULT_PICBED: Chọn dịch vụ lưu trữ ảnh mặc định
+OPEN_UPDATE_HELPER: Mở trình hỗ trợ cập nhật
+PRIVACY_TERMS_AGREEMENT: Thỏa thuận về quyền riêng tư và điều khoản
+RELOAD_APP: Tải lại ứng dụng
+UPLOAD_FAILED: Tải lên thất bại
+UPLOAD_SUCCEED: Tải lên thành công
+UPLOAD_PROGRESS: Tiến trình tải lên
+OPERATION_FAILED: Thao tác thất bại
+OPERATION_SUCCEED: Thao tác thành công
+UPLOADING: Đang tải lên
+QUICK_UPLOAD: Tải lên nhanh
+UPLOAD_BY_CLIPBOARD: Tải lên từ bộ nhớ tạm
+HIDE_WINDOW: Ẩn cửa sổ
+SPONSOR_PICGO: Ủng hộ PicGo
+SHOW_PICBED_QRCODE: Hiển thị mã QR của dịch vụ lưu trữ ảnh
+PICBED_QRCODE: Mã QR của dịch vụ lưu trữ ảnh
+ENABLE: Bật
+DISABLE: Tắt
+CONFIG_THING: "Cấu hình ${c}"
+FIND_NEW_VERSION: Tìm thấy phiên bản mới
+NO_MORE_NOTICE: Không nhắc lại
+MORE: Thêm
+SHOW_DEVTOOLS: Hiển thị công cụ nhà phát triển
+CURRENT_PICBED: Dịch vụ lưu trữ ảnh hiện tại
+OPEN_TOOLBOX: Mở hộp công cụ
+
+# ---renderer i18n begin---
+
+CHOOSE_YOUR_DEFAULT_PICBED: "Chọn ${d} làm dịch vụ lưu trữ ảnh mặc định:"
+SIDEBAR_DASHBOARD: Bảng điều khiển
+UPLOAD_AREA: Khu vực tải lên
+ALBUM: Album
+ALBUM_PROVIDERS: Nhà cung cấp
+PICBEDS_SETTINGS: Cài đặt dịch vụ lưu trữ ảnh
+PICGO_SETTINGS: Cài đặt PicGo
+PLUGIN_SETTINGS: Cài đặt plugin
+DASHBOARD_HISTORY_PANEL_TITLE: Bảng lịch sử
+PICGO_CLOUD_TITLE: PicGo Cloud
+PICGO_CLOUD_DESCRIPTION: Dịch vụ đám mây do PicGo xây dựng, kết nối tất cả thiết bị của bạn.
+PICGO_CLOUD_BRAND_NAME: PicGo Cloud
+PICGO_CLOUD_ERROR_TITLE: Lỗi PicGo Cloud
+PICGO_CLOUD_LOADING: Đang tải trạng thái PicGo Cloud...
+PICGO_CLOUD_NOT_LOGGED_IN: Chưa đăng nhập PicGo Cloud.
+PICGO_CLOUD_LOGIN: Đăng nhập
+PICGO_CLOUD_LOGOUT: Đăng xuất
+PICGO_CLOUD_CANCEL_LOGIN: Hủy đăng nhập
+PICGO_CLOUD_RETRY: Thử lại
+PICGO_CLOUD_CONFIG_SYNC: Đồng bộ cấu hình
+PICGO_CLOUD_LOGIN_IN_PROGRESS: Đang đăng nhập. Vui lòng hoàn tất đăng nhập trong trình duyệt của bạn.
+PICGO_CLOUD_LOGGED_IN_AS: "Đã đăng nhập với tên: ${user}"
+PICGO_CLOUD_OPEN: Mở PicGo Cloud
+PICGO_CLOUD_LOGIN_TIMEOUT: Đăng nhập đã hết thời gian chờ. Vui lòng thử lại.
+PICGO_CLOUD_LOGIN_FAILED: Đăng nhập thất bại. Vui lòng thử lại.
+PICGO_CLOUD_AGREE_PREFIX: "Tôi đã đọc và đồng ý với "
+PICGO_CLOUD_TERMS_OF_SERVICE: Điều khoản dịch vụ
+PICGO_CLOUD_AGREE_AND: " và "
+PICGO_CLOUD_PRIVACY_POLICY: Chính sách quyền riêng tư
+PICGO_CLOUD_LOGIN_EXPIRED: Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.
+PICGO_CLOUD_ENCRYPTION_MODE_LABEL: Chế độ mã hóa
+PICGO_CLOUD_ENCRYPTION_MODE_AUTO: Tự động
+PICGO_CLOUD_ENCRYPTION_MODE_SERVER: Mã hóa phía máy chủ
+PICGO_CLOUD_ENCRYPTION_MODE_E2E: Mã hóa đầu cuối
+PICGO_CLOUD_ENCRYPTION_MODE_TIP_AUTO: "Tự động: dùng phương thức mã hóa được sử dụng gần nhất trên đám mây (mặc định là mã hóa phía máy chủ)."
+PICGO_CLOUD_ENCRYPTION_MODE_TIP_SERVER: "Mã hóa phía máy chủ: cấu hình của bạn được mã hóa trên máy chủ trước khi lưu trữ. Không cần mã PIN."
+PICGO_CLOUD_ENCRYPTION_MODE_TIP_E2E: "Mã hóa đầu cuối: dùng mã PIN của bạn để mã hóa/giải mã dữ liệu. PicGo không lưu mã PIN của bạn; nếu mất mã PIN, dữ liệu sẽ không thể khôi phục."
+PICGO_CLOUD_ENCRYPTION_MODE_TIP_DOC: Đọc tài liệu đầy đủ
+PICGO_CLOUD_E2E_CHECKBOX_LABEL: Bật mã hóa đầu cuối
+PICGO_CLOUD_E2E_ENABLE_WARNING_TITLE: Bật mã hóa đầu cuối
+PICGO_CLOUD_E2E_ENABLE_WARNING_MESSAGE: "Mã hóa đầu cuối yêu cầu bạn giữ an toàn mã PIN. Nếu mất mã PIN, dữ liệu đã mã hóa không thể khôi phục. PicGo không lưu mã PIN hay bất kỳ dữ liệu khôi phục nào của bạn."
+PICGO_CLOUD_REMOTE_E2E_AUTO_ENABLED: Cấu hình từ xa đã được mã hóa đầu cuối. Mã hóa đầu cuối đã được bật trên máy này.
+PICGO_CLOUD_E2E_PIN_SETUP_TITLE: Thiết lập mã PIN mã hóa đầu cuối
+PICGO_CLOUD_E2E_PIN_DECRYPT_TITLE: Nhập mã PIN mã hóa đầu cuối
+PICGO_CLOUD_E2E_PIN_RETRY_TITLE: "Mã PIN không đúng. Vui lòng thử lại (lần thử ${retryCount})."
+PICGO_CLOUD_E2E_PIN_PLACEHOLDER: Mã PIN
+PICGO_CLOUD_E2E_PIN_CONFIRM_PLACEHOLDER: Xác nhận mã PIN
+PICGO_CLOUD_CONFIG_SYNC_SUCCESS: Đồng bộ cấu hình thành công.
+PICGO_CLOUD_CONFIG_SYNC_CONFLICT_DETECTED: Phát hiện xung đột. Vui lòng giải quyết các xung đột.
+PICGO_CLOUD_CONFIG_SYNC_FAILED: Đồng bộ cấu hình thất bại.
+PICGO_CLOUD_CONFIG_SYNC_ABORTED: Đã hủy đồng bộ cấu hình.
+PICGO_CLOUD_CONFIG_SYNC_ENCRYPTION_SWITCH_TITLE: Xác nhận đổi phương thức mã hóa?
+PICGO_CLOUD_CONFIG_SYNC_ENCRYPTION_SWITCH_BODY: "Bạn đang chuyển từ \"${from}\" sang \"${to}\".\n\nLưu ý: Việc đổi chế độ mã hóa sẽ xóa toàn bộ các phiên bản lịch sử trên đám mây của bạn.\nLý do là các phiên bản lịch sử cũ không thể được giải mã hoặc xác minh trong chế độ mới.\nSau khi chuyển, hệ thống sẽ tạo ngay một bản sao lưu mới làm điểm bắt đầu."
+PICGO_CLOUD_CONFIG_SYNC_ENCRYPTION_SWITCH_CONFIRM: Xác nhận chuyển và xóa lịch sử
+PICGO_CLOUD_CONFIG_SYNC_ENCRYPTION_SWITCH_CANCEL: Hủy
+PICGO_CLOUD_CONFIG_SYNC_ENCRYPTION_SWITCH_CANCELLED: Người dùng đã hủy việc đổi phương thức mã hóa
+PICGO_CLOUD_CONFIG_SYNC_FAILED_WITH_REASON: "Đồng bộ cấu hình thất bại: ${reason}"
+PICGO_CLOUD_CONFIG_SYNC_PIN_MAX_RETRY: Nhập sai mã PIN quá nhiều lần. Vui lòng thử lại.
+PICGO_CLOUD_CONFIG_SYNC_LOCAL_CONFIG_INVALID: Cấu hình cục bộ không hợp lệ. Vui lòng kiểm tra tệp cấu hình của bạn.
+PICGO_CLOUD_CONFIG_SYNC_IN_PROGRESS: Đang đồng bộ cấu hình.
+PICGO_CLOUD_CONFIG_SYNC_CONFLICT_PENDING: Có một phiên xung đột đang chờ xử lý. Vui lòng giải quyết xung đột trước.
+PICGO_CLOUD_CONFIG_SYNC_NO_CONFLICT_SESSION: Không tìm thấy phiên xung đột.
+PICGO_CLOUD_CONFIG_SYNC_RESOLUTION_INCOMPLETE: Vui lòng chọn Cục bộ hoặc Đám mây cho tất cả các mục xung đột.
+PICGO_CLOUD_CONFIG_SYNC_STARTING: Đã bắt đầu đồng bộ cấu hình...
+PICGO_CLOUD_CONFIG_SYNC_CONFLICT_TITLE: "Phát hiện xung đột (${count})"
+PICGO_CLOUD_CONFIG_SYNC_CHOOSE_ALL_LOCAL: Chọn tất cả bản cục bộ
+PICGO_CLOUD_CONFIG_SYNC_CHOOSE_ALL_CLOUD: Chọn tất cả bản đám mây
+PICGO_CLOUD_CONFIG_SYNC_RESET_ALL: Đặt lại tất cả
+PICGO_CLOUD_CONFIG_SYNC_LOCAL_VERSION: Phiên bản cục bộ
+PICGO_CLOUD_CONFIG_SYNC_CLOUD_VERSION: Phiên bản đám mây
+PICGO_CLOUD_CONFIG_SYNC_ABORT: Hủy bỏ
+PICGO_CLOUD_CONFIG_SYNC_CONFIRM_AND_SYNC: Xác nhận và đồng bộ
+PICGO_CLOUD_CONFIG_SYNC_VALUE_UNDEFINED: (trống)
+PICGO_CLOUD_CONFIG_SYNC_CONFLICT_RESOLVED: Đã giải quyết xung đột.
+PICGO_CLOUD_LAST_SYNC_TIME: "Lần đồng bộ cục bộ gần nhất: ${time}"
+PICGO_CLOUD_LAST_SYNC_TIME_NONE: Chưa có
+PICGO_CLOUD_LAST_SYNC_LABEL: Lần đồng bộ gần nhất
+PICGO_CLOUD_PLAN_USAGE_TITLE: Gói và mức sử dụng
+PICGO_CLOUD_PLAN_USAGE_DESC: Xem gói hiện tại và tổng quan mức sử dụng của bạn.
+PICGO_CLOUD_PLAN_PERIOD_LABEL: Thời hạn gói
+PICGO_CLOUD_STORAGE_LABEL: Dung lượng lưu trữ
+PICGO_CLOUD_FILES_LABEL: Tệp
+PICGO_CLOUD_USAGE_PROGRESS: "${used} / ${total}"
+PICGO_CLOUD_USAGE_UNLIMITED: Không giới hạn
+PICGO_CLOUD_PLAN_PERIOD_RENEWS: "Gia hạn vào ${date}"
+PICGO_CLOUD_PLAN_PERIOD_CANCELS: "Hủy vào ${date}"
+PICGO_CLOUD_PLAN_PERIOD_UNTIL: "Có hiệu lực đến ${date}"
+PICGO_CLOUD_PLAN_PERIOD_LIFETIME: Trọn đời
+PICGO_CLOUD_PLAN_PERIOD_GRACE_LABEL: Ân hạn đến
+PICGO_CLOUD_PLAN_PERIOD_GRACE_TOOLTIP: "Gói trả phí của bạn đã hết hạn và hiện đang trong thời gian ân hạn. Ảnh trên PicGo Cloud vẫn truy cập được cho đến ngày này, nhưng hạn mức tạm thời bị hạ xuống mức miễn phí. Hầu hết tính năng trả phí tạm thời không khả dụng. Sau ngày này, tài khoản sẽ chuyển sang trạng thái bị đóng băng."
+PICGO_CLOUD_PLAN_PERIOD_FROZEN_LABEL: Đóng băng đến
+PICGO_CLOUD_PLAN_PERIOD_FROZEN_TOOLTIP: "Tài khoản của bạn đã bị đóng băng. Ảnh trên PicGo Cloud sẽ trả về lỗi. Sau ngày này, dữ liệu có thể bị dọn dẹp. Hãy gia hạn để khôi phục quyền truy cập."
+PICGO_CLOUD_PLAN_PERIOD_SUBSCRIPTION: "Gói đăng ký · ${plan}"
+PICGO_CLOUD_PLAN_PERIOD_SYNCING: "Đang hoạt động, đang đồng bộ thông tin gia hạn"
+PICGO_CLOUD_PLAN_PERIOD_FIXED_TERM: "Thành viên có thời hạn cố định"
+PICGO_CLOUD_PLAN_PERIOD_EXPIRING_SOON: "Sắp hết hạn"
+PICGO_CLOUD_PLAN_PERIOD_IN_USE: "Đang sử dụng"
+PICGO_CLOUD_PLAN_PERIOD_TERM_VALID_UNTIL: "Có hiệu lực đến ${date} (còn ${days} ngày)"
+PICGO_CLOUD_PLAN_PERIOD_TIMELINE_CURRENT: "Hiện tại"
+PICGO_CLOUD_PLAN_PERIOD_TIMELINE_THEN: "Sau đó"
+PICGO_CLOUD_PLAN_PERIOD_TIMELINE_UNTIL: "đến ${date}"
+PICGO_CLOUD_PLAN_PERIOD_NO_RENEW: "Không tự động gia hạn."
+PICGO_CLOUD_PLAN_PERIOD_CONCURRENT: "${plan} được sử dụng đến ${date} và đếm ngược song song với gói đăng ký của bạn. Sau đó bạn quay lại ${subscription}."
+PICGO_CLOUD_PLAN_PERIOD_CONCURRENT_WASTED: "Bạn đang dùng ${subscription} nhờ gói đăng ký. ${plan} đếm ngược cùng lúc đến ${date} và không được bảo lưu cho sau này."
+PICGO_CLOUD_QUOTA_DOWNGRADED: "Hạn mức tạm thời bị hạ xuống ${plan} trong thời gian ân hạn. Hãy gia hạn để khôi phục."
+PICGO_CLOUD_LIFECYCLE_BANNER_GRACE_TITLE: Gói đang trong thời gian ân hạn
+PICGO_CLOUD_LIFECYCLE_BANNER_GRACE_DESC: "Gói trả phí của bạn đã hết hạn và bước vào thời gian ân hạn ${days} ngày. Hạn mức tạm thời bị hạ xuống mức miễn phí và hầu hết tính năng trả phí tạm thời không khả dụng. Hãy gia hạn để khôi phục toàn bộ quyền truy cập."
+PICGO_CLOUD_LIFECYCLE_BANNER_FROZEN_TITLE: Tài khoản đã bị đóng băng
+PICGO_CLOUD_LIFECYCLE_BANNER_FROZEN_DESC: "Tài khoản của bạn đã bị đóng băng — ảnh trên đám mây tạm thời không truy cập được và dữ liệu sẽ bị dọn dẹp sau ${days} ngày. Hãy gia hạn ngay để khôi phục quyền truy cập."
+PICGO_CLOUD_LIFECYCLE_BANNER_PENDING_CLEANUP_TITLE: Dữ liệu sắp bị dọn dẹp
+PICGO_CLOUD_LIFECYCLE_BANNER_PENDING_CLEANUP_DESC: Tài khoản của bạn đang chờ dọn dẹp và dữ liệu đám mây sẽ sớm bị xóa vĩnh viễn. Hãy gia hạn ngay nếu bạn muốn giữ lại dữ liệu.
+PICGO_CLOUD_LIFECYCLE_BANNER_CTA: Gia hạn ngay
+PICGO_CLOUD_LIFECYCLE_BANNER_DISMISS: Đóng
+PICGO_CLOUD_AUTO_IMPORT_DISABLED_BY_LIFECYCLE: Tính năng tự động nhập bị tạm dừng khi gói của bạn đang trong thời gian ân hạn hoặc đóng băng. Tính năng sẽ tiếp tục sau khi gia hạn.
+PICGO_CLOUD_IMAGE_UNAVAILABLE: Ảnh không khả dụng
+PICGO_CLOUD_ERROR_GRACE_RESTRICTED: Thao tác này không khả dụng trong thời gian ân hạn. Vui lòng gia hạn gói rồi thử lại.
+PICGO_CLOUD_ERROR_ACCOUNT_FROZEN: Tài khoản của bạn đã bị đóng băng. Vui lòng gia hạn gói để khôi phục quyền truy cập.
+PICGO_CLOUD_ERROR_IMPORT_DISABLED: Tự động nhập đang bị tắt. Hãy bật nó trong cài đặt PicGo Cloud trước.
+PICGO_CLOUD_ERROR_PLAN_INELIGIBLE: Gói hiện tại của bạn không hỗ trợ tính năng này. Vui lòng nâng cấp rồi thử lại.
+PICGO_CLOUD_ERROR_QUOTA_EXCEEDED_ACTIVE: Bạn đã đạt hạn mức của gói. Hãy nâng cấp lên gói cao hơn để có thêm dung lượng.
+PICGO_CLOUD_ERROR_QUOTA_EXCEEDED_GRACE: Hạn mức bị hạ xuống mức miễn phí trong thời gian ân hạn. Hãy gia hạn để khôi phục.
+PICGO_CLOUD_ERROR_PLAN_REQUIRED: Tính năng này yêu cầu gói trả phí.
+PICGO_CLOUD_USAGE_LOAD_FAILED: Không thể tải dữ liệu sử dụng.
+PICGO_CLOUD_CONFIG_SYNC_LOAD_FAILED: Không thể tải trạng thái đồng bộ.
+PICGO_CLOUD_FREE_PLAN_BANNER: Bạn đang dùng gói miễn phí. Hãy nâng cấp để mở khóa thêm hạn mức và các tính năng đám mây nâng cao.
+PICGO_CLOUD_VIEW_PLANS: Xem các gói
+PICGO_CLOUD_CONFIG_SYNC_TITLE: Đồng bộ cấu hình
+PICGO_CLOUD_CONFIG_SYNC_CARD_DESC: Đồng bộ cài đặt của bạn giữa các thiết bị một cách an toàn.
+PICGO_CLOUD_SYNC_NOW: Đồng bộ ngay
+PICGO_CLOUD_SYNC_QUOTA_LABEL: Hạn mức đồng bộ
+PICGO_CLOUD_SYNC_QUOTA_TIP: "Gói của bạn lưu giữ ${limit} bản chụp cấu hình gần nhất. Kể cả khi đã đạt ${limit} trên ${limit}, bạn vẫn có thể đồng bộ — các bản chụp cũ vượt quá giới hạn sẽ tự động bị xóa sau mỗi lần đồng bộ."
+PICGO_CLOUD_LOGIN_PANEL_TITLE: Đăng nhập PicGo Cloud
+PICGO_CLOUD_LOGIN_PANEL_DESC: Đăng nhập để dùng PicGo Cloud làm dịch vụ lưu trữ ảnh chính thức của PicGo và bật các tính năng đám mây.
+PICGO_CLOUD_LOGIN_FEATURES_TITLE: Tính năng đám mây
+PICGO_CLOUD_OFFICIAL_IMAGE_HOST_TITLE: Dịch vụ lưu trữ ảnh chính thức
+PICGO_CLOUD_OFFICIAL_IMAGE_HOST_DESC: Dịch vụ lưu trữ ảnh chính thức của PicGo, tích hợp sẵn đồng bộ album lên đám mây.
+PICGO_CLOUD_PAID_PLAN_BADGE: Gói trả phí
+PICGO_CLOUD_CONFIG_SYNC_RESTART_PROMPT_TITLE: Cần khởi động lại?
+PICGO_CLOUD_CONFIG_SYNC_RESTART_PROMPT_MESSAGE: Một số cài đặt có thể cần khởi động lại để có hiệu lực. Khởi động lại ngay?
+PICGO_CLOUD_CONFIG_SYNC_RESTART_NOW: Khởi động lại ngay
+PICGO_CLOUD_CONFIG_SYNC_RESTART_LATER: Để sau
+INPUT_BOX_CONFIRM_MISMATCH: Hai lần nhập không khớp nhau.
+PICGO_SPONSOR_TEXT: PicGo là phần mềm miễn phí, nếu bạn thích nó, đừng quên mời tôi một tách cà phê nhé.
+ALIPAY: Alipay
+WECHATPAY: WeChat Pay
+CHOOSE_PICBED: Chọn dịch vụ lưu trữ ảnh
+COPY_PICBED_CONFIG: Sao chép cấu hình dịch vụ lưu trữ ảnh
+COPY_PICBED_CONFIG_SUCCEED: Đã sao chép cấu hình dịch vụ lưu trữ ảnh
+INPUT: Nhập
+CANCEL: Hủy
+CONFIRM: Xác nhận
+CHOOSE_SHOWED_PICBED: Chọn dịch vụ lưu trữ ảnh hiển thị
+CHOOSE_PASTE_FORMAT: Chọn định dạng dán
+SEARCH: Tìm kiếm
+COPY: Sao chép
+DELETE: Xóa
+SELECT_ALL: Chọn tất cả
+CHANGE_IMAGE_URL: Đổi URL ảnh
+CHANGE_IMAGE_URL_SUCCEED: Đã đổi URL ảnh
+COPY_LINK_SUCCEED: Đã sao chép liên kết
+BATCH_COPY_LINK_SUCCEED: Đã sao chép hàng loạt liên kết
+FILE_RENAME: Đổi tên tệp
+COPY_FILE_PATH: Sao chép đường dẫn tệp
+OPEN_FILE_PATH: Mở đường dẫn tệp
+SUCCESS: Thành công
+FAILED: Thất bại
+
+# settings
+
+SETTINGS: Cài đặt
+SETTINGS_OPEN_CONFIG_FILE: Mở tệp cấu hình
+SETTINGS_CLICK_TO_OPEN: Nhấp để mở
+SETTINGS_SET_LOG_FILE: Đặt tệp nhật ký
+SETTINGS_CLICK_TO_SET: Nhấp để đặt
+SETTINGS_CLICK_TO_CHECK: Nhấp để kiểm tra
+SETTINGS_SET_SHORTCUT: Đặt phím tắt
+SETTINGS_URL_REWRITE: Viết lại URL
+SETTINGS_CUSTOM_LINK_FORMAT: Định dạng liên kết tùy chỉnh
+SETTINGS_SET_PROXY_AND_MIRROR: Đặt proxy và mirror
+SETTINGS_SET_SERVER: Đặt máy chủ
+SETTINGS_CHECK_UPDATE: Kiểm tra cập nhật
+SETTINGS_UPDATE_CHECK_RESULT: Phiên bản mới nhất là ${version}, ${action}
+SETTINGS_UPDATE_CHECK_NO_UPDATE: không cần cập nhật
+SETTINGS_UPDATE_CHECK_CAN_UPDATE: có bản cập nhật
+SETTINGS_OPEN_UPDATE_HELPER: Mở trình hỗ trợ cập nhật
+SETTINGS_OPEN: Mở
+SETTINGS_CLOSE: Đóng
+SETTINGS_ACCEPT_BETA_UPDATE: Nhận bản cập nhật beta
+SETTINGS_LAUNCH_ON_BOOT: Khởi chạy cùng hệ thống
+SETTINGS_RENAME_BEFORE_UPLOAD: Đổi tên trước khi tải lên
+SETTINGS_TIMESTAMP_RENAME: Đổi tên theo dấu thời gian
+SETTINGS_OPEN_UPLOAD_TIPS: Bật thông báo tải lên
+SETTINGS_NOTIFICATION_SOUND: Phát âm thanh thông báo
+SETTINGS_MINI_WINDOW_ON_TOP: Cửa sổ mini luôn ở trên cùng
+SETTINGS_AUTO_COPY_URL_AFTER_UPLOAD: Tự động sao chép URL sau khi tải lên
+SETTINGS_TIPS_PLACEHOLDER_URL: Dùng $url để biểu thị vị trí của URL
+SETTINGS_TIPS_PLACEHOLDER_FILENAME: Dùng $fileName để biểu thị vị trí của tên tệp
+SETTINGS_TIPS_PLACEHOLDER_EXTNAME: Dùng $extName để biểu thị vị trí của phần mở rộng tệp
+SETTINGS_TIPS_SUCH_AS: "Ví dụ: $url/$fileName"
+SETTINGS_UPLOAD_PROXY: Proxy tải lên
+SETTINGS_PLUGIN_INSTALL_PROXY: Proxy khi cài đặt plugin
+SETTINGS_PLUGIN_INSTALL_MIRROR: Mirror khi cài đặt plugin
+SETTINGS_CURRENT_VERSION: Phiên bản hiện tại
+SETTINGS_NEWEST_VERSION: Phiên bản mới nhất
+SETTINGS_GETING: Đang lấy...
+SETTINGS_TIPS_HAS_NEW_VERSION: PicGo có phiên bản mới, vui lòng nhấp xác nhận để mở trang tải xuống
+SETTINGS_LOG_FILE: Tệp nhật ký
+SETTINGS_LOG_LEVEL: Mức nhật ký
+SETTINGS_LOG_FILE_SIZE: Kích thước tệp nhật ký
+SETTINGS_SET_PICGO_SERVER: Đặt máy chủ PicGo
+SETTINGS_TIPS_SERVER_NOTICE: Nếu bạn không biết chức năng của máy chủ, vui lòng đọc tài liệu hoặc đừng thay đổi cấu hình.
+SETTINGS_ENABLE_SERVER: Bật máy chủ
+SETTINGS_SET_SERVER_HOST: Đặt địa chỉ máy chủ
+SETTINGS_SET_SERVER_PORT: Đặt cổng máy chủ
+SETTINGS_TIP_PLACEHOLDER_HOST: Mặc định:127.0.0.1
+SETTINGS_TIP_PLACEHOLDER_PORT: Mặc định:36677
+SETTINGS_SET_SERVER_SECRET: Đặt khóa bí mật của máy chủ
+SETTINGS_TIP_PLACEHOLDER_SECRET: Để trống để tắt xác thực
+SETTINGS_TIPS_SERVER_SECRET: "Khi đã đặt, các yêu cầu POST /upload phải gửi kèm header Authorization: Bearer <secret> (hoặc X-PicGo-Secret: <secret>). Để trống để cho phép tải lên mà không cần xác thực."
+SETTINGS_SHOW_SECRET: Hiện khóa bí mật
+SETTINGS_HIDE_SECRET: Ẩn khóa bí mật
+SETTINGS_LOG_LEVEL_ALL: Tất cả
+SETTINGS_LOG_LEVEL_SUCCESS: Thành công
+SETTINGS_LOG_LEVEL_ERROR: Lỗi
+SETTINGS_LOG_LEVEL_INFO: Thông tin
+SETTINGS_LOG_LEVEL_WARN: Cảnh báo
+SETTINGS_LOG_LEVEL_NONE: Không
+SETTINGS_RESULT: Kết quả
+SETTINGS_DEFAULT_PICBED: Dịch vụ lưu trữ ảnh mặc định
+SETTINGS_SET_DEFAULT_PICBED: Đặt trình tải lên mặc định
+SETTINGS_NOT_CONFIG_OPTIONS: Không có tùy chọn cấu hình
+SETTINGS_USE_BUILTIN_CLIPBOARD_UPLOAD: Dùng bộ nhớ tạm tích hợp để tải lên
+SETTINGS_CHOOSE_LANGUAGE: Chọn ngôn ngữ
+UPLOADER_CONFIG_NAME: Tên cấu hình
+BUILTIN_CLIPBOARD_TIPS: Dùng chức năng bộ nhớ tạm tích hợp để tải lên thay vì dùng script
+
+# url rewrite
+
+URL_REWRITE_HELP: Viết lại URL của ảnh đã tải lên. Các quy tắc được xét theo thứ tự; quy tắc khớp đầu tiên sẽ được áp dụng.
+URL_REWRITE_ADD_RULE: Thêm quy tắc
+URL_REWRITE_EDIT_RULE: Sửa quy tắc
+URL_REWRITE_EMPTY: Chưa có quy tắc
+URL_REWRITE_ORDER: Thứ tự
+URL_REWRITE_MATCH: Khớp
+URL_REWRITE_REPLACE: Thay thế
+URL_REWRITE_FLAGS: Cờ
+URL_REWRITE_ENABLED: Đã bật
+URL_REWRITE_ACTIONS: Thao tác
+URL_REWRITE_MOVE_UP: Lên
+URL_REWRITE_MOVE_DOWN: Xuống
+URL_REWRITE_EDIT: Sửa
+URL_REWRITE_DELETE: Xóa
+URL_REWRITE_DELETE_CONFIRM: Xóa quy tắc này?
+URL_REWRITE_MATCH_TIPS: Hỗ trợ biểu thức chính quy (JavaScript RegExp)
+URL_REWRITE_MATCH_PLACEHOLDER: https://example.com/path
+URL_REWRITE_REPLACE_TIPS: Chuỗi thay thế (hỗ trợ $1, $2, ...)
+URL_REWRITE_REPLACE_PLACEHOLDER: https://example.org/newpath
+URL_REWRITE_OPTIONS: Tùy chọn
+URL_REWRITE_RULE_ENABLED: Bật quy tắc này
+URL_REWRITE_FLAG_GLOBAL_LABEL: Toàn cục (g)
+URL_REWRITE_FLAG_GLOBAL_DESC: Thay thế mọi vị trí khớp, không chỉ vị trí đầu tiên
+URL_REWRITE_FLAG_IGNORE_CASE_LABEL: Không phân biệt hoa thường (i)
+URL_REWRITE_FLAG_IGNORE_CASE_DESC: "So khớp không phân biệt hoa thường (ví dụ: JPG khớp với jpg)"
+URL_REWRITE_MATCH_REQUIRED: Bắt buộc nhập phần Khớp
+URL_REWRITE_REPLACE_REQUIRED: Bắt buộc nhập phần Thay thế
+URL_REWRITE_INVALID_REGEX: Biểu thức chính quy không hợp lệ
+URL_REWRITE_PREVIEW_TITLE: Xem trước
+URL_REWRITE_PREVIEW_TIPS: Nhập một URL để xem các quy tắc hiện tại viết lại nó như thế nào (khớp theo thứ tự; chỉ áp dụng quy tắc khớp đầu tiên)
+URL_REWRITE_PREVIEW_PLACEHOLDER: https://example.com/path/to/image.png
+URL_REWRITE_PREVIEW_RUN: Xem trước
+URL_REWRITE_PREVIEW_OUTPUT: URL đầu ra
+URL_REWRITE_PREVIEW_INPUT_REQUIRED: Vui lòng nhập URL để xem trước
+URL_REWRITE_PREVIEW_RULE_INVALID: Quy tắc không hợp lệ
+URL_REWRITE_PREVIEW_MATCHED_RULE: Quy tắc đã khớp
+URL_REWRITE_PREVIEW_NO_MATCH: Không có quy tắc nào khớp
+UPLOADER_CONFIG_PLACEHOLDER: Vui lòng nhập tên cấu hình
+SELECTED_SETTING_HINT: Đã chọn
+SETTINGS_ENCODE_OUTPUT_URL: Mã hóa URL đầu ra (hoặc đã sao chép)
+SETTINGS_SHOW_DOCK_ICON: Hiện biểu tượng Dock
+SETTINGS_SHOW_MENUBAR_ICON: Hiện biểu tượng thanh menu
+SETTINGS_SHOW_MENUBAR_ICON_TIPS: Nếu cả "Hiện biểu tượng Dock" và "Hiện biểu tượng thanh menu" đều tắt, bạn sẽ không tìm thấy cửa sổ chính của PicGo. Hãy sửa tệp cấu hình và đặt showDockIcon hoặc showMenubarIcon thành true để khôi phục.
+SETTINGS_STARTUP_MODE: Chế độ khởi động
+SETTINGS_STARTUP_MODE_MAIN_WINDOW: Mở cửa sổ chính
+SETTINGS_STARTUP_MODE_MINI_WINDOW: Mở cửa sổ mini
+SETTINGS_STARTUP_MODE_HIDE: Khởi động ngầm
+
+# shortcut-page
+
+SHORTCUT_NAME: Tên phím tắt
+SHORTCUT_BIND: Tổ hợp phím
+SHORTCUT_STATUS: Trạng thái
+SHORTCUT_ENABLED: Đã bật
+SHORTCUT_DISABLED: Đã tắt
+SHORTCUT_SOURCE: Nguồn
+SHORTCUT_HANDLE: Thao tác
+SHORTCUT_ENABLE: Bật
+SHORTCUT_DISABLE: Tắt
+SHORTCUT_EDIT: Sửa
+SHORTCUT_CHANGE_UPLOAD: Đổi phím tắt tải lên
+
+# album-page
+ALBUM_URL_REWRITE_TITLE: Viết lại URL của các ảnh đã chọn
+ALBUM_URL_REWRITE_RESULT_TITLE: Kết quả viết lại URL ảnh
+ALBUM_URL_REWRITE_WARN_NO_SELECTION: Bạn phải chọn ít nhất một ảnh trước
+
+ALBUM_URL_REWRITE_APPLY_GLOBAL_RULES: Áp dụng các quy tắc viết lại URL toàn cục
+ALBUM_URL_REWRITE_GLOBAL_RULES_COUNT: Quy tắc toàn cục
+ALBUM_URL_REWRITE_TEMP_RULE_TIPS: Không bắt buộc. Để trống để bỏ qua quy tắc tạm thời. Quy tắc tạm thời có độ ưu tiên cao hơn các quy tắc toàn cục.
+ALBUM_URL_REWRITE_TEMP_RULE_REQUIRED: Quy tắc tạm thời bắt buộc phải có Khớp và Thay thế
+ALBUM_URL_REWRITE_NO_RULES_TO_APPLY: Không có quy tắc toàn cục nào được bật và chưa nhập quy tắc tạm thời
+ALBUM_URL_REWRITE_SAVE_TEMP_RULE_PROMPT: Lưu quy tắc tạm thời vào các quy tắc viết lại URL toàn cục?
+ALBUM_URL_REWRITE_APPLY_AND_SAVE: Áp dụng và lưu
+ALBUM_URL_REWRITE_APPLY_ONLY: Chỉ áp dụng
+ALBUM_URL_REWRITE_NO_CHANGES: Không có URL nào được thay đổi
+ALBUM_URL_REWRITE_EMPTY_RESULT_WARN: Kết quả viết lại trống; đã bỏ qua
+
+# tray-page
+
+WAIT_TO_UPLOAD: Đang chờ tải lên
+ALREADY_UPLOAD: Đã tải lên
+
+# upload-page
+
+PICTURE_UPLOAD: Tải ảnh lên
+DRAG_FILE_TO_HERE: Kéo tệp vào đây, hoặc
+CLICK_TO_UPLOAD: nhấp để tải lên
+LINK_FORMAT: Định dạng liên kết
+CUSTOM: Tùy chỉnh
+CLIPBOARD_PICTURE: Bộ nhớ tạm
+TIPS_DRAG_VALID_PICTURE_OR_URL: Kéo ảnh hoặc URL hợp lệ vào đây
+TIPS_INPUT_URL: Nhập URL
+TIPS_HTTP_PREFIX: Bắt đầu bằng http:// hoặc https://. Hỗ trợ nhiều URL (mỗi dòng một URL)
+TIPS_INPUT_VALID_URL: Nhập URL hợp lệ
+
+# plugins
+
+PLUGIN_SEARCH_PLACEHOLDER: Tìm plugin picgo trên npm, hoặc nhấp vào nút để xem danh sách plugin tuyệt vời
+PLUGIN_SEARCH_EXACT_MATCH: Khớp chính xác tên plugin
+PLUGIN_INSTALL: Cài đặt
+PLUGIN_INSTALLING: Đang cài đặt...
+PLUGIN_INSTALLED: Đã cài đặt
+PLUGIN_DEPRECATED_BADGE: Ngừng hỗ trợ
+PLUGIN_DEPRECATED_TITLE: Plugin này đã bị tác giả ngừng hỗ trợ
+PLUGIN_DOING_SOMETHING: Đang xử lý...
+PLUGIN_LIST: Danh sách plugin
+PLUGIN_IMPORT_LOCAL: Nhập plugin cục bộ
+
+# tips
+
+TIPS_REMOVE_LINK: Thao tác này sẽ xóa ảnh khỏi album, tiếp tục?
+TIPS_WILL_REMOVE_CHOOSED_IMAGES: Thao tác này sẽ xóa ảnh khỏi album, tiếp tục?
+TIPS_MUST_CONTAINS_URL: Phải chứa $url hoặc $fileName hoặc $extName
+TIPS_NETWORK_ERROR: Lỗi mạng
+TIPS_NEED_RELOAD: Cần tải lại ứng dụng
+TIPS_PLEASE_CHOOSE_LOG_LEVEL: Vui lòng chọn mức nhật ký
+TIPS_SET_SUCCEED: Đặt thành công
+TIPS_PLUGIN_NOT_GUI_IMPLEMENT: Plugin này chưa được tối ưu cho giao diện đồ họa, tiếp tục?
+TIPS_CLICK_NOTIFICATION_TO_RELOAD: Nhấp vào thông báo để tải lại ứng dụng
+TIPS_GET_PLUGIN_LIST_FAILED: Không thể lấy danh sách plugin
+
+# ---renderer i18n end---
+
+# plugins
+PLUGIN_INSTALL_SUCCEED: Cài đặt plugin thành công
+PLUGIN_INSTALL_FAILED: Cài đặt plugin thất bại
+PLUGIN_UNINSTALL_SUCCEED: Gỡ cài đặt plugin thành công
+PLUGIN_UNINSTALL_FAILED: Gỡ cài đặt plugin thất bại
+PLUGIN_UPDATE_SUCCEED: Cập nhật plugin thành công
+PLUGIN_UPDATE_FAILED: Cập nhật plugin thất bại
+PLUGIN_IMPORT_SUCCEED: Nhập plugin thành công
+PLUGIN_IMPORT_FAILED: Nhập plugin thất bại
+ENABLE_PLUGIN: Bật plugin
+DISABLE_PLUGIN: Tắt plugin
+UNINSTALL_PLUGIN: Gỡ cài đặt plugin
+UPDATE_PLUGIN: Cập nhật plugin
+
+# toolbox
+TOOLBOX: Hộp công cụ
+TOOLBOX_TITLE: Khắc phục sự cố khi chạy PicGo
+TOOLBOX_SUB_TITLE: Quét ngay các mục sau để khắc phục sự cố khi sử dụng
+TOOLBOX_CHECK_CONFIG_FILE_BROKEN: Kiểm tra xem tệp cấu hình có bị hỏng không
+TOOLBOX_CHECK_ALBUM_FILE_BROKEN: Kiểm tra xem tệp album có bị hỏng không
+TOOLBOX_CHECK_PROBLEM_WITH_CLIPBOARD_PIC_UPLOAD: Kiểm tra xem việc tải ảnh lên từ bộ nhớ tạm có vấn đề không
+TOOLBOX_CHECK_PROBLEM_WITH_PROXY: Kiểm tra xem cài đặt proxy có bình thường không
+TOOLBOX_FIX_DONE_NEED_RELOAD: Đã sửa xong, cần khởi động lại để có hiệu lực, khởi động lại ngay không
+TOOLBOX_CANT_AUTO_FIX: Không thể tự động sửa, vui lòng tự khắc phục các vấn đề sau
+TOOLBOX_START_SCAN: Bắt đầu quét
+TOOLBOX_RE_SCAN: Quét lại
+TOOLBOX_START_FIX: Bắt đầu sửa
+TOOLBOX_SUCCESS_TIPS: Chúc mừng, không phát hiện vấn đề nào
+TOOLBOX_CHECK_CONFIG_FILE_PATH_TIPS: "Đường dẫn tệp cấu hình là: ${path}"
+TOOLBOX_CHECK_CONFIG_FILE_BROKEN_TIPS: Tệp cấu hình bị hỏng
+TOOLBOX_CHECK_ALBUM_FILE_PATH_TIPS: "Đường dẫn tệp album là: ${path}"
+TOOLBOX_CHECK_ALBUM_FILE_BROKEN_TIPS: Tệp album bị hỏng
+TOOLBOX_CHECK_PROXY_SUCCESS_TIPS: Cài đặt proxy bình thường
+TOOLBOX_CHECK_PROXY_NO_PROXY_TIPS: Chưa cài đặt proxy
+TOOLBOX_CHECK_PROXY_PROXY_IS_NOT_CORRECT: Cài đặt proxy không đúng
+TOOLBOX_CHECK_PROXY_PROXY_IS_NOT_WORKING: Cài đặt proxy không dùng được
+TOOLBOX_CHECK_CLIPBOARD_FILE_PATH_TIPS: "Đường dẫn thư mục tạm cho ảnh từ bộ nhớ tạm là: ${path}"
+TOOLBOX_CHECK_CLIPBOARD_FILE_PATH_NOT_EXIST_TIPS: "Thư mục tạm cho ảnh từ bộ nhớ tạm không tồn tại: ${path}"
+TOOLBOX_CHECK_CLIPBOARD_FILE_PATH_ERROR_TIPS: "Vui lòng tự tạo thư mục: ${path}"
+
+# tips
+TIPS_NOTICE: Mẹo
+TIPS_WARNING: Cảnh báo
+TIPS_ERROR: Lỗi
+TIPS_SKIPPED_INVALID_URLS: Đã bỏ qua ${n} URL không hợp lệ, xem nhật ký để biết chi tiết
+TIPS_TOO_MANY_URLS_CONFIRM: Bạn sắp tải lên ${n} URL cùng lúc. Việc này có thể gây giật lag. Nên tải lên theo từng đợt. Tiếp tục?
+TIPS_NO_VALID_URLS: Không tìm thấy URL hợp lệ
+TIPS_INSTALL_NODE_AND_RELOAD_PICGO: Vui lòng cài đặt Node.js và khởi động lại PicGo để tiếp tục
+TIPS_PLUGIN_REMOVE_ALBUM_ITEM: Plugin đang cố xóa một số ảnh khỏi album của bạn, tiếp tục?
+TIPS_PLUGIN_OVERWRITE_ALBUM: Plugin đang cố ghi đè album của bạn, tiếp tục?
+TIPS_UPLOAD_NOT_PICTURES: Mục mới nhất trong bộ nhớ tạm không phải là ảnh
+TIPS_PICGO_CONFIG_FILE_BROKEN_WITH_DEFAULT: Tệp cấu hình PicGo bị hỏng, đã được khôi phục về mặc định
+TIPS_PICGO_CONFIG_FILE_BROKEN_WITH_BACKUP: Tệp cấu hình PicGo bị hỏng, đã được khôi phục từ bản sao lưu
+TIPS_PICGO_BACKUP_FILE_VERSION: "Phiên bản tệp sao lưu: ${v}"
+TIPS_CUSTOM_CONFIG_FILE_PATH_ERROR: Không phân tích được tệp cấu hình tùy chỉnh, vui lòng kiểm tra nội dung đường dẫn
+TIPS_SHORTCUT_MODIFIED_SUCCEED: Đã sửa phím tắt thành công
+TIPS_SHORTCUT_MODIFIED_CONFLICT: Phím tắt bị xung đột, vui lòng đặt lại
+TIPS_CUSTOM_LINK_STYLE_MODIFIED_SUCCEED: Đã sửa kiểu liên kết tùy chỉnh thành công
+TIPS_FIND_NEW_VERSION: Tìm thấy phiên bản mới ${v}, có nhiều tính năng mới, bạn có muốn tải phiên bản mới nhất không?
+TIPS_DELETE_UPLOADER_CONFIG: Bạn có chắc muốn xóa cấu hình này không?
+TIPS_COPY_UPLOADER_CONFIG: Bạn có chắc muốn sao chép cấu hình này không?
+TIPS_UPLOADER_CONFIG_NAME_EMPTY: Tên cấu hình không được để trống
+TIPS_UPLOADER_CONFIG_NOT_FOUND: Không tìm thấy cấu hình
+TIPS_UPLOADER_CONFIG_CANNOT_DELETE_LAST: Không thể xóa cấu hình cuối cùng
+
+# privacy
+PRIVACY: "Vui lòng đọc và đồng ý với Chính sách quyền riêng tư ${privacyUrl} và Điều khoản dịch vụ ${termsUrl} trước khi sử dụng."
+PRIVACY_TIPS: Vui lòng đồng ý với chính sách quyền riêng tư để tải lên
+QUIT: Thoát
+ALBUM_ALL_PHOTOS: Tất cả ảnh
+ALBUM_CONFIG_UNKNOWN: Chưa phân loại
+ALBUM_COLLECTIONS: Bộ sưu tập
+ALBUM_TAGS: Thẻ
+ALBUM_MENU: Menu
+ALBUM_OPEN_INSPECTOR: Mở bảng thông tin
+ALBUM_INSPECTOR_TITLE: Bảng thông tin album
+ALBUM_INSPECTOR_DESCRIPTION: Xem và chỉnh sửa các ảnh đã chọn.
+ALBUM_CLEAR_SELECTION: Bỏ chọn
+ALBUM_SELECTED_COUNT: Đã chọn ${count}
+ALBUM_GRID_VIEW: Dạng lưới
+ALBUM_LIST_VIEW: Dạng danh sách
+ALBUM_PREVIEW: Xem trước toàn màn hình
+ALBUM_PREVIEW_EMPTY: Không có ảnh để xem trước
+ALBUM_PREVIEW_PREV: Trước
+ALBUM_PREVIEW_NEXT: Sau
+ALBUM_PREVIEW_CLOSE: Đóng xem trước
+ALBUM_PREVIEW_COUNT: ${current} / ${total}
+ALBUM_QUICK_ACTIONS: Thao tác nhanh
+ALBUM_EXPORT: Tải xuống
+ALBUM_URL: URL
+ALBUM_BATCH_REWRITE: Viết lại hàng loạt
+ALBUM_COLLECTION: Bộ sưu tập
+ALBUM_ADD_TAG: Thêm thẻ
+ALBUM_TAG_SUGGESTIONS: Gợi ý
+ALBUM_COLUMN_NAME: Tên
+ALBUM_COLUMN_PROVIDER: Nhà cung cấp
+ALBUM_COLUMN_SIZE: Kích thước
+ALBUM_COLUMN_DATE: Ngày
+ALBUM_ADD: Thêm
+ALBUM_SOURCE_LOCAL: Cục bộ
+ALBUM_SOURCE_CLOUD: Đám mây
+ALBUM_CLOUD_LOAD_FAILED: Không thể tải album đám mây
+ALBUM_CLOUD_LOGIN_REQUIRED_TITLE: Yêu cầu đăng nhập
+ALBUM_CLOUD_LOGIN_REQUIRED_DESC: Đăng nhập tài khoản PicGo Cloud trả phí để dùng album đám mây
+ALBUM_CLOUD_LOGIN_BUTTON: Đăng nhập
+ALBUM_CLOUD_UPGRADE_TITLE: Yêu cầu nâng cấp
+ALBUM_CLOUD_UPGRADE_DESC: Album đám mây yêu cầu gói trả phí
+ALBUM_CLOUD_UPGRADE_BUTTON: Nâng cấp
+ALBUM_CLOUD_FEATURES_TITLE: Vì sao nên dùng album đám mây?
+ALBUM_CLOUD_FEATURE_SYNC: Truy cập lịch sử tải lên của bạn trên mọi thiết bị
+ALBUM_CLOUD_FEATURE_AUTO_IMPORT: Tự động nhập thông tin các lần tải lên mới (cần bật thủ công)
+ALBUM_CLOUD_FEATURE_SECURE: Nhập lịch sử cục bộ lên đám mây chỉ với một cú nhấp
+ALBUM_CLOUD_IMPORT_GUIDE_TITLE: Nhập bản ghi cục bộ
+ALBUM_CLOUD_IMPORT_GUIDE_DESC: Nhập lịch sử tải lên cục bộ của bạn vào album đám mây. Chỉ các bản ghi được nhập, không phải các tệp ảnh thực tế.
+ALBUM_CLOUD_IMPORT_GUIDE_BUTTON: Bắt đầu nhập
+ALBUM_CLOUD_EMPTY_TITLE: Không có mục nào
+ALBUM_CLOUD_EMPTY_DESC: Album đám mây của bạn đang trống. Hãy tải một ảnh lên để bắt đầu.
+ALBUM_CLOUD_IMPORTING: Đang nhập vào album đám mây...
+ALBUM_CLOUD_IMPORT_SUCCESS: Đã nhập thành công ${num} mục vào album đám mây
+ALBUM_CLOUD_IMPORT_FAILED: Không thể nhập vào album đám mây
+ALBUM_CLOUD_REFRESH: Làm mới
+ALBUM_CLOUD_IMPORT_CONFIRM_TITLE: Bật tự động nhập
+ALBUM_CLOUD_IMPORT_CONFIRM_DESC: Thao tác này sẽ bật tự động nhập để các lần tải lên sau được tự động ghi vào album đám mây của bạn. Tất cả bản ghi cục bộ hiện có cũng sẽ được nhập ngay bây giờ.
+ALBUM_CLOUD_DELETE_FAILED: Không thể xóa khỏi album đám mây
+ALBUM_INSPECTOR_DETAILS_TITLE: Chi tiết
+ALBUM_INSPECTOR_FILE_NAME: Tên tệp
+ALBUM_INSPECTOR_UPLOADER: Trình tải lên
+ALBUM_INSPECTOR_CONTENT_TYPE: Loại nội dung
+ALBUM_INSPECTOR_CREATED_AT: Ngày tạo
+ALBUM_INSPECTOR_UPDATED_AT: Ngày cập nhật
+ALBUM_INSPECTOR_FILE_SIZE: Kích thước
+ALBUM_CLOUD_IMPORT_STATUS_TITLE: Album đám mây
+ALBUM_CLOUD_IMPORTED: Đã nhập lên đám mây
+ALBUM_CLOUD_IMPORTED_TOOLTIP: Đây là dấu hiệu cục bộ. Nếu bản ghi đã bị xóa khỏi đám mây, trạng thái này sẽ không được cập nhật. Bạn có thể nhập lại nếu cần.
+ALBUM_CLOUD_REIMPORT: Nhập lại
+ALBUM_CLOUD_NATIVE: Đã tải lên qua PicGo Cloud
+ALBUM_CLOUD_IMPORT_BUTTON: Nhập vào album đám mây
+ALBUM_CLOUD_IMPORT_BUTTON_COUNT: Nhập ${num} mục vào album đám mây
+ALBUM_CLOUD_ALL_IMPORTED: Tất cả đã có trong album đám mây
+ALBUM_CLOUD_AUTO_IMPORT_REQUIRED_TITLE: Bật tự động nhập
+ALBUM_CLOUD_AUTO_IMPORT_REQUIRED_DESC: Cần bật tự động nhập trước khi nhập các mục vào album đám mây. Bật ngay và tiếp tục?
+ALBUM_CLOUD_AUTO_IMPORT_ENABLE_AND_IMPORT: Bật và nhập
+ALBUM_CLOUD_IMPORT_SINGLE_SUCCESS: Đã nhập thành công vào album đám mây
+PICGO_CLOUD_AUTO_IMPORT_LABEL: Tự động nhập
+PICGO_CLOUD_AUTO_IMPORT_DESC: Tự động nhập bản ghi tải lên từ các trình tải lên khác vào album đám mây (PicGo Cloud được lưu theo mặc định)
+SIDEBAR_PLUGINS: Plugin
+SIDEBAR_SYSTEM: Hệ thống
+SIDEBAR_NOTIFICATIONS: Thông báo
+SIDEBAR_EXPAND: Nhấp để mở rộng
+SIDEBAR_COLLAPSE: Thu gọn thanh bên
+HISTORY_PANEL_TITLE: Lịch sử
+HISTORY_PANEL_FILTER_PLACEHOLDER: Lọc...
+HISTORY_PANEL_TODAY: Hôm nay
+HISTORY_PANEL_YESTERDAY: Hôm qua
+DASHBOARD_NO_VISIBLE_PROVIDERS: Không có nhà cung cấp nào hiển thị
+DASHBOARD_NO_VISIBLE_PROVIDERS_DESCRIPTION: Tất cả nhà cung cấp đều đang bị ẩn. Hãy mở cài đặt để thay đổi chế độ hiển thị của nhà cung cấp.
+DASHBOARD_OPEN_SETTINGS: Mở cài đặt
+DASHBOARD_DROP_IMAGES_HERE: Thả tệp vào đây
+DASHBOARD_OR: hoặc
+DASHBOARD_CLICK_TO_UPLOAD: Nhấp để tải lên
+DASHBOARD_PASTE_FROM_CLIPBOARD: Dán từ bộ nhớ tạm
+DASHBOARD_PASTE_FROM_URL: Dán từ URL
+DASHBOARD_CLIPBOARD: Bộ nhớ tạm
+FIELD_IS_REQUIRED: ${field} là bắt buộc
+CONFIG_RENAME: Đổi tên cấu hình
+SETTINGS_SECTION_GENERAL: Chung
+SETTINGS_SECTION_APPEARANCE: Giao diện
+SETTINGS_SECTION_UPLOAD_WORKFLOW: Quy trình tải lên
+SETTINGS_SECTION_NETWORK: Mạng
+SETTINGS_SECTION_ADVANCED: Nâng cao
+SETTINGS_SECTION_ABOUT: Giới thiệu
+SETTINGS_NO_RESULTS_TITLE: Không tìm thấy cài đặt nào
+SETTINGS_NO_RESULTS_DESCRIPTION: Hãy thử từ khóa khác hoặc xóa nội dung tìm kiếm.
+SETTINGS_OPEN_SHORTCUTS: Phím tắt
+SETTINGS_LINK_WEBSITE: Trang web
+SETTINGS_LINK_GITHUB: GitHub
+SETTINGS_LINK_DOCS: Tài liệu
+SETTINGS_LINK_PRIVACY: Chính sách quyền riêng tư
+SETTINGS_LINK_TERMS: Điều khoản dịch vụ
+SETTINGS_APPEARANCE_MODE: Giao diện
+SETTINGS_APPEARANCE_MODE_LIGHT: Sáng
+SETTINGS_APPEARANCE_MODE_DARK: Tối
+SETTINGS_APPEARANCE_MODE_AUTO: Tự động
+COMMON_FOR_EXAMPLE: "VD: ${value}"
+SETTINGS_SET_DEFAULT_CONFIG: Đặt làm mặc định
+PROVIDER_DRAFT_CONFIG: Bản nháp
+PROVIDER_ACTIVE_UPLOADER_LABEL: Đang dùng
+PROVIDER_ACTIVE_UPLOADER_TOOLTIP: ${uploaderName} là trình tải lên đang dùng
+PROVIDER_DEFAULT_CONFIG_LABEL: Mặc định
+PROVIDER_DEFAULT_CONFIG_TOOLTIP: Được dùng khi ${uploaderName} đang được chọn.
+PROVIDER_SIDEBAR_EMPTY: Không tìm thấy trình tải lên hoặc cấu hình nào.
+PROVIDER_UPLOADER_ACTIONS: Thao tác của ${uploaderName}
+PROVIDER_SIDEBAR_COLLAPSE: Thu gọn
+PROVIDER_SIDEBAR_EXPAND: Mở rộng
+PROVIDER_CONFIG_ACTIONS: Thao tác cấu hình
+PROVIDER_CREATE_CONFIG: Tạo cấu hình
+PROVIDER_CREATE_CONFIG_DISABLED_EMPTY_SCHEMA: Trình tải lên này không có tùy chọn cấu hình, không cần tạo thêm cấu hình
+PROVIDER_INSTALL_MORE_UPLOADERS: Cài đặt thêm trình tải lên
+PROVIDER_NO_UPLOADER_SELECTED: Chưa chọn trình tải lên.
+PROVIDER_NO_CONFIG_YET: Chưa có cấu hình
+PROVIDER_NO_CONFIG_DESCRIPTION: Tạo cấu hình mới cho ${uploaderName} để bắt đầu chỉnh sửa các tùy chọn theo schema.
+PROVIDER_CONFIGURATION: Cấu hình
+PROVIDER_UPDATED_AT_LABEL: Ngày cập nhật
+PROVIDER_DELETE_CONFIG_HINT: Xóa vĩnh viễn cấu hình này.
+UPLOADER_SWITCHER_SELECT_PROVIDER: Chọn nhà cung cấp
+UPLOADER_SWITCHER_CONFIG: Cấu hình
+UPLOADER_SWITCHER_NO_CONFIG: Không có cấu hình
+ALBUM_URL_REWRITE_DESCRIPTION: Viết lại hàng loạt URL của các ảnh đã chọn.
+ALBUM_URL_REWRITE_CHANGED: Đã thay đổi
+ALBUM_URL_REWRITE_UNCHANGED: Không thay đổi
+TRAY_ALREADY_UPLOAD_EMPTY: Chưa có ảnh nào được tải lên
+PLUGIN_EMPTY: Không tìm thấy plugin nào.
+PLUGIN_EMPTY_DESCRIPTION: Hãy tìm kiếm trên npm và cài đặt plugin để bắt đầu.
+PLUGIN_TRY_INSTALL: "Vẫn cài đặt ${name}"
+PLUGIN_TRY_INSTALL_TIP: "Plugin mới xuất bản có thể mất một lúc mới hiện trong kết quả tìm kiếm npm. Nếu ${name} có trên npm, nó vẫn sẽ được cài đặt."
+PLUGIN_DETAIL: Chi tiết
+PLUGIN_NO_CONFIG_SCHEMA: Plugin này không cung cấp schema cấu hình.
+PLUGIN_NO_TRANSFORMER_SCHEMA: Plugin này không cung cấp schema transformer.
+PLUGIN_NO_README: Không có README cho plugin này.
+NO_OPTIONS_FOUND: Không tìm thấy tùy chọn nào.
