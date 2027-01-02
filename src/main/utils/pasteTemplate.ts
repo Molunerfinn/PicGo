@@ -16,22 +16,18 @@ const formatMarkdownDestination = (url: string) => {
 }
 
 const formatCustomLink = (customLink: string, item: ImgInfo) => {
-  const fileName = item.fileName!.replace(new RegExp(`\\${item.extname}$`), '')
-  const url = item.url || item.imgUrl
-  const extName = item.extname
-  const formatObj = {
+  const rawFileName = item.fileName || ''
+  const extName = item.extname || ''
+  const fileName = extName && rawFileName.endsWith(extName)
+    ? rawFileName.slice(0, -extName.length)
+    : rawFileName
+  const url = item.url || item.imgUrl || ''
+  const formatObj: Record<string, string> = {
     url,
     fileName,
     extName
   }
-  const keys = Object.keys(formatObj) as ['url', 'fileName', 'extName']
-  keys.forEach(item => {
-    if (customLink.indexOf(`$${item}`) !== -1) {
-      const reg = new RegExp(`\\$${item}`, 'g')
-      customLink = customLink.replace(reg, formatObj[item]!)
-    }
-  })
-  return customLink
+  return customLink.replace(/\$(url|fileName|extName)/g, (_, key: string) => formatObj[key])
 }
 
 export default (style: IPasteStyle, item: ImgInfo, customLink: string | undefined) => {
